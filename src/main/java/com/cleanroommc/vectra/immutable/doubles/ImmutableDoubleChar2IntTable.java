@@ -1,0 +1,155 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.immutable.doubles;
+
+import com.cleanroommc.vectra.api.function.DoubleCharIntConsumer;
+import com.cleanroommc.vectra.api.function.DoubleCharToIntFunction;
+import com.cleanroommc.vectra.api.table.doubles.DoubleChar2IntTable;
+import com.cleanroommc.vectra.api.table.doubles.DoubleChar2IntTableCursor;
+import com.cleanroommc.vectra.table.doubles.DoubleChar2IntHashTable;
+
+public final class ImmutableDoubleChar2IntTable implements DoubleChar2IntTable {
+
+    private static final DoubleChar2IntTable EMPTY = new ImmutableDoubleChar2IntTable(new DoubleChar2IntHashTable());
+
+    private final DoubleChar2IntTable delegate;
+
+    private ImmutableDoubleChar2IntTable(DoubleChar2IntTable delegate) {
+        this.delegate = delegate;
+    }
+
+    public static DoubleChar2IntTable of() {
+        return EMPTY;
+    }
+
+    public static DoubleChar2IntTable copyOf(DoubleChar2IntTable source) {
+        if (source instanceof ImmutableDoubleChar2IntTable immutable) {
+            return immutable;
+        }
+        if (source.isEmpty()) {
+            return of();
+        }
+        DoubleChar2IntHashTable copy = new DoubleChar2IntHashTable(source.size());
+        source.forEach(copy::put);
+        return new ImmutableDoubleChar2IntTable(copy);
+    }
+
+    public static DoubleChar2IntTable wrap(DoubleChar2IntTable target) {
+        if (target instanceof ImmutableDoubleChar2IntTable) {
+            return target;
+        }
+        return target.isEmpty() ? of() : new ImmutableDoubleChar2IntTable(target);
+    }
+
+    @Override
+    public int size() {
+        return delegate.size();
+    }
+
+    @Override
+    public int get(double row, char column) {
+        return delegate.get(row, column);
+    }
+
+    @Override
+    public int getOrDefault(double row, char column, int fallback) {
+        return delegate.getOrDefault(row, column, fallback);
+    }
+
+    @Override
+    public boolean contains(double row, char column) {
+        return delegate.contains(row, column);
+    }
+
+    @Override
+    public int put(double row, char column, int value) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public int remove(double row, char column) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public int addAndGet(double row, char column, int delta) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public int computeIfAbsent(double row, char column, DoubleCharToIntFunction mapping) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void forEach(DoubleCharIntConsumer action) {
+        delegate.forEach(action);
+    }
+
+    @Override
+    public DoubleChar2IntTableCursor cursor() {
+        DoubleChar2IntTableCursor cursor = delegate.cursor();
+        return new DoubleChar2IntTableCursor() {
+
+            @Override
+            public boolean hasNext() {
+                return cursor.hasNext();
+            }
+
+            @Override
+            public void next() {
+                cursor.next();
+            }
+
+            @Override
+            public void remove() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public double row() {
+                return cursor.row();
+            }
+
+            @Override
+            public char column() {
+                return cursor.column();
+            }
+
+            @Override
+            public int value() {
+                return cursor.value();
+            }
+
+            @Override
+            public void value(int value) {
+                throw new UnsupportedOperationException();
+            }
+
+        };
+    }
+
+    @Override
+    public void clear() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o == this || delegate.equals(o);
+    }
+
+    @Override
+    public int hashCode() {
+        return delegate.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return delegate.toString();
+    }
+
+}

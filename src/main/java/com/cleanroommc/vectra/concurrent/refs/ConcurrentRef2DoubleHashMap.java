@@ -1,0 +1,851 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.concurrent.refs;
+
+import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
+import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
+import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
+import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.Generation;
+import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Spin;
+import com.cleanroommc.vectra.view.objs.Obj2DoubleMapView;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.OptionalDouble;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.function.DoubleBinaryOperator;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.ObjDoubleConsumer;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.DoubleStream;
+import java.util.stream.Stream;
+
+/**
+ * Concurrent {@link Obj2DoubleMap} that compares keys by identity and hashes them with {@link System#identityHashCode},
+ * like {@link java.util.IdentityHashMap}. Every operation on a single key is atomic and linearizable, and readers never
+ * write. Keys must not be {@code null}.
+ *
+ * <p>Use this map when threads update separate values for distinct instances, even if the instances compare
+ * equal. Use {@link Obj2DoubleMap#concurrent()} when equal keys should share a value.
+ *
+ * <p>Keys sit in one array, and each slot's state and value sit side by side in a {@code long[]}, so a hit reads one
+ * cache line for both. Tables of up to 128 slots give each slot a cache line of its own. A
+ * thread claims a slot with one CAS on the key. A claimed key stays in its slot until the
+ * table is replaced. Removal marks the entry absent, and the same key revives its slot. A removed key stays reachable
+ * until the next resize, which copies only live entries.
+ *
+ * <p>A {@code double} value leaves no spare bits for slot state and the JVM has no 128-bit CAS, so each state word
+ * doubles as a seqlock. A writer locks the slot with one CAS, writes the value and unlocks with a release store. A
+ * reader reads the value between two reads of the state and retries if it changed.
+ *
+ * <p>Growth copies live entries into a larger table, and threads that run into a copy help finish it in chunks. The
+ * thread that marks an entry moving copies it alone, and others that need the entry wait for it.
+ *
+ * <p>Updates without a mapping function lock the slot, then read and write it. Mapping functions run outside the slot
+ * lock instead. Those of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more than
+ * once under contention, and only the result that locks the unchanged slot is kept. They must be free of side effects.
+ *
+ * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
+ * traverse a snapshot taken when they are created.
+ *
+ * @param <K> the key type
+ */
+@SuppressWarnings("unchecked")
+public final class ConcurrentRef2DoubleHashMap<K> implements Obj2DoubleMap<K>, KeySemantics.Identity {
+
+    private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(Object[].class);
+    private static final VarHandle SLOTS = MethodHandles.arrayElementVarHandle(long[].class);
+    private static final VarHandle TABLE;
+
+    static {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            TABLE = lookup.findVarHandle(ConcurrentRef2DoubleHashMap.class, "table", Slots.class);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    /**
+     * Slot state. Flags sit in the low bits and a version fills the rest. Every write bumps the version, which wraps
+     * without reaching the flags. A state without {@code LIVE} is an absent entry.
+     */
+    private static final int LOCKED = 1;
+    private static final int LIVE = 1 << 1;
+
+    /**
+     * One thread is copying the slot's entry to the next table.
+     */
+    private static final int MOVING = 1 << 2;
+
+    /**
+     * The slot's entry, if any, now lives in the next table.
+     */
+    private static final int MOVED = 1 << 3;
+    private static final int COPYING = MOVING | MOVED;
+    private static final int FLAGS = (1 << 4) - 1;
+    private static final int VERSION = 1 << 4;
+
+    /**
+     * Key of an empty slot that a copy sealed.
+     */
+    private static final Object SEALED = new Object();
+
+    /**
+     * Tables up to this many slots give each slot's state and value a cache line of their own.
+     */
+    private static final int SPREAD_CAPACITY = 128;
+    private static final int SPREAD_SHIFT = 3;
+
+    /**
+     * Summing {@code used} reads every contended cell, so claims in a large table check the fill only when these hash
+     * bits are clear, about one claim in 32. A table overshoots its fill by a few dozen slots before it grows.
+     */
+    private static final int FILL_SAMPLE = 31;
+    private static final int FILL_SAMPLE_CAPACITY = 1 << 12;
+    // Two longs per slot must fit one array
+    private static final int MAX_CAPACITY = 1 << 29;
+
+    // Returned by slot when the key belongs in the next table
+    private static final int NEXT = -2;
+
+    private static final int PUT = 0;
+    private static final int PUT_IF_ABSENT = 1;
+    private static final int ADD_AND_GET = 2;
+    private static final int GET_AND_ADD = 3;
+    private static final int UPDATE_AND_GET = 4;
+    private static final int GET_AND_UPDATE = 5;
+    private static final int COMPUTE_IF_ABSENT = 6;
+    private static final int COMPUTE_IF_PRESENT = 7;
+    private static final int MERGE = 8;
+    private static final int REMOVE = 9;
+
+    /**
+     * Removes an entry if it has the given value. Only the same key instance matches, unless {@code fn} is set.
+     */
+    private static final int REMOVE_IF = 10;
+
+    private static final int KEEP = 0;
+    private static final int WRITE = 1;
+    private static final int DELETE = 2;
+
+    private volatile Slots table;
+
+    private final LongAdder size = new LongAdder();
+
+    /**
+     * Creates an empty map.
+     */
+    public ConcurrentRef2DoubleHashMap() {
+        table = new Slots(this, Linear.DEFAULT_CAPACITY);
+    }
+
+    /**
+     * Creates an empty map that holds {@code expectedSize} entries before it resizes.
+     *
+     * @param expectedSize the number of entries to expect
+     * @throws IllegalArgumentException if {@code expectedSize} is negative, or so large that the table would exceed
+     * 2<sup>29</sup> slots
+     */
+    public ConcurrentRef2DoubleHashMap(int expectedSize) {
+        table = new Slots(this, Math.min(Linear.sparseCapacityFor(expectedSize), MAX_CAPACITY));
+    }
+
+    /**
+     * Creates a map containing the entries of {@code map}.
+     *
+     * @param map the map whose entries to copy
+     * @throws NullPointerException if {@code map} is {@code null}
+     */
+    public ConcurrentRef2DoubleHashMap(Obj2DoubleMap<? extends K> map) {
+        this(map.size());
+        putAll(map);
+    }
+
+    /**
+     * Hashes by identity. Rejects {@code null}, which would otherwise match an empty slot.
+     */
+    private static int hash(Object key) {
+        return Hashing.mix(System.identityHashCode(Objects.requireNonNull(key)));
+    }
+
+    @Override
+    public int size() {
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, size.sum()));
+    }
+
+    @Override
+    public double get(K key) {
+        return Double.longBitsToDouble(read(table, key, hash(key), 0, false, null));
+    }
+
+    @Override
+    public double getOrDefault(K key, double fallback) {
+        return Double.longBitsToDouble(read(table, key, hash(key), Double.doubleToLongBits(fallback), false, null));
+    }
+
+    @Override
+    public OptionalDouble getOptional(K key) {
+        long[] value = new long[1];
+        return read(table, key, hash(key), 0, true, value) != 0
+                ? OptionalDouble.of(Double.longBitsToDouble(value[0]))
+                : OptionalDouble.empty();
+    }
+
+    @Override
+    public boolean containsKey(K key) {
+        return read(table, key, hash(key), 0, true, null) != 0;
+    }
+
+    @Override
+    public boolean containsValue(double value) {
+        return !forEachWhile((_, v) -> Double.doubleToLongBits(v) != Double.doubleToLongBits(value));
+    }
+
+    @Override
+    public double put(K key, double value) {
+        return Double.longBitsToDouble(write(key, PUT, Double.doubleToLongBits(value), null));
+    }
+
+    @Override
+    public double putIfAbsent(K key, double value) {
+        return Double.longBitsToDouble(write(key, PUT_IF_ABSENT, Double.doubleToLongBits(value), null));
+    }
+
+    @Override
+    public double remove(K key) {
+        return Double.longBitsToDouble(write(key, REMOVE, 0, null));
+    }
+
+    @Override
+    public void clear() {
+        forEach((k, _) -> remove(k));
+    }
+
+    @Override
+    public double addAndGet(K key, double delta) {
+        return Double.longBitsToDouble(write(key, ADD_AND_GET, Double.doubleToLongBits(delta), null));
+    }
+
+    @Override
+    public double getAndAdd(K key, double delta) {
+        return Double.longBitsToDouble(write(key, GET_AND_ADD, Double.doubleToLongBits(delta), null));
+    }
+
+    @Override
+    public double updateAndGet(K key, DoubleUnaryOperator update) {
+        return Double.longBitsToDouble(write(key, UPDATE_AND_GET, 0, update));
+    }
+
+    @Override
+    public double getAndUpdate(K key, DoubleUnaryOperator update) {
+        return Double.longBitsToDouble(write(key, GET_AND_UPDATE, 0, update));
+    }
+
+    @Override
+    public double computeIfAbsent(K key, ToDoubleFunction<? super K> mapping) {
+        return Double.longBitsToDouble(write(key, COMPUTE_IF_ABSENT, 0, mapping));
+    }
+
+    @Override
+    public double computeIfPresent(K key, ObjDoubleToDoubleFunction<? super K> remapping) {
+        return Double.longBitsToDouble(write(key, COMPUTE_IF_PRESENT, 0, remapping));
+    }
+
+    @Override
+    public double merge(K key, double value, DoubleBinaryOperator remapping) {
+        return Double.longBitsToDouble(write(key, MERGE, Double.doubleToLongBits(value), remapping));
+    }
+
+    @Override
+    public void forEach(ObjDoubleConsumer<? super K> action) {
+        forEachWhile((k, v) -> {
+            action.accept(k, v);
+            return true;
+        });
+    }
+
+    @Override
+    public boolean forEachWhile(ObjDoublePredicate<? super K> action) {
+        long[] box = new long[1];
+        Slots t = table.settle();
+        Object[] keys = t.keys;
+        long[] slots = t.slots;
+        for (int i = 0; i < keys.length; i++) {
+            Object k = KEYS.getAcquire(keys, i);
+            if (k == null || k == SEALED) {
+                continue;
+            }
+            int s = i << t.shift;
+            int state;
+            long v;
+            do {
+                state = unlocked(slots, s);
+                v = (long) SLOTS.getOpaque(slots, s | 1);
+                VarHandle.loadLoadFence();
+            } while ((int) (long) SLOTS.getOpaque(slots, s) != state);
+            if ((state & COPYING) != 0) {
+                moved(slots, s);
+                if (read(t.next, k, hash(k), 0, true, box) == 0) {
+                    continue;
+                }
+                v = box[0];
+            } else if ((state & LIVE) == 0) {
+                continue;
+            }
+            if (!action.test((K) k, Double.longBitsToDouble(v))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean removeIf(ObjDoublePredicate<? super K> filter) {
+        boolean[] removed = { false };
+        forEach((k, v) -> {
+            if (filter.test(k, v)) {
+                removed[0] |= write(k, REMOVE_IF, Double.doubleToLongBits(v), null) != 0;
+            }
+        });
+        return removed[0];
+    }
+
+    @Override
+    public Stream<K> keyStream() {
+        return Arrays.stream((K[]) new Cursor().keys);
+    }
+
+    @Override
+    public DoubleStream valueStream() {
+        return DoubleStream.of(new Cursor().values);
+    }
+
+    @Override
+    public Obj2DoubleCursor<K> cursor() {
+        return new Cursor();
+    }
+
+    @Override
+    public Map<K, Double> asMap() {
+        return new Obj2DoubleMapView<>(this, this::putBoxed, this::removeBoxed, this::removeEntry);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return Contracts.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return Contracts.hashCode(this);
+    }
+
+    @Override
+    public String toString() {
+        return Contracts.toString(this);
+    }
+
+    /**
+     * Returns {@code state} with its flags cleared and its version bumped.
+     */
+    private static int bump(int state) {
+        return (state & ~FLAGS) + VERSION;
+    }
+
+    /**
+     * Returns the state at {@code s} once no writer holds it.
+     */
+    private static int unlocked(long[] slots, int s) {
+        for (int spins = 0;; spins++) {
+            int state = (int) (long) SLOTS.getAcquire(slots, s);
+            if ((state & LOCKED) == 0) {
+                return state;
+            }
+            Spin.backOff(spins);
+        }
+    }
+
+    /**
+     * Waits until the entry of the state at {@code s} is no longer being copied.
+     */
+    private static void moved(long[] slots, int s) {
+        for (int spins = 0; ((int) (long) SLOTS.getAcquire(slots, s) & MOVING) != 0; spins++) {
+            Spin.backOff(spins);
+        }
+    }
+
+    /**
+     * Reads {@code key}. Returns its value, or {@code fallback} if it is absent. With {@code presence} set, returns
+     * {@code 1} if it is present and {@code 0} if not, and stores the value in {@code box} if one is given.
+     */
+    private static long read(Slots t, Object key, int hash, long fallback, boolean presence, long[] box) {
+        outer:
+        for (;;) {
+            Object[] keys = t.keys;
+            long[] slots = t.slots;
+            int mask = t.mask;
+            for (int i = (hash << 1) >>> t.home, n = 0;; i = (i + 1) & mask) {
+                Object k = KEYS.getAcquire(keys, i);
+                if (k == null) {
+                    return presence ? 0 : fallback;
+                }
+                if (k == key) {
+                    int s = i << t.shift;
+                    int state;
+                    long value;
+                    do {
+                        state = unlocked(slots, s);
+                        value = (long) SLOTS.getOpaque(slots, s | 1);
+                        VarHandle.loadLoadFence();
+                    } while ((int) (long) SLOTS.getOpaque(slots, s) != state);
+                    if ((state & COPYING) != 0) {
+                        moved(slots, s);
+                        t = t.next;
+                        continue outer;
+                    }
+                    if ((state & LIVE) == 0) {
+                        return presence ? 0 : fallback;
+                    }
+                    if (!presence) {
+                        return value;
+                    }
+                    if (box != null) {
+                        box[0] = value;
+                    }
+                    return 1;
+                }
+                if (k == SEALED) {
+                    t = t.next;
+                    continue outer;
+                }
+
+                // Racing claims can fill a small table before it grows
+                if (++n > mask) {
+                    if (t.next == null) {
+                        return presence ? 0 : fallback;
+                    }
+                    t = t.next;
+                    continue outer;
+                }
+            }
+        }
+    }
+
+    private Double putBoxed(K key, double value) {
+        boolean[] present = new boolean[1];
+        double old = Double.longBitsToDouble(write(key, PUT, Double.doubleToLongBits(value), present));
+        return present[0] ? old : null;
+    }
+
+    private Double removeBoxed(K key) {
+        boolean[] present = new boolean[1];
+        double old = Double.longBitsToDouble(write(key, REMOVE, 0, present));
+        return present[0] ? old : null;
+    }
+
+    private boolean removeEntry(K key, double value) {
+        return write(key, REMOVE_IF, Double.doubleToLongBits(value), this) != 0;
+    }
+
+    private long write(K key, int op, long x, Object fn) {
+        if (op >= UPDATE_AND_GET && op <= MERGE) {
+            Objects.requireNonNull(fn);
+        }
+        int hash = hash(key);
+        boolean inserts = op != REMOVE && op != REMOVE_IF && op != COMPUTE_IF_PRESENT;
+        Slots t = table;
+        probe:
+        for (;;) {
+            int i = slot(t, key, hash, inserts);
+            if (i < 0) {
+                if (i != NEXT) {
+                    return 0;
+                }
+
+                // New keys enter the next table only once it is current
+                t = inserts ? t.advance() : t.next;
+                continue;
+            }
+            long[] slots = t.slots;
+            int s = i << t.shift;
+            for (;;) {
+                int state;
+                long value;
+                boolean locked = fn == null || op == PUT || op == REMOVE;
+                if (locked) {
+                    state = unlocked(slots, s);
+                    value = 0;
+                } else {
+                    do {
+                        state = unlocked(slots, s);
+                        value = (long) SLOTS.getOpaque(slots, s | 1);
+                        VarHandle.loadLoadFence();
+                    } while ((int) (long) SLOTS.getOpaque(slots, s) != state);
+                }
+                if ((state & COPYING) != 0) {
+                    moved(slots, s);
+                    t = inserts ? t.advance() : t.next;
+                    continue probe;
+                }
+                boolean present = (state & LIVE) != 0;
+                if (!present && !inserts) {
+                    return 0;
+                }
+                if (locked) {
+                    if (!SLOTS.compareAndSet(slots, s, (long) state, (long) (state | LOCKED))) {
+                        continue;
+                    }
+                    value = (long) SLOTS.getOpaque(slots, s | 1);
+                }
+                long current = present ? value : 0;
+                long result = current;
+                long next = current;
+                int outcome = WRITE;
+                switch (op) {
+                    case PUT -> next = x;
+                    case PUT_IF_ABSENT -> {
+                        if (present) {
+                            outcome = KEEP;
+                        } else {
+                            next = x;
+                        }
+                    }
+                    case ADD_AND_GET ->
+                            result = next = Double.doubleToLongBits(Double.longBitsToDouble(current)
+                                            + Double.longBitsToDouble(x));
+                    case GET_AND_ADD ->
+                            next = Double.doubleToLongBits(Double.longBitsToDouble(current)
+                                            + Double.longBitsToDouble(x));
+                    case UPDATE_AND_GET ->
+                            result = next = Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                    Double.longBitsToDouble(current)));
+                    case GET_AND_UPDATE ->
+                            next = Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                    Double.longBitsToDouble(current)));
+                    case COMPUTE_IF_ABSENT -> {
+                        if (present) {
+                            outcome = KEEP;
+                        } else {
+                            result = next = Double.doubleToLongBits(
+                                    ((ToDoubleFunction<? super K>) fn).applyAsDouble(key));
+                        }
+                    }
+                    case COMPUTE_IF_PRESENT ->
+                            result = next = Double.doubleToLongBits(
+                                    ((ObjDoubleToDoubleFunction<? super K>) fn).applyAsDouble(key,
+                                            Double.longBitsToDouble(current)));
+                    case MERGE ->
+                            result = next = present
+                                    ? Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                            Double.longBitsToDouble(current), Double.longBitsToDouble(x)))
+                                    : x;
+                    case REMOVE_IF -> {
+                        outcome = current == x ? DELETE : KEEP;
+                        result = outcome == DELETE ? 1 : 0;
+                    }
+                    default -> outcome = DELETE;
+                }
+                if (outcome == KEEP) {
+                    if (locked) {
+                        SLOTS.setRelease(slots, s, (long) state);
+                    }
+                    return result;
+                }
+                if (outcome == DELETE) {
+                    if (locked) {
+                        SLOTS.setRelease(slots, s, (long) bump(state));
+                    } else if (!SLOTS.compareAndSet(slots, s, (long) state, (long) bump(state))) {
+                        continue;
+                    }
+                    size.decrement();
+                    if (op == REMOVE && fn != null) {
+                        ((boolean[]) fn)[0] = true;
+                    }
+                    return result;
+                }
+                if (locked || SLOTS.compareAndSet(slots, s, (long) state, (long) (state | LOCKED))) {
+                    commit(slots, s, bump(state) | LIVE, next);
+                    if (!present) {
+                        size.increment();
+                    }
+                    if (op == PUT && fn != null) {
+                        ((boolean[]) fn)[0] = present;
+                    }
+                    return result;
+                }
+            }
+        }
+    }
+
+    /**
+     * Writes {@code value} into a slot this thread has locked and unlocks it with {@code state}.
+     */
+    private static void commit(long[] slots, int s, int state, long value) {
+        VarHandle.storeStoreFence();
+        SLOTS.setOpaque(slots, s | 1, value);
+        SLOTS.setRelease(slots, s, (long) state);
+    }
+
+    /**
+     * Returns the slot holding {@code key}, claiming an empty one if {@code inserts}. Returns {@code -1} if the key
+     * is absent, or {@link #NEXT} if it belongs in the next table.
+     *
+     * <p>Once a copy has started, the empty slot that ends the probe is sealed, so no key lands in this table after
+     * the copy passed it.
+     */
+    private int slot(Slots t, Object key, int hash, boolean inserts) {
+        Object[] keys = t.keys;
+        int mask = t.mask;
+        for (int i = (hash << 1) >>> t.home, n = 0;; i = (i + 1) & mask) {
+            Object k = KEYS.getAcquire(keys, i);
+            if (k == null) {
+                if (!inserts) {
+                    return -1;
+                }
+                if (t.next != null) {
+                    if (copySlot(t, i)) {
+                        t.copied(1);
+                    }
+                    k = KEYS.getAcquire(keys, i);
+                } else if (KEYS.compareAndSet(keys, i, null, key)) {
+                    t.used.increment();
+                    if (t == table
+                            && (mask < FILL_SAMPLE_CAPACITY || (hash & FILL_SAMPLE) == 0)
+                            && t.used.sum() > t.fill) {
+                        t.grow();
+                    }
+                    return i;
+                } else {
+                    k = KEYS.getAcquire(keys, i);
+                }
+            }
+            if (k == SEALED) {
+                return NEXT;
+            }
+            if (k == key) {
+                return i;
+            }
+            if (++n > mask) {
+                return full(t, inserts);
+            }
+        }
+    }
+
+    /**
+     * Handles a probe that went over the whole table without finding the key or room for it.
+     */
+    private static int full(Slots t, boolean inserts) {
+        if (t.next != null) {
+            return NEXT;
+        }
+        if (!inserts) {
+            return -1;
+        }
+        t.grow();
+        return NEXT;
+    }
+
+    /**
+     * Seals or copies slot {@code i}. The thread that marks an entry moving copies it alone, and others wait for it,
+     * so every slot is final once a copy pass returns. Returns {@code true} if this call finished the slot.
+     */
+    private static boolean copySlot(Slots t, int i) {
+        Object[] keys = t.keys;
+        Object k = KEYS.getAcquire(keys, i);
+        if (k == null) {
+            if (KEYS.compareAndSet(keys, i, null, SEALED)) {
+                return true;
+            }
+            k = KEYS.getAcquire(keys, i);
+        }
+        if (k == SEALED) {
+            return false;
+        }
+        long[] slots = t.slots;
+        int s = i << t.shift;
+        for (;;) {
+            int state = unlocked(slots, s);
+            if ((state & MOVED) != 0) {
+                return false;
+            }
+            if ((state & MOVING) != 0) {
+                moved(slots, s);
+                return false;
+            }
+            if ((state & LIVE) == 0) {
+                if (SLOTS.compareAndSet(slots, s, (long) state, (long) MOVED)) {
+                    return true;
+                }
+            } else if (SLOTS.compareAndSet(slots, s, (long) state, (long) (state | MOVING))) {
+                copyIn(t.next, k, hash(k), (long) SLOTS.getAcquire(slots, s | 1));
+                SLOTS.setRelease(slots, s, (long) MOVED);
+                return true;
+            }
+        }
+    }
+
+    /**
+     * Places an entry in a table that takes no new keys until the copy into it finishes, and holds each key once.
+     */
+    private static void copyIn(Slots t, Object key, int hash, long value) {
+        Object[] keys = t.keys;
+        int mask = t.mask;
+        for (int i = (hash << 1) >>> t.home;; i = (i + 1) & mask) {
+            if (KEYS.getAcquire(keys, i) == null && KEYS.compareAndSet(keys, i, null, key)) {
+                commit(t.slots, i << t.shift, VERSION | LIVE, value);
+                t.used.increment();
+                return;
+            }
+        }
+    }
+
+    private static final class Slots extends Generation<Slots> {
+
+        /**
+         * A {@code null} key marks an empty slot.
+         */
+        final Object[] keys;
+
+        /**
+         * State then value of each slot, {@code 1 << shift} words apart.
+         */
+        final long[] slots;
+        final int shift;
+
+        /**
+         * Shift that takes a slot's home from the top hash bits below the sign bit.
+         */
+        final int home;
+        final ConcurrentRef2DoubleHashMap<?> owner;
+
+        Slots(ConcurrentRef2DoubleHashMap<?> owner, int capacity) {
+            super(capacity, true);
+            this.owner = owner;
+            shift = capacity <= SPREAD_CAPACITY ? SPREAD_SHIFT : 1;
+            home = Integer.numberOfLeadingZeros(capacity) + 1;
+            keys = new Object[capacity];
+            slots = new long[capacity << shift];
+        }
+
+        @Override
+        protected Slots current() {
+            return owner.table;
+        }
+
+        @Override
+        protected void promote() {
+            TABLE.compareAndSet(owner, this, next);
+        }
+
+        @Override
+        protected Slots create(int capacity) {
+            return new Slots(owner, capacity);
+        }
+
+        @Override
+        protected int copyRange(int start, int end) {
+            int done = 0;
+            for (int i = start; i < end; i++) {
+                if (copySlot(this, i)) {
+                    done++;
+                }
+            }
+            return done;
+        }
+
+        @Override
+        protected long live() {
+            return owner.size.sum();
+        }
+
+        @Override
+        protected int maxCapacity() {
+            return MAX_CAPACITY;
+        }
+
+    }
+
+    private final class Cursor implements Obj2DoubleCursor<K> {
+
+        final Object[] keys;
+        final double[] values;
+
+        private int pos = -1;
+        private boolean removed;
+
+        Cursor() {
+            Object[][] snapshotKeys = { new Object[Math.max(size(), 8)] };
+            double[][] snapshotValues = { new double[snapshotKeys[0].length] };
+            int[] n = { 0 };
+            forEach((k, v) -> {
+                if (n[0] == snapshotKeys[0].length) {
+                    snapshotKeys[0] = Arrays.copyOf(snapshotKeys[0], n[0] << 1);
+                    snapshotValues[0] = Arrays.copyOf(snapshotValues[0], n[0] << 1);
+                }
+                snapshotKeys[0][n[0]] = k;
+                snapshotValues[0][n[0]++] = v;
+            });
+            keys = Arrays.copyOf(snapshotKeys[0], n[0]);
+            values = Arrays.copyOf(snapshotValues[0], n[0]);
+        }
+
+        @Override
+        public boolean hasNext() {
+            return pos + 1 < keys.length;
+        }
+
+        @Override
+        public void next() {
+            if (pos + 1 >= keys.length) {
+                throw new NoSuchElementException();
+            }
+            pos++;
+            removed = false;
+        }
+
+        @Override
+        public K key() {
+            return (K) keys[current()];
+        }
+
+        @Override
+        public double value() {
+            return values[current()];
+        }
+
+        @Override
+        public void value(double value) {
+            int i = current();
+            put((K) keys[i], value);
+            values[i] = value;
+        }
+
+        @Override
+        public void remove() {
+            ConcurrentRef2DoubleHashMap.this.remove((K) keys[current()]);
+            removed = true;
+        }
+
+        private int current() {
+            if (pos < 0 || removed) {
+                throw new IllegalStateException();
+            }
+            return pos;
+        }
+
+    }
+
+}

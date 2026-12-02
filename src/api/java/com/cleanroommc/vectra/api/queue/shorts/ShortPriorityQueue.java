@@ -1,0 +1,172 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.queue.shorts;
+
+import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
+import com.cleanroommc.vectra.api.function.ShortComparator;
+import com.cleanroommc.vectra.immutable.shorts.ImmutableShortPriorityQueue;
+import com.cleanroommc.vectra.queue.shorts.ShortHeapPriorityQueue;
+
+/**
+ * A {@code short} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
+ * the natural order of {@code short}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
+ * and {@code forEach} visit elements in no particular order.
+ */
+public interface ShortPriorityQueue extends ShortCollection {
+
+    /**
+     * Returns an unmodifiable queue of {@code values} in natural order.
+     *
+     * @param values the elements
+     * @return an unmodifiable queue containing {@code values}
+     */
+    static ShortPriorityQueue of(short... values) {
+        ShortHeapPriorityQueue copy = new ShortHeapPriorityQueue();
+        copy.addAll(values);
+        return ImmutableShortPriorityQueue.wrap(copy);
+    }
+
+    /**
+     * Returns an unmodifiable copy of {@code values}. Returns {@code values} itself if it is already an
+     * unmodifiable queue. A priority queue source keeps its comparator.
+     *
+     * @param values the elements
+     * @return an unmodifiable queue containing the elements of {@code values}
+     */
+    static ShortPriorityQueue copyOf(ShortCollection values) {
+        return ImmutableShortPriorityQueue.copyOf(values);
+    }
+
+    /**
+     * Returns a builder for an unmodifiable queue in natural order.
+     *
+     * @return a new builder
+     */
+    static Builder builder() {
+        return new Builder(new ShortHeapPriorityQueue());
+    }
+
+    /**
+     * Returns a builder for an unmodifiable queue ordered by {@code comparator}.
+     *
+     * @param comparator the order, or {@code null} for natural order
+     * @return a new builder
+     */
+    static Builder builder(ShortComparator comparator) {
+        return new Builder(new ShortHeapPriorityQueue(comparator));
+    }
+
+    /**
+     * Returns a new, empty {@link ShortHeapPriorityQueue} in natural order.
+     *
+     * @return a new queue
+     */
+    static ShortPriorityQueue create() {
+        return new ShortHeapPriorityQueue();
+    }
+
+    /**
+     * Returns a new, empty {@link ShortHeapPriorityQueue} ordered by {@code comparator}.
+     *
+     * @param comparator the order, or {@code null} for natural order
+     * @return a new queue
+     */
+    static ShortPriorityQueue create(ShortComparator comparator) {
+        return new ShortHeapPriorityQueue(comparator);
+    }
+
+    /**
+     * Returns the smallest element without removing it.
+     *
+     * @return the smallest element
+     * @throws java.util.NoSuchElementException if this queue is empty
+     */
+    short firstShort();
+
+    /**
+     * Removes and returns the smallest element.
+     *
+     * @return the removed element
+     * @throws java.util.NoSuchElementException if this queue is empty
+     */
+    short removeFirstShort();
+
+    /**
+     * Returns the comparator that orders this queue, or {@code null} if it uses the natural order of {@code short}.
+     *
+     * @return the comparator, or {@code null}
+     */
+    ShortComparator comparator();
+
+    /**
+     * Collects elements for an unmodifiable queue. Each builder builds once.
+     */
+    final class Builder {
+
+        private ShortHeapPriorityQueue target;
+
+        private Builder(ShortHeapPriorityQueue target) {
+            this.target = target;
+        }
+
+        /**
+         * Adds {@code value}.
+         *
+         * @param value the element
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder add(short value) {
+            target().add(value);
+            return this;
+        }
+
+        /**
+         * Adds every value in {@code values}.
+         *
+         * @param values the elements
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder addAll(short... values) {
+            target().addAll(values);
+            return this;
+        }
+
+        /**
+         * Adds every value in {@code values}.
+         *
+         * @param values the elements
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder addAll(ShortCollection values) {
+            target().addAll(values);
+            return this;
+        }
+
+        /**
+         * Returns the unmodifiable queue.
+         *
+         * @return the queue
+         * @throws IllegalStateException if this builder already built
+         */
+        public ShortPriorityQueue build() {
+            ShortPriorityQueue built = ImmutableShortPriorityQueue.wrap(target());
+            target = null;
+            return built;
+        }
+
+        private ShortHeapPriorityQueue target() {
+            if (target == null) {
+                throw new IllegalStateException("Builder already built");
+            }
+            return target;
+        }
+
+    }
+
+}

@@ -1,0 +1,481 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.concurrent.refs;
+
+import com.cleanroommc.vectra.api.function.ObjIntPredicate;
+import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
+import com.cleanroommc.vectra.internal.Generation;
+import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.Spin;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.util.Objects;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.function.IntBinaryOperator;
+import java.util.function.IntUnaryOperator;
+import java.util.function.ToIntFunction;
+
+/**
+ * Table of object keys and value words, shared by {@link ConcurrentRef2IntHashMap} and
+ * {@link ConcurrentRefHashSet}. Keys are compared by identity. The set stores {@code 1} for every element.
+ */
+@SuppressWarnings("unchecked")
+abstract sealed class ConcurrentRefHashCore<K> permits ConcurrentRef2IntHashMap, ConcurrentRef2BooleanHashMap,
+        ConcurrentRef2ByteHashMap, ConcurrentRef2ShortHashMap, ConcurrentRef2CharHashMap, ConcurrentRef2FloatHashMap,
+        ConcurrentRefHashSet {
+
+    static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(Object[].class);
+    static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
+    static final VarHandle TABLE;
+
+    static {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            TABLE = lookup.findVarHandle(ConcurrentRefHashCore.class, "table", Slots.class);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    /**
+     * Value word layout. The high 32 bits hold the value and the low bits the flags, so adding to the value with
+     * {@code getAndAdd} wraps like an {@code int} and leaves the flags alone. A word without {@code LIVE} is an absent
+     * entry, and its value bits mean nothing.
+     */
+    static final long LIVE = 1;
+
+    /**
+     * One thread is copying the slot's entry to the next table. The value bits stay.
+     */
+    static final long MOVING = 2;
+
+    /**
+     * The slot's entry, if any, now lives in the next table.
+     */
+    static final long MOVED = 4;
+    static final long COPYING = MOVING | MOVED;
+
+    /**
+     * Key of an empty slot that a copy sealed.
+     */
+    static final Object SEALED = new Object();
+
+    /**
+     * Tables up to this many slots give each value word a cache line, so threads updating different keys do not
+     * share one.
+     */
+    static final int SPREAD_CAPACITY = 128;
+    static final int SPREAD_SHIFT = 3;
+
+    /**
+     * Summing {@code used} reads every contended cell, so claims in a large table check the fill only when these hash
+     * bits are clear, about one claim in 32. A table overshoots its fill by a few dozen slots before it grows.
+     */
+    static final int FILL_SAMPLE = 31;
+    static final int FILL_SAMPLE_CAPACITY = 1 << 12;
+    static final int MAX_CAPACITY = 1 << 30;
+
+    // Returned by slot when the key belongs in the next table
+    static final int NEXT = -2;
+
+    static final int PUT = 0;
+    static final int PUT_IF_ABSENT = 1;
+    static final int ADD_AND_GET = 2;
+    static final int GET_AND_ADD = 3;
+    static final int UPDATE_AND_GET = 4;
+    static final int GET_AND_UPDATE = 5;
+    static final int COMPUTE_IF_ABSENT = 6;
+    static final int COMPUTE_IF_PRESENT = 7;
+    static final int MERGE = 8;
+    static final int REMOVE = 9;
+
+    /**
+     * Removes an entry if it has the given value. Only the same key instance matches, unless {@code fn} is set.
+     */
+    static final int REMOVE_IF = 10;
+
+    volatile Slots table;
+
+    final LongAdder size = new LongAdder();
+
+    ConcurrentRefHashCore(int capacity) {
+        table = new Slots(this, capacity);
+    }
+
+    /**
+     * Visits every live entry until {@code action} returns {@code false}.
+     */
+    final boolean scan(ObjIntPredicate<? super K> action) {
+        Slots t = table.settle();
+        Object[] keys = t.keys;
+        long[] words = t.words;
+        int shift = t.shift;
+        for (int i = 0; i < keys.length; i++) {
+            Object k = KEYS.getAcquire(keys, i);
+            if (k == null || k == SEALED) {
+                continue;
+            }
+            long v = (long) WORDS.getAcquire(words, i << shift);
+            if ((v & COPYING) != 0) {
+                moved(words, i << shift);
+                v = lookup(t.next, k, hash(k));
+            }
+            if ((v & LIVE) != 0 && !action.test((K) k, (int) (v >>> 32))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Hashes by identity. Rejects {@code null}, which would otherwise match an empty slot.
+     */
+    static int hash(Object key) {
+        return Hashing.mix(System.identityHashCode(Objects.requireNonNull(key)));
+    }
+
+    public int size() {
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, size.sum()));
+    }
+
+    /**
+     * Returns the value word of {@code key} if it is live, or {@code 0}. The value is {@code (int) (word >>> 32)}.
+     */
+    static long lookup(Slots t, Object key, int hash) {
+        outer:
+        for (;;) {
+            Object[] keys = t.keys;
+            int mask = t.mask;
+            for (int i = (hash << 1) >>> t.home, n = 0;; i = (i + 1) & mask) {
+                Object k = KEYS.getAcquire(keys, i);
+                if (k == null) {
+                    return 0;
+                }
+                if (k == key) {
+                    long v = (long) WORDS.getAcquire(t.words, i << t.shift);
+                    if ((v & COPYING) == 0) {
+                        return (v & LIVE) != 0 ? v : 0;
+                    }
+                    moved(t.words, i << t.shift);
+                    t = t.next;
+                    continue outer;
+                }
+                if (k == SEALED) {
+                    t = t.next;
+                    continue outer;
+                }
+
+                // Racing claims can fill a small table before it grows
+                if (++n > mask) {
+                    if (t.next == null) {
+                        return 0;
+                    }
+                    t = t.next;
+                    continue outer;
+                }
+            }
+        }
+    }
+
+    final int write(K key, int op, int x, Object fn) {
+        int hash = hash(key);
+        boolean inserts = op != REMOVE && op != REMOVE_IF && op != COMPUTE_IF_PRESENT;
+        Slots t = table;
+        probe:
+        for (;;) {
+            int i = slot(t, key, hash, inserts);
+            if (i < 0) {
+                if (i != NEXT) {
+                    return 0;
+                }
+
+                // New keys enter the next table only once it is current
+                t = inserts ? t.advance() : t.next;
+                continue;
+            }
+            long[] words = t.words;
+            int w = i << t.shift;
+            long v;
+            if (op == ADD_AND_GET || op == GET_AND_ADD) {
+
+                // One add that cannot fail. On a word that is absent or being copied, the add lands on bits nobody
+                // reads, and the write goes the slow way
+                v = (long) WORDS.getAndAdd(words, w, (long) x << 32);
+                if ((v & (LIVE | COPYING)) == LIVE) {
+                    int current = (int) (v >>> 32);
+                    return op == ADD_AND_GET ? current + x : current;
+                }
+            } else {
+                v = (long) WORDS.getAcquire(words, w);
+            }
+
+            // A failed CAS retries from the word it saw, since reloading it would miss on the contended line again
+            for (;;) {
+                if ((v & COPYING) != 0) {
+                    moved(words, w);
+                    t = inserts ? t.advance() : t.next;
+                    continue probe;
+                }
+                boolean present = (v & LIVE) != 0;
+                int current = present ? (int) (v >>> 32) : 0;
+                int result;
+                int next;
+                switch (op) {
+                    case PUT -> {
+                        result = current;
+                        next = x;
+                    }
+                    case PUT_IF_ABSENT -> {
+                        if (present) {
+                            return current;
+                        }
+                        result = 0;
+                        next = x;
+                    }
+                    case ADD_AND_GET -> result = next = current + x;
+                    case GET_AND_ADD -> {
+                        result = current;
+                        next = current + x;
+                    }
+                    case UPDATE_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
+                    case GET_AND_UPDATE -> {
+                        result = current;
+                        next = ((IntUnaryOperator) fn).applyAsInt(current);
+                    }
+                    case COMPUTE_IF_ABSENT -> {
+                        if (present) {
+                            return current;
+                        }
+                        result = next = ((ToIntFunction<? super K>) fn).applyAsInt(key);
+                    }
+                    case COMPUTE_IF_PRESENT -> {
+                        if (!present) {
+                            return 0;
+                        }
+                        result = next = ((ObjIntToIntFunction<? super K>) fn).applyAsInt(key, current);
+                    }
+                    case MERGE -> result = next = present ? ((IntBinaryOperator) fn).applyAsInt(current, x) : x;
+                    default -> {
+                        if (!present || op == REMOVE_IF && current != x) {
+                            return 0;
+                        }
+                        long seen = (long) WORDS.compareAndExchange(words, w, v, 0L);
+                        if (seen == v) {
+                            size.decrement();
+                            if (op == REMOVE && fn != null) {
+                                ((boolean[]) fn)[0] = true;
+                            }
+                            return op == REMOVE_IF ? 1 : current;
+                        }
+                        v = seen;
+                        continue;
+                    }
+                }
+                long seen = (long) WORDS.compareAndExchange(words, w, v, (long) next << 32 | LIVE);
+                if (seen == v) {
+                    if (!present) {
+                        size.increment();
+                    }
+                    if (op == PUT && fn != null) {
+                        ((boolean[]) fn)[0] = present;
+                    }
+                    return result;
+                }
+                v = seen;
+            }
+        }
+    }
+
+    /**
+     * Waits until the entry of the word at {@code w} is no longer being copied.
+     */
+    static void moved(long[] words, int w) {
+        for (int spins = 0; ((long) WORDS.getAcquire(words, w) & MOVING) != 0; spins++) {
+            Spin.backOff(spins);
+        }
+    }
+
+    /**
+     * Returns the slot holding {@code key}, claiming an empty one if {@code inserts}. Returns {@code -1} if the key
+     * is absent, or {@link #NEXT} if it belongs in the next table.
+     *
+     * <p>Once a copy has started, the empty slot that ends the probe is sealed, so no key lands in this table after
+     * the copy passed it.
+     */
+    final int slot(Slots t, Object key, int hash, boolean inserts) {
+        Object[] keys = t.keys;
+        int mask = t.mask;
+        for (int i = (hash << 1) >>> t.home, n = 0;; i = (i + 1) & mask) {
+            Object k = KEYS.getAcquire(keys, i);
+            if (k == null) {
+                if (!inserts) {
+                    return -1;
+                }
+                if (t.next != null) {
+                    if (copySlot(t, i)) {
+                        t.copied(1);
+                    }
+                    k = KEYS.getAcquire(keys, i);
+                } else if (KEYS.compareAndSet(keys, i, null, key)) {
+                    t.used.increment();
+                    if (t == table
+                            && (mask < FILL_SAMPLE_CAPACITY || (hash & FILL_SAMPLE) == 0)
+                            && t.used.sum() > t.fill) {
+                        t.grow();
+                    }
+                    return i;
+                } else {
+                    k = KEYS.getAcquire(keys, i);
+                }
+            }
+            if (k == SEALED) {
+                return NEXT;
+            }
+            if (k == key) {
+                return i;
+            }
+            if (++n > mask) {
+                return full(t, inserts);
+            }
+        }
+    }
+
+    /**
+     * Handles a probe that went over the whole table without finding the key or room for it.
+     */
+    static int full(Slots t, boolean inserts) {
+        if (t.next != null) {
+            return NEXT;
+        }
+        if (!inserts) {
+            return -1;
+        }
+        t.grow();
+        return NEXT;
+    }
+
+    /**
+     * Seals or copies slot {@code i}. The thread that marks an entry moving copies it alone, and others wait for it,
+     * so every slot is final once a copy pass returns. Returns {@code true} if this call finished the slot.
+     */
+    static boolean copySlot(Slots t, int i) {
+        Object[] keys = t.keys;
+        Object k = KEYS.getAcquire(keys, i);
+        if (k == null) {
+            if (KEYS.compareAndSet(keys, i, null, SEALED)) {
+                return true;
+            }
+            k = KEYS.getAcquire(keys, i);
+        }
+        if (k == SEALED) {
+            return false;
+        }
+        long[] words = t.words;
+        int w = i << t.shift;
+        for (;;) {
+            long v = (long) WORDS.getAcquire(words, w);
+            if ((v & MOVED) != 0) {
+                return false;
+            }
+            if ((v & MOVING) != 0) {
+                moved(words, w);
+                return false;
+            }
+            if ((v & LIVE) == 0) {
+                if (WORDS.compareAndSet(words, w, v, MOVED)) {
+                    return true;
+                }
+            } else if (WORDS.compareAndSet(words, w, v, v | MOVING)) {
+                copyIn(t.next, k, hash(k), v);
+                WORDS.setRelease(words, w, MOVED);
+                return true;
+            }
+        }
+    }
+
+    /**
+     * Places an entry in a table that takes no new keys until the copy into it finishes, and holds each key once.
+     */
+    static void copyIn(Slots t, Object key, int hash, long word) {
+        Object[] keys = t.keys;
+        int mask = t.mask;
+        for (int i = (hash << 1) >>> t.home;; i = (i + 1) & mask) {
+            if (KEYS.getAcquire(keys, i) == null && KEYS.compareAndSet(keys, i, null, key)) {
+                WORDS.setRelease(t.words, i << t.shift, word);
+                t.used.increment();
+                return;
+            }
+        }
+    }
+
+    static final class Slots extends Generation<Slots> {
+
+        /**
+         * A {@code null} key marks an empty slot.
+         */
+        final Object[] keys;
+
+        /**
+         * Value word of each slot, {@code 1 << shift} words apart.
+         */
+        final long[] words;
+        final int shift;
+
+        /**
+         * Shift that takes a slot's home from the top hash bits below the sign bit.
+         */
+        final int home;
+        final ConcurrentRefHashCore<?> owner;
+
+        Slots(ConcurrentRefHashCore<?> owner, int capacity) {
+            super(capacity, true);
+            this.owner = owner;
+            shift = capacity <= SPREAD_CAPACITY ? SPREAD_SHIFT : 0;
+            home = Integer.numberOfLeadingZeros(capacity) + 1;
+            keys = new Object[capacity];
+            words = new long[capacity << shift];
+        }
+
+        @Override
+        protected Slots current() {
+            return owner.table;
+        }
+
+        @Override
+        protected void promote() {
+            TABLE.compareAndSet(owner, this, next);
+        }
+
+        @Override
+        protected Slots create(int capacity) {
+            return new Slots(owner, capacity);
+        }
+
+        @Override
+        protected int copyRange(int start, int end) {
+            int done = 0;
+            for (int i = start; i < end; i++) {
+                if (copySlot(this, i)) {
+                    done++;
+                }
+            }
+            return done;
+        }
+
+        @Override
+        protected long live() {
+            return owner.size.sum();
+        }
+
+        @Override
+        protected int maxCapacity() {
+            return MAX_CAPACITY;
+        }
+
+    }
+
+}

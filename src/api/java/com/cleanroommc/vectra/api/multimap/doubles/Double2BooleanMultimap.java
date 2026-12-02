@@ -1,0 +1,262 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.multimap.doubles;
+
+import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
+import com.cleanroommc.vectra.api.function.DoubleBooleanConsumer;
+import com.cleanroommc.vectra.api.function.DoubleBooleanPredicate;
+import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2BooleanMultimap;
+import com.cleanroommc.vectra.multimap.doubles.Double2BooleanListMultimap;
+
+import java.util.stream.DoubleStream;
+
+/**
+ * Map from {@code double} keys to groups of {@code boolean} values. A key is present while it has at least one value, and
+ * {@link #size()} counts key and value pairs.
+ *
+ * <p>Use {@link #list()} to preserve duplicates and insertion order within each group. Two multimaps are
+ * equal when they map the same keys to equal lists.
+ */
+public interface Double2BooleanMultimap {
+
+    /**
+     * Returns an empty unmodifiable multimap.
+     *
+     * @return an empty unmodifiable multimap
+     */
+    static Double2BooleanMultimap of() {
+        return ImmutableDouble2BooleanMultimap.of();
+    }
+
+    /**
+     * Returns an unmodifiable copy of {@code multimap}. Returns {@code multimap} itself if it is already
+     * unmodifiable.
+     *
+     * @param multimap the entries to copy
+     * @return an unmodifiable multimap containing the entries of {@code multimap}
+     */
+    static Double2BooleanMultimap copyOf(Double2BooleanMultimap multimap) {
+        return ImmutableDouble2BooleanMultimap.copyOf(multimap);
+    }
+
+    /**
+     * Returns a builder for an unmodifiable multimap that keeps every value of a key in insertion order,
+     * duplicates included.
+     *
+     * @return a new builder
+     */
+    static Builder builder() {
+        return new Builder(new Double2BooleanListMultimap());
+    }
+
+    /**
+     * Returns a builder for an unmodifiable multimap, sized for {@code expectedKeys} keys.
+     *
+     * @param expectedKeys the number of keys to expect
+     * @return a new builder
+     * @throws IllegalArgumentException if {@code expectedKeys} is negative, or so large that the table would exceed
+2<sup>30</sup> slots
+     */
+    static Builder builder(int expectedKeys) {
+        return new Builder(new Double2BooleanListMultimap(expectedKeys));
+    }
+
+    /**
+     * Returns a new, empty {@link Double2BooleanListMultimap}, which keeps every value of a key in insertion order, duplicates included.
+     *
+     * @return a new multimap
+     */
+    static Double2BooleanMultimap list() {
+        return new Double2BooleanListMultimap();
+    }
+
+    /**
+     * Returns a new, empty {@link Double2BooleanListMultimap} sized for {@code expectedKeys} keys.
+     *
+     * @param expectedKeys the number of keys to expect
+     * @return a new multimap
+     * @throws IllegalArgumentException if {@code expectedKeys} is negative, or so large that the table would exceed
+2<sup>30</sup> slots
+     */
+    static Double2BooleanMultimap list(int expectedKeys) {
+        return new Double2BooleanListMultimap(expectedKeys);
+    }
+
+    /**
+     * Returns the number of key and value pairs.
+     *
+     * @return the number of pairs
+     */
+    int size();
+
+    /**
+     * Returns {@code true} if this multimap holds no pairs.
+     *
+     * @return {@code true} if empty
+     */
+    default boolean isEmpty() {
+        return size() == 0;
+    }
+
+    /**
+     * Returns the number of distinct keys.
+     *
+     * @return the number of keys
+     */
+    int keyCount();
+
+    /**
+     * Returns {@code true} if {@code key} has at least one value.
+     *
+     * @param key the key
+     * @return {@code true} if the key is present
+     */
+    boolean containsKey(double key);
+
+    /**
+     * Returns {@code true} if {@code key} maps to {@code value}.
+     *
+     * @param key the key
+     * @param value the value
+     * @return {@code true} if the pair is present
+     */
+    boolean containsEntry(double key, boolean value);
+
+    /**
+     * Returns the number of values of {@code key}.
+     *
+     * @param key the key
+     * @return the number of values, or {@code 0} if the key is missing
+     */
+    int count(double key);
+
+    /**
+     * Returns a read-only live view of the values of {@code key}. The view is empty while the key is missing.
+     *
+     * @param key the key
+     * @return a view of the values
+     */
+    BooleanCollection get(double key);
+
+    /**
+     * Adds {@code value} to the values of {@code key}.
+     *
+     * @param key the key
+     * @param value the value
+     * @return {@code true} if this multimap changed
+     */
+    boolean put(double key, boolean value);
+
+    /**
+     * Removes one occurrence of {@code value} from the values of {@code key}.
+     *
+     * @param key the key
+     * @param value the value
+     * @return {@code true} if this multimap changed
+     */
+    boolean remove(double key, boolean value);
+
+    /**
+     * Removes {@code key} and all of its values.
+     *
+     * @param key the key
+     * @return the number of values removed
+     */
+    int removeAll(double key);
+
+    /**
+     * Calls {@code action} for each key and value pair, grouped by key.
+     *
+     * @param action the action to perform
+     */
+    void forEach(DoubleBooleanConsumer action);
+
+    /**
+     * Calls {@code action} for each key and value pair, grouped by key, until it returns {@code false}.
+     *
+     * @param action the action to perform
+     * @return {@code true} if every call returned {@code true}
+     */
+    boolean forEachWhile(DoubleBooleanPredicate action);
+
+    /**
+     * Removes every key and value pair that {@code filter} accepts.
+     *
+     * @param filter returns {@code true} for pairs to remove
+     * @return {@code true} if any pair was removed
+     */
+    boolean removeIf(DoubleBooleanPredicate filter);
+
+    /**
+     * Returns a stream of the distinct keys.
+     *
+     * @return a stream of keys
+     */
+    DoubleStream keyStream();
+
+    /**
+     * Removes every pair.
+     */
+    void clear();
+
+    /**
+     * Collects entries for an unmodifiable multimap. Each builder builds once.
+     */
+    final class Builder {
+
+        private Double2BooleanListMultimap target;
+
+        private Builder(Double2BooleanListMultimap target) {
+            this.target = target;
+        }
+
+        /**
+         * Puts one entry.
+         *
+         * @param key the key
+         * @param value the value
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder put(double key, boolean value) {
+            target().put(key, value);
+            return this;
+        }
+
+        /**
+         * Puts every entry of {@code entries}.
+         *
+         * @param entries the entries
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder putAll(Double2BooleanMultimap entries) {
+            entries.forEach(this::put);
+            return this;
+        }
+
+        /**
+         * Returns the unmodifiable multimap.
+         *
+         * @return the multimap
+         * @throws IllegalStateException if this builder already built
+         */
+        public Double2BooleanMultimap build() {
+            Double2BooleanMultimap built = ImmutableDouble2BooleanMultimap.wrap(target());
+            target = null;
+            return built;
+        }
+
+        private Double2BooleanListMultimap target() {
+            if (target == null) {
+                throw new IllegalStateException("Builder already built");
+            }
+            return target;
+        }
+
+    }
+
+}

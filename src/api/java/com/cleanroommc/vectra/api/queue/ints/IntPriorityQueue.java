@@ -1,0 +1,172 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.queue.ints;
+
+import com.cleanroommc.vectra.api.collection.ints.IntCollection;
+import com.cleanroommc.vectra.api.function.IntComparator;
+import com.cleanroommc.vectra.immutable.ints.ImmutableIntPriorityQueue;
+import com.cleanroommc.vectra.queue.ints.IntHeapPriorityQueue;
+
+/**
+ * A {@code int} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
+ * the natural order of {@code int}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
+ * and {@code forEach} visit elements in no particular order.
+ */
+public interface IntPriorityQueue extends IntCollection {
+
+    /**
+     * Returns an unmodifiable queue of {@code values} in natural order.
+     *
+     * @param values the elements
+     * @return an unmodifiable queue containing {@code values}
+     */
+    static IntPriorityQueue of(int... values) {
+        IntHeapPriorityQueue copy = new IntHeapPriorityQueue();
+        copy.addAll(values);
+        return ImmutableIntPriorityQueue.wrap(copy);
+    }
+
+    /**
+     * Returns an unmodifiable copy of {@code values}. Returns {@code values} itself if it is already an
+     * unmodifiable queue. A priority queue source keeps its comparator.
+     *
+     * @param values the elements
+     * @return an unmodifiable queue containing the elements of {@code values}
+     */
+    static IntPriorityQueue copyOf(IntCollection values) {
+        return ImmutableIntPriorityQueue.copyOf(values);
+    }
+
+    /**
+     * Returns a builder for an unmodifiable queue in natural order.
+     *
+     * @return a new builder
+     */
+    static Builder builder() {
+        return new Builder(new IntHeapPriorityQueue());
+    }
+
+    /**
+     * Returns a builder for an unmodifiable queue ordered by {@code comparator}.
+     *
+     * @param comparator the order, or {@code null} for natural order
+     * @return a new builder
+     */
+    static Builder builder(IntComparator comparator) {
+        return new Builder(new IntHeapPriorityQueue(comparator));
+    }
+
+    /**
+     * Returns a new, empty {@link IntHeapPriorityQueue} in natural order.
+     *
+     * @return a new queue
+     */
+    static IntPriorityQueue create() {
+        return new IntHeapPriorityQueue();
+    }
+
+    /**
+     * Returns a new, empty {@link IntHeapPriorityQueue} ordered by {@code comparator}.
+     *
+     * @param comparator the order, or {@code null} for natural order
+     * @return a new queue
+     */
+    static IntPriorityQueue create(IntComparator comparator) {
+        return new IntHeapPriorityQueue(comparator);
+    }
+
+    /**
+     * Returns the smallest element without removing it.
+     *
+     * @return the smallest element
+     * @throws java.util.NoSuchElementException if this queue is empty
+     */
+    int firstInt();
+
+    /**
+     * Removes and returns the smallest element.
+     *
+     * @return the removed element
+     * @throws java.util.NoSuchElementException if this queue is empty
+     */
+    int removeFirstInt();
+
+    /**
+     * Returns the comparator that orders this queue, or {@code null} if it uses the natural order of {@code int}.
+     *
+     * @return the comparator, or {@code null}
+     */
+    IntComparator comparator();
+
+    /**
+     * Collects elements for an unmodifiable queue. Each builder builds once.
+     */
+    final class Builder {
+
+        private IntHeapPriorityQueue target;
+
+        private Builder(IntHeapPriorityQueue target) {
+            this.target = target;
+        }
+
+        /**
+         * Adds {@code value}.
+         *
+         * @param value the element
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder add(int value) {
+            target().add(value);
+            return this;
+        }
+
+        /**
+         * Adds every value in {@code values}.
+         *
+         * @param values the elements
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder addAll(int... values) {
+            target().addAll(values);
+            return this;
+        }
+
+        /**
+         * Adds every value in {@code values}.
+         *
+         * @param values the elements
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder addAll(IntCollection values) {
+            target().addAll(values);
+            return this;
+        }
+
+        /**
+         * Returns the unmodifiable queue.
+         *
+         * @return the queue
+         * @throws IllegalStateException if this builder already built
+         */
+        public IntPriorityQueue build() {
+            IntPriorityQueue built = ImmutableIntPriorityQueue.wrap(target());
+            target = null;
+            return built;
+        }
+
+        private IntHeapPriorityQueue target() {
+            if (target == null) {
+                throw new IllegalStateException("Builder already built");
+            }
+            return target;
+        }
+
+    }
+
+}

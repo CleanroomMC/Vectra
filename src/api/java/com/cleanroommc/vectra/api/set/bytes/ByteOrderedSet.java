@@ -1,0 +1,211 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.set.bytes;
+
+import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
+import com.cleanroommc.vectra.api.function.ByteComparator;
+import com.cleanroommc.vectra.api.trait.Reversible;
+import com.cleanroommc.vectra.immutable.bytes.ImmutableByteOrderedSet;
+import com.cleanroommc.vectra.set.bytes.ByteLinkedSet;
+import com.cleanroommc.vectra.set.bytes.ByteTreeSet;
+
+/**
+ * A {@link ByteSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
+ * {@code forEach} run in that order.
+ */
+public interface ByteOrderedSet extends ByteSet, Reversible<ByteOrderedSet> {
+
+    /**
+     * Returns an unmodifiable set of {@code values}.
+     *
+     * @param values the elements
+     * @return an unmodifiable set containing {@code values}
+     * @throws IllegalArgumentException if two elements are equal
+     */
+    static ByteOrderedSet of(byte... values) {
+        ByteLinkedSet copy = new ByteLinkedSet(values.length);
+        for (byte value : values) {
+            if (!copy.add(value)) {
+                throw new IllegalArgumentException("Duplicate element: " + value);
+            }
+        }
+        return ImmutableByteOrderedSet.wrap(copy);
+    }
+
+    /**
+     * Returns an unmodifiable copy of {@code values}. Returns {@code values} itself if it is already an
+     * unmodifiable set.
+     *
+     * @param values the elements
+     * @return an unmodifiable set containing the elements of {@code values}
+     */
+    static ByteOrderedSet copyOf(ByteCollection values) {
+        return ImmutableByteOrderedSet.copyOf(values);
+    }
+
+    /**
+     * Returns a builder for an unmodifiable set.
+     *
+     * @return a new builder
+     */
+    static Builder builder() {
+        return new Builder(new ByteLinkedSet());
+    }
+
+    /**
+     * Returns a builder for an unmodifiable set, sized for {@code expectedSize} elements.
+     *
+     * @param expectedSize the number of elements to expect
+     * @return a new builder
+     * @throws IllegalArgumentException if {@code expectedSize} is negative
+     */
+    static Builder builder(int expectedSize) {
+        return new Builder(new ByteLinkedSet(expectedSize));
+    }
+
+    /**
+     * Returns a new, empty {@link ByteLinkedSet}.
+     *
+     * @return a new set
+     */
+    static ByteOrderedSet create() {
+        return new ByteLinkedSet();
+    }
+
+    /**
+     * Returns a new, empty {@link ByteLinkedSet} that holds {@code expectedSize} elements before it resizes.
+     *
+     * @param expectedSize the number of elements to expect
+     * @return a new set
+     * @throws IllegalArgumentException if {@code expectedSize} is negative, or so large that the table would exceed
+2<sup>30</sup> slots
+     */
+    static ByteOrderedSet create(int expectedSize) {
+        return new ByteLinkedSet(expectedSize);
+    }
+
+    /**
+     * Returns a new, empty {@link ByteTreeSet}.
+     *
+     * @return a new set
+     */
+    static ByteSortedSet tree() {
+        return new ByteTreeSet();
+    }
+
+    /**
+     * Returns a new, empty {@link ByteTreeSet} ordered by {@code comparator}.
+     *
+     * @param comparator the order, or {@code null} for natural order
+     * @return a new set
+     */
+    static ByteSortedSet tree(ByteComparator comparator) {
+        return new ByteTreeSet(comparator);
+    }
+
+    /**
+     * Returns the first element in encounter order.
+     *
+     * @return the first element
+     * @throws java.util.NoSuchElementException if this set is empty
+     */
+    byte firstByte();
+
+    /**
+     * Returns the last element in encounter order.
+     *
+     * @return the last element
+     * @throws java.util.NoSuchElementException if this set is empty
+     */
+    byte lastByte();
+
+    /**
+     * Removes and returns the first element in encounter order.
+     *
+     * @return the removed element
+     * @throws java.util.NoSuchElementException if this set is empty
+     * @throws UnsupportedOperationException if this set is unmodifiable
+     */
+    byte removeFirstByte();
+
+    /**
+     * Removes and returns the last element in encounter order.
+     *
+     * @return the removed element
+     * @throws java.util.NoSuchElementException if this set is empty
+     * @throws UnsupportedOperationException if this set is unmodifiable
+     */
+    byte removeLastByte();
+
+    /**
+     * Collects elements for an unmodifiable set. Each builder builds once.
+     */
+    final class Builder {
+
+        private ByteLinkedSet target;
+
+        private Builder(ByteLinkedSet target) {
+            this.target = target;
+        }
+
+        /**
+         * Adds {@code value}. Duplicates are ignored.
+         *
+         * @param value the element
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder add(byte value) {
+            target().add(value);
+            return this;
+        }
+
+        /**
+         * Adds every value in {@code values}. Duplicates are ignored.
+         *
+         * @param values the elements
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder addAll(byte... values) {
+            target().addAll(values);
+            return this;
+        }
+
+        /**
+         * Adds every value in {@code values}. Duplicates are ignored.
+         *
+         * @param values the elements
+         * @return this builder
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder addAll(ByteCollection values) {
+            target().addAll(values);
+            return this;
+        }
+
+        /**
+         * Returns the unmodifiable set.
+         *
+         * @return the set
+         * @throws IllegalStateException if this builder already built
+         */
+        public ByteOrderedSet build() {
+            ByteOrderedSet built = ImmutableByteOrderedSet.wrap(target());
+            target = null;
+            return built;
+        }
+
+        private ByteLinkedSet target() {
+            if (target == null) {
+                throw new IllegalStateException("Builder already built");
+            }
+            return target;
+        }
+
+    }
+
+}

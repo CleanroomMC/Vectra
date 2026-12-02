@@ -1,0 +1,800 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.concurrent.bytes;
+
+import com.cleanroommc.vectra.api.function.ByteLongConsumer;
+import com.cleanroommc.vectra.api.function.ByteLongPredicate;
+import com.cleanroommc.vectra.api.function.ByteLongToLongFunction;
+import com.cleanroommc.vectra.api.function.ByteToLongFunction;
+import com.cleanroommc.vectra.api.map.bytes.Byte2LongCursor;
+import com.cleanroommc.vectra.api.map.bytes.Byte2LongMap;
+import com.cleanroommc.vectra.internal.ArraySpliterators;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.Generation;
+import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Spin;
+import com.cleanroommc.vectra.view.bytes.Byte2LongMapView;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.OptionalLong;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.function.LongBinaryOperator;
+import java.util.function.LongUnaryOperator;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
+
+/**
+ * Concurrent {@link Byte2LongMap}. Every operation on a single key is atomic and linearizable, and readers never write.
+ *
+ * <p>A {@code long} value leaves no spare bits for slot state and the JVM has no 128-bit CAS, so each slot holds a
+ * state word and a value word side by side. The {@code byte} key sits in the high half of the state word and the
+ * seqlock state in the low half. A writer locks the slot with one CAS,
+ * writes the value and unlocks with a release store. A reader reads the value between two reads of the state word and
+ * retries if the word changed. A key is written once into its slot and stays there until the
+ * table is replaced, so removal only marks the slot. Growth copies live entries into a larger table, and threads that
+ * run into a copy help finish it in chunks.
+ *
+ * <p>Updates without a mapping function lock the slot, then read and write it. Mapping functions run outside the slot
+ * lock instead. Those of {@code updateAndGet}, {@code computeIfAbsent},
+ * {@code merge} and the like may run more than once under contention, and only the result that locks the unchanged
+ * slot is kept. They must be free of side effects.
+ *
+ * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
+ * traverse a snapshot taken when they are created.
+ */
+public final class ConcurrentByte2LongHashMap implements Byte2LongMap {
+
+    private static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
+    private static final VarHandle TABLE;
+
+    static {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            TABLE = lookup.findVarHandle(ConcurrentByte2LongHashMap.class, "table", Slots.class);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    /**
+     * Slot state, the low half of a state word. Flags sit in the low bits and a version fills the rest. Every write
+     * bumps the version, which wraps without reaching the flags. A state of {@code 0} was never written.
+     */
+    private static final int LOCKED = 1;
+    private static final int LIVE = 1 << 1;
+    private static final int TOMB = 1 << 2;
+    private static final int FROZEN = 1 << 3;
+    private static final int FLAGS = (1 << 4) - 1;
+    private static final int VERSION = 1 << 4;
+    private static final long KEY = 0xFFFFFFFFL << 32;
+
+    /**
+     * A frozen slot whose entry, if any, now lives in the next table.
+     */
+    private static final int DEAD = FROZEN;
+
+    /**
+     * Summing {@code used} reads every contended cell, so claims in a large table check the fill only when these hash
+     * bits are clear, about one claim in 32. A table overshoots its fill by a few dozen slots before it grows.
+     */
+    private static final int FILL_SAMPLE = 31 << 24;
+    private static final int FILL_SAMPLE_CAPACITY = 1 << 12;
+    private static final int MAX_CAPACITY = 1 << 29;
+
+    private static final int PUT = 0;
+    private static final int PUT_IF_ABSENT = 1;
+    private static final int ADD_AND_GET = 2;
+    private static final int GET_AND_ADD = 3;
+    private static final int UPDATE_AND_GET = 4;
+    private static final int GET_AND_UPDATE = 5;
+    private static final int COMPUTE_IF_ABSENT = 6;
+    private static final int COMPUTE_IF_PRESENT = 7;
+    private static final int MERGE = 8;
+    private static final int REMOVE = 9;
+    private static final int REMOVE_IF = 10;
+
+    private static final int KEEP = 0;
+    private static final int WRITE = 1;
+    private static final int DELETE = 2;
+
+    private volatile Slots table;
+
+    /**
+     * Slot of key {@code 0}, which never enters a table.
+     */
+    private final long[] zero = new long[2];
+    private final LongAdder size = new LongAdder();
+
+    /**
+     * Creates an empty map.
+     */
+    public ConcurrentByte2LongHashMap() {
+        table = new Slots(this, Linear.DEFAULT_CAPACITY);
+    }
+
+    /**
+     * Creates an empty map that holds {@code expectedSize} entries before it resizes.
+     *
+     * <p>A very large {@code expectedSize} is capped at the maximum table size.
+     *
+     * @param expectedSize the number of entries to expect
+     * @throws IllegalArgumentException if {@code expectedSize} is negative, or so large that the table would exceed
+     * 2<sup>30</sup> slots
+     */
+    public ConcurrentByte2LongHashMap(int expectedSize) {
+        table = new Slots(this, Math.min(Linear.capacityFor(expectedSize), MAX_CAPACITY));
+    }
+
+    /**
+     * Creates a map containing the entries of {@code map}.
+     *
+     * @param map the map whose entries to copy
+     * @throws NullPointerException if {@code map} is {@code null}
+     */
+    public ConcurrentByte2LongHashMap(Byte2LongMap map) {
+        this(map.size());
+        putAll(map);
+    }
+
+    @Override
+    public int size() {
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, size.sum()));
+    }
+
+    @Override
+    public long get(byte key) {
+        return read(key, 0, false, null);
+    }
+
+    @Override
+    public long getOrDefault(byte key, long fallback) {
+        return read(key, fallback, false, null);
+    }
+
+    @Override
+    public OptionalLong getOptional(byte key) {
+        long[] value = new long[1];
+        return read(key, 0, true, value) != 0 ? OptionalLong.of(value[0]) : OptionalLong.empty();
+    }
+
+    @Override
+    public boolean containsKey(byte key) {
+        return read(key, 0, true, null) != 0;
+    }
+
+    @Override
+    public boolean containsValue(long value) {
+        return !forEachWhile((_, v) -> v != value);
+    }
+
+    @Override
+    public long put(byte key, long value) {
+        return write(key, PUT, value, null);
+    }
+
+    @Override
+    public long putIfAbsent(byte key, long value) {
+        return write(key, PUT_IF_ABSENT, value, null);
+    }
+
+    @Override
+    public long remove(byte key) {
+        return write(key, REMOVE, 0, null);
+    }
+
+    @Override
+    public void clear() {
+        forEach((k, _) -> remove(k));
+    }
+
+    @Override
+    public long addAndGet(byte key, long delta) {
+        return write(key, ADD_AND_GET, delta, null);
+    }
+
+    @Override
+    public long getAndAdd(byte key, long delta) {
+        return write(key, GET_AND_ADD, delta, null);
+    }
+
+    @Override
+    public long updateAndGet(byte key, LongUnaryOperator update) {
+        return write(key, UPDATE_AND_GET, 0, update);
+    }
+
+    @Override
+    public long getAndUpdate(byte key, LongUnaryOperator update) {
+        return write(key, GET_AND_UPDATE, 0, update);
+    }
+
+    @Override
+    public long computeIfAbsent(byte key, ByteToLongFunction mapping) {
+        return write(key, COMPUTE_IF_ABSENT, 0, mapping);
+    }
+
+    @Override
+    public long computeIfPresent(byte key, ByteLongToLongFunction remapping) {
+        return write(key, COMPUTE_IF_PRESENT, 0, remapping);
+    }
+
+    @Override
+    public long merge(byte key, long value, LongBinaryOperator remapping) {
+        return write(key, MERGE, value, remapping);
+    }
+
+    @Override
+    public void forEach(ByteLongConsumer action) {
+        forEachWhile((k, v) -> {
+            action.accept(k, v);
+            return true;
+        });
+    }
+
+    @Override
+    public boolean forEachWhile(ByteLongPredicate action) {
+        long[] value = new long[1];
+        if (read((byte) 0, 0, true, value) != 0 && !action.test((byte) 0, value[0])) {
+            return false;
+        }
+        long[] words = table.settle().words;
+        for (int i = 0; i < words.length; i += 2) {
+            long word;
+            long v;
+            do {
+                word = unlocked(words, i);
+                v = (long) WORDS.getOpaque(words, i + 1);
+                VarHandle.loadLoadFence();
+            } while ((long) WORDS.getOpaque(words, i) != word);
+            byte k = keyOf(word);
+            int state = state(word);
+            if (k == 0) {
+                continue;
+            }
+            if (state == DEAD) {
+                if (read(k, 0, true, value) == 0) {
+                    continue;
+                }
+                v = value[0];
+            } else if ((state & LIVE) == 0) {
+                continue;
+            }
+            if (!action.test(k, v)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean removeIf(ByteLongPredicate filter) {
+        boolean[] removed = { false };
+        forEach((k, v) -> {
+            if (filter.test(k, v)) {
+                removed[0] |= write(k, REMOVE_IF, v, null) != 0;
+            }
+        });
+        return removed[0];
+    }
+
+    @Override
+    public IntStream keyStream() {
+        return ArraySpliterators.stream(new Cursor().keys);
+    }
+
+    @Override
+    public LongStream valueStream() {
+        return LongStream.of(new Cursor().values);
+    }
+
+    @Override
+    public Byte2LongCursor cursor() {
+        return new Cursor();
+    }
+
+    @Override
+    public Map<Byte, Long> asMap() {
+        return new Byte2LongMapView(this, this::putBoxed, this::removeBoxed, this::removeEntry);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return Contracts.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return Contracts.hashCode(this);
+    }
+
+    @Override
+    public String toString() {
+        return Contracts.toString(this);
+    }
+
+    private static int state(long word) {
+        return (int) word;
+    }
+
+    /**
+     * Returns {@code word} with its low half replaced by {@code state}, keeping the key in the high half.
+     */
+    private static long withState(long word, int state) {
+        return (word & KEY) | (state & 0xFFFFFFFFL);
+    }
+
+    private static long keyBits(byte key) {
+        return (long) key << 32;
+    }
+
+    private static byte keyOf(long word) {
+        return (byte) (word >>> 32);
+    }
+
+    /**
+     * Returns {@code state} with its flags cleared and its version bumped.
+     */
+    private static int bump(int state) {
+        return (state & ~FLAGS) + VERSION;
+    }
+
+    /**
+     * Returns the state word at {@code index} once no writer holds it.
+     */
+    private static long unlocked(long[] words, int index) {
+        for (int spins = 0;; spins++) {
+            long word = (long) WORDS.getAcquire(words, index);
+            if ((state(word) & LOCKED) == 0) {
+                return word;
+            }
+            Spin.backOff(spins);
+        }
+    }
+
+    /**
+     * Reads {@code key}. Returns its value, or {@code fallback} if it is absent. With {@code presence} set, returns
+     * {@code 1} if it is present and {@code 0} if not, and stores the value in {@code box} if one is given.
+     */
+    private long read(byte key, long fallback, boolean presence, long[] box) {
+        Slots t = table;
+        long[] words = zero;
+        int index = 0;
+        for (;;) {
+            if (key != 0) {
+                int slot = find(t, key);
+                if (slot < 0) {
+                    t = t.next;
+                    if (t == null) {
+                        return presence ? 0 : fallback;
+                    }
+                    continue;
+                }
+                words = t.words;
+                index = slot << 1;
+            }
+            long word;
+            long value;
+            do {
+                word = unlocked(words, index);
+                value = (long) WORDS.getOpaque(words, index + 1);
+                VarHandle.loadLoadFence();
+            } while ((long) WORDS.getOpaque(words, index) != word);
+            int state = state(word);
+            if (state != DEAD) {
+                boolean live = (state & LIVE) != 0;
+                if (!presence) {
+                    return live ? value : fallback;
+                }
+                if (live && box != null) {
+                    box[0] = value;
+                }
+                return live ? 1 : 0;
+            }
+            t = t.next;
+        }
+    }
+
+    private Long putBoxed(byte key, long value) {
+        boolean[] present = new boolean[1];
+        long old = write(key, PUT, value, present);
+        return present[0] ? old : null;
+    }
+
+    private Long removeBoxed(byte key) {
+        boolean[] present = new boolean[1];
+        long old = write(key, REMOVE, 0, present);
+        return present[0] ? old : null;
+    }
+
+    private boolean removeEntry(byte key, long value) {
+        return write(key, REMOVE_IF, value, null) != 0;
+    }
+
+    private long write(byte key, int op, long x, Object fn) {
+        if (op >= UPDATE_AND_GET && op <= MERGE) {
+            Objects.requireNonNull(fn);
+        }
+        boolean inserts = op != REMOVE && op != REMOVE_IF && op != COMPUTE_IF_PRESENT;
+        Slots t = table;
+        long[] words = zero;
+        int slot = -1;
+        int index = 0;
+        for (;;) {
+            if (key != 0) {
+                slot = inserts ? claim(t, key) : find(t, key);
+                if (slot < 0) {
+                    if (!inserts && t.next == null) {
+                        return 0;
+                    }
+                    t = inserts ? t.advance() : t.next;
+                    continue;
+                }
+                words = t.words;
+                index = slot << 1;
+            }
+            for (;;) {
+                long word;
+                long value;
+                boolean locked = fn == null || op == PUT || op == REMOVE;
+                if (locked) {
+                    word = unlocked(words, index);
+                    if ((state(word) & FROZEN) != 0) {
+                        break;
+                    }
+                    if (!WORDS.compareAndSet(words, index, word, withState(word, state(word) | LOCKED))) {
+                        continue;
+                    }
+                    value = (long) WORDS.getOpaque(words, index + 1);
+                } else {
+                    do {
+                        word = unlocked(words, index);
+                        value = (long) WORDS.getOpaque(words, index + 1);
+                        VarHandle.loadLoadFence();
+                    } while ((long) WORDS.getOpaque(words, index) != word);
+                    if ((state(word) & FROZEN) != 0) {
+                        break;
+                    }
+                }
+                int state = state(word);
+                boolean present = (state & LIVE) != 0;
+                long current = present ? value : 0;
+                long result = current;
+                long next = current;
+                int outcome = WRITE;
+                switch (op) {
+                    case PUT -> next = x;
+                    case PUT_IF_ABSENT -> {
+                        if (present) {
+                            outcome = KEEP;
+                        } else {
+                            next = x;
+                        }
+                    }
+                    case ADD_AND_GET -> result = next = current + x;
+                    case GET_AND_ADD -> next = current + x;
+                    case UPDATE_AND_GET -> result = next = ((LongUnaryOperator) fn).applyAsLong(current);
+                    case GET_AND_UPDATE -> next = ((LongUnaryOperator) fn).applyAsLong(current);
+                    case COMPUTE_IF_ABSENT -> {
+                        if (present) {
+                            outcome = KEEP;
+                        } else {
+                            result = next = ((ByteToLongFunction) fn).applyAsLong(key);
+                        }
+                    }
+                    case COMPUTE_IF_PRESENT -> {
+                        if (present) {
+                            result = next = ((ByteLongToLongFunction) fn).applyAsLong(key, current);
+                        } else {
+                            outcome = KEEP;
+                        }
+                    }
+                    case MERGE -> result = next = present ? ((LongBinaryOperator) fn).applyAsLong(current, x) : x;
+                    case REMOVE_IF -> {
+                        outcome = present && current == x ? DELETE : KEEP;
+                        result = outcome == DELETE ? 1 : 0;
+                    }
+                    default -> outcome = present ? DELETE : KEEP;
+                }
+                if (outcome == KEEP) {
+                    if (locked) {
+                        WORDS.setRelease(words, index, word);
+                    }
+                    return result;
+                }
+                if (outcome == DELETE) {
+                    long tomb = withState(word, bump(state) | TOMB);
+                    if (locked) {
+                        WORDS.setRelease(words, index, tomb);
+                    } else if (!WORDS.compareAndSet(words, index, word, tomb)) {
+                        continue;
+                    }
+                    size.decrement();
+                    if (op == REMOVE && fn != null) {
+                        ((boolean[]) fn)[0] = true;
+                    }
+                    return result;
+                }
+                if (locked || WORDS.compareAndSet(words, index, word, withState(word, state | LOCKED))) {
+                    commit(words, index, word, bump(state) | LIVE, next);
+                    if (!present) {
+                        size.increment();
+                    }
+                    if (op == PUT && fn != null) {
+                        ((boolean[]) fn)[0] = present;
+                    }
+                    return result;
+                }
+            }
+            if (copySlot(t, slot)) {
+                t.copied(1);
+            }
+            t = inserts ? t.advance() : t.next;
+        }
+    }
+
+    /**
+     * Writes {@code value} into the slot at {@code index}, which this thread has locked, and unlocks it with {@code state}.
+     * The key comes from {@code word}.
+     */
+    private static void commit(long[] words, int index, long word, int state, long value) {
+        VarHandle.storeStoreFence();
+        WORDS.setOpaque(words, index + 1, value);
+        WORDS.setRelease(words, index, withState(word, state));
+    }
+
+    /**
+     * Returns the slot holding {@code key}, or {@code -1} if this table does not have it.
+     */
+    private static int find(Slots t, byte key) {
+        long[] words = t.words;
+        int mask = t.mask;
+        for (int i = Hashing.mix(key) & mask, n = 0;; i = (i + 1) & mask) {
+            byte k = keyOf((long) WORDS.getAcquire(words, i << 1));
+            if (k == key) {
+                return i;
+            }
+            if (k == 0 || ++n > mask) {
+                return -1;
+            }
+        }
+    }
+
+    /**
+     * Returns the slot holding {@code key}, claiming an empty one if needed, or {@code -1} if the key belongs in the
+     * next table.
+     *
+     * <p>Once a copy has started, new keys go to the next table. The empty slot that ends the probe is frozen first,
+     * so a thread that already passed the copy check cannot land the same key in this table afterwards.
+     */
+    private int claim(Slots t, byte key) {
+        long[] words = t.words;
+        int mask = t.mask;
+        for (int i = Hashing.mix(key) & mask, n = 0;; i = (i + 1) & mask) {
+            byte k = keyOf((long) WORDS.getAcquire(words, i << 1));
+            if (k == 0) {
+                if (t.next != null) {
+                    if (copySlot(t, i)) {
+                        t.copied(1);
+                    }
+                    k = keyOf((long) WORDS.getAcquire(words, i << 1));
+                    if (k == 0 || k == key) {
+                        return -1;
+                    }
+                } else if (WORDS.compareAndSet(words, i << 1, 0L, keyBits(key))) {
+                    t.used.increment();
+                    if (n > 0
+                            && t == table
+                            && (mask < FILL_SAMPLE_CAPACITY || (Hashing.mix(key) & FILL_SAMPLE) == 0)
+                            && t.used.sum() > t.fill) {
+                        t.grow();
+                    }
+                    return i;
+                } else {
+                    k = keyOf((long) WORDS.getAcquire(words, i << 1));
+                }
+            }
+            if (k == key) {
+                return i;
+            }
+            if (++n > mask) {
+                return -1;
+            }
+        }
+    }
+
+    /**
+     * Freezes slot {@code i} and copies its live entry into the next table. Returns {@code true} for the one call that
+     * leaves the slot dead, so each slot is counted once.
+     *
+     * <p>A slot is only frozen while unlocked, since the lock holder unlocks with a plain store that would erase the
+     * freeze.
+     */
+    private static boolean copySlot(Slots t, int i) {
+        long[] words = t.words;
+        int index = i << 1;
+        long word;
+        for (;;) {
+            word = unlocked(words, index);
+            int state = state(word);
+            if ((state & FROZEN) != 0) {
+                break;
+            }
+            int frozen = (state & LIVE) != 0 ? state | FROZEN : DEAD;
+            long next = withState(word, frozen);
+            if (WORDS.compareAndSet(words, index, word, next)) {
+                if (frozen == DEAD) {
+                    return true;
+                }
+                word = next;
+                break;
+            }
+        }
+        if (state(word) == DEAD) {
+            return false;
+        }
+        copyIn(t.next, keyOf(word), (long) WORDS.getAcquire(words, index + 1));
+        return WORDS.compareAndSet(words, index, word, withState(word, DEAD));
+    }
+
+    /**
+     * Writes a copied entry unless the slot was already written, which only happens after the copy.
+     */
+    private static void copyIn(Slots t, byte key, long value) {
+        long[] words = t.words;
+        int mask = t.mask;
+        for (int i = Hashing.mix(key) & mask, n = 0;; i = (i + 1) & mask) {
+            int index = i << 1;
+            long kb = keyBits(key);
+            long k = (long) WORDS.getAcquire(words, index) & KEY;
+            if (k == 0) {
+                if (WORDS.compareAndSet(words, index, 0L, kb | LOCKED)) {
+                    t.used.increment();
+                    commit(words, index, kb, VERSION | LIVE, value);
+                    return;
+                }
+                k = (long) WORDS.getAcquire(words, index) & KEY;
+            }
+            if (k == kb) {
+                if (WORDS.compareAndSet(words, index, kb, kb | LOCKED)) {
+                    commit(words, index, kb, VERSION | LIVE, value);
+                }
+                return;
+            }
+            if (++n > mask) {
+                throw new IllegalStateException("Copy target is full");
+            }
+        }
+    }
+
+    private static final class Slots extends Generation<Slots> {
+
+        /**
+         * Key and state word at {@code 2 * slot} and value at {@code 2 * slot + 1}. A state word with no key bits
+         * marks an empty slot.
+         */
+        final long[] words;
+        final ConcurrentByte2LongHashMap owner;
+
+        Slots(ConcurrentByte2LongHashMap owner, int capacity) {
+            super(capacity);
+            this.owner = owner;
+            words = new long[capacity << 1];
+        }
+
+        @Override
+        protected Slots current() {
+            return owner.table;
+        }
+
+        @Override
+        protected void promote() {
+            TABLE.compareAndSet(owner, this, next);
+        }
+
+        @Override
+        protected Slots create(int capacity) {
+            return new Slots(owner, capacity);
+        }
+
+        @Override
+        protected int copyRange(int start, int end) {
+            int done = 0;
+            for (int i = start; i < end; i++) {
+                if (copySlot(this, i)) {
+                    done++;
+                }
+            }
+            return done;
+        }
+
+        @Override
+        protected long live() {
+            return owner.size.sum();
+        }
+
+        @Override
+        protected int maxCapacity() {
+            return MAX_CAPACITY;
+        }
+
+    }
+
+    private final class Cursor implements Byte2LongCursor {
+
+        final byte[] keys;
+        final long[] values;
+
+        private int pos = -1;
+        private boolean removed;
+
+        Cursor() {
+            byte[][] snapshotKeys = { new byte[Math.max(size(), 8)] };
+            long[][] snapshotValues = { new long[snapshotKeys[0].length] };
+            int[] n = { 0 };
+            forEach((k, v) -> {
+                if (n[0] == snapshotKeys[0].length) {
+                    snapshotKeys[0] = Arrays.copyOf(snapshotKeys[0], n[0] << 1);
+                    snapshotValues[0] = Arrays.copyOf(snapshotValues[0], n[0] << 1);
+                }
+                snapshotKeys[0][n[0]] = k;
+                snapshotValues[0][n[0]++] = v;
+            });
+            keys = Arrays.copyOf(snapshotKeys[0], n[0]);
+            values = Arrays.copyOf(snapshotValues[0], n[0]);
+        }
+
+        @Override
+        public boolean hasNext() {
+            return pos + 1 < keys.length;
+        }
+
+        @Override
+        public void next() {
+            if (pos + 1 >= keys.length) {
+                throw new NoSuchElementException();
+            }
+            pos++;
+            removed = false;
+        }
+
+        @Override
+        public byte key() {
+            return keys[current()];
+        }
+
+        @Override
+        public long value() {
+            return values[current()];
+        }
+
+        @Override
+        public void value(long value) {
+            int i = current();
+            put(keys[i], value);
+            values[i] = value;
+        }
+
+        @Override
+        public void remove() {
+            ConcurrentByte2LongHashMap.this.remove(keys[current()]);
+            removed = true;
+        }
+
+        private int current() {
+            if (pos < 0 || removed) {
+                throw new IllegalStateException();
+            }
+            return pos;
+        }
+
+    }
+
+}

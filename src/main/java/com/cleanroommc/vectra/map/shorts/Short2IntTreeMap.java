@@ -1,0 +1,671 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.map.shorts;
+
+import com.cleanroommc.vectra.api.function.ShortComparator;
+import com.cleanroommc.vectra.api.function.ShortIntConsumer;
+import com.cleanroommc.vectra.api.function.ShortIntPredicate;
+import com.cleanroommc.vectra.api.function.ShortIntToIntFunction;
+import com.cleanroommc.vectra.api.function.ShortToIntFunction;
+import com.cleanroommc.vectra.api.map.shorts.Short2IntCursor;
+import com.cleanroommc.vectra.api.map.shorts.Short2IntMap;
+import com.cleanroommc.vectra.api.map.shorts.Short2IntSortedMap;
+import com.cleanroommc.vectra.internal.BPlusTree;
+import com.cleanroommc.vectra.internal.BPlusTree.Page;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.view.shorts.Short2IntMapView;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.OptionalInt;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.function.IntBinaryOperator;
+import java.util.function.IntConsumer;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
+import java.util.stream.StreamSupport;
+
+/**
+ * B+ tree {@link Short2IntSortedMap} for sorted scans and neighbor searches. Iteration walks linked leaves.
+ * Lookups, inserts and removals take O(log n) time. Prefer {@link Short2IntHashMap} for exact lookups
+ * when key order does not matter.
+ *
+ * <p>Keys follow their natural order or the order of a comparator given at construction. Modifying the map other than
+ * through the active cursor while iterating, or from inside a mapping function, is undefined.
+ */
+public final class Short2IntTreeMap implements Short2IntSortedMap {
+
+    private final ShortComparator comparator;
+    private final BPlusTree<short[], int[]> tree = new BPlusTree<>(short[]::new, int[]::new, 128, 32);
+
+    private int size;
+
+    /**
+     * Creates an empty map ordered by the natural order of its keys.
+     */
+    public Short2IntTreeMap() {
+        this((ShortComparator) null);
+    }
+
+    /**
+     * Creates an empty map ordered by {@code comparator}.
+     *
+     * @param comparator the key order, or {@code null} for the natural order
+     */
+    public Short2IntTreeMap(ShortComparator comparator) {
+        this.comparator = comparator;
+    }
+
+    /**
+     * Creates a map containing the entries of {@code map}, ordered by the natural order of its keys.
+     *
+     * @param map the map whose entries to copy
+     * @throws NullPointerException if {@code map} is {@code null}
+     */
+    public Short2IntTreeMap(Short2IntMap map) {
+        this();
+        putAll(map);
+    }
+
+    @Override
+    public int size() {
+        return size;
+    }
+
+    @Override
+    public int get(short key) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        return node < 0 ? 0 : page.values[node];
+    }
+
+    @Override
+    public int getOrDefault(short key, int fallback) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        return node < 0 ? fallback : page.values[node];
+    }
+
+    @Override
+    public OptionalInt getOptional(short key) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        return node < 0 ? OptionalInt.empty() : OptionalInt.of(page.values[node]);
+    }
+
+    @Override
+    public boolean containsKey(short key) {
+        var page = leaf(key);
+        return search(page, page.count, key) >= 0;
+    }
+
+    @Override
+    public boolean containsValue(int value) {
+        return !forEachWhile((_, v) -> v != value);
+    }
+
+    @Override
+    public int put(short key, int value) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            int old = page.values[node];
+            page.values[node] = value;
+            return old;
+        }
+        insert(page, ~node, key, value);
+        return 0;
+    }
+
+    @Override
+    public int putIfAbsent(short key, int value) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            return page.values[node];
+        }
+        insert(page, ~node, key, value);
+        return 0;
+    }
+
+    @Override
+    public int remove(short key) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node < 0) {
+            return 0;
+        }
+        int old = page.values[node];
+        tree.removeAt(page, node);
+        size--;
+        return old;
+    }
+
+    @Override
+    public int addAndGet(short key, int delta) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            return page.values[node] += delta;
+        }
+        insert(page, ~node, key, delta);
+        return delta;
+    }
+
+    @Override
+    public int getAndAdd(short key, int delta) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            int old = page.values[node];
+            page.values[node] = old + delta;
+            return old;
+        }
+        insert(page, ~node, key, delta);
+        return 0;
+    }
+
+    @Override
+    public int updateAndGet(short key, IntUnaryOperator update) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            return page.values[node] = update.applyAsInt(page.values[node]);
+        }
+        int value = update.applyAsInt(0);
+        insert(page, ~node, key, value);
+        return value;
+    }
+
+    @Override
+    public int getAndUpdate(short key, IntUnaryOperator update) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            int old = page.values[node];
+            page.values[node] = update.applyAsInt(old);
+            return old;
+        }
+        insert(page, ~node, key, update.applyAsInt(0));
+        return 0;
+    }
+
+    @Override
+    public int computeIfAbsent(short key, ShortToIntFunction mapping) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            return page.values[node];
+        }
+        int value = mapping.applyAsInt(key);
+        insert(page, ~node, key, value);
+        return value;
+    }
+
+    @Override
+    public int computeIfPresent(short key, ShortIntToIntFunction remapping) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node < 0) {
+            return 0;
+        }
+        return page.values[node] = remapping.applyAsInt(key, page.values[node]);
+    }
+
+    @Override
+    public int merge(short key, int value, IntBinaryOperator remapping) {
+        var page = leaf(key);
+        int node = search(page, page.count, key);
+        if (node >= 0) {
+            return page.values[node] = remapping.applyAsInt(page.values[node], value);
+        }
+        insert(page, ~node, key, value);
+        return value;
+    }
+
+    @Override
+    public void forEach(ShortIntConsumer action) {
+        for (var page = tree.first; page != null; page = page.next) {
+            for (int i = 0; i < page.count; i++) {
+                action.accept(page.keys[i], page.values[i]);
+            }
+        }
+    }
+
+    @Override
+    public boolean removeIf(ShortIntPredicate filter) {
+        int before = size;
+        for (Short2IntCursor cursor = cursor(); cursor.hasNext();) {
+            cursor.next();
+            if (filter.test(cursor.key(), cursor.value())) {
+                cursor.remove();
+            }
+        }
+        return size != before;
+    }
+
+    @Override
+    public Map<Short, Integer> asMap() {
+        return new Short2IntMapView(this);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return Contracts.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return Contracts.hashCode(this);
+    }
+
+    @Override
+    public String toString() {
+        return Contracts.toString(this);
+    }
+
+    @Override
+    public void clear() {
+        if (size != 0) {
+            tree.clear();
+            size = 0;
+        }
+    }
+
+    @Override
+    public boolean forEachWhile(ShortIntPredicate action) {
+        return forEachWhile(action, false);
+    }
+
+    private boolean forEachWhile(ShortIntPredicate action, boolean descending) {
+        var cursor = new Cursor(descending);
+        while (cursor.hasNext()) {
+            cursor.next();
+            if (!action.test(cursor.key(), cursor.value())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public IntStream keyStream() {
+        return keyStream(false);
+    }
+
+    private IntStream keyStream(boolean descending) {
+        return StreamSupport.intStream(new Spliterators.AbstractIntSpliterator(size,
+                        Spliterator.ORDERED | Spliterator.DISTINCT | Spliterator.NONNULL | Spliterator.SIZED) {
+
+                    private final Cursor cursor = new Cursor(descending);
+
+                    @Override
+                    public boolean tryAdvance(IntConsumer action) {
+                        if (!cursor.hasNext()) {
+                            return false;
+                        }
+                        cursor.next();
+                        action.accept(cursor.key());
+                        return true;
+                    }
+
+                },
+                false);
+    }
+
+    @Override
+    public IntStream valueStream() {
+        return valueStream(false);
+    }
+
+    private IntStream valueStream(boolean descending) {
+        return StreamSupport.intStream(new Spliterators.AbstractIntSpliterator(size,
+                        Spliterator.ORDERED | Spliterator.NONNULL | Spliterator.SIZED) {
+
+                    private final Cursor cursor = new Cursor(descending);
+
+                    @Override
+                    public boolean tryAdvance(IntConsumer action) {
+                        if (!cursor.hasNext()) {
+                            return false;
+                        }
+                        cursor.next();
+                        action.accept(cursor.value());
+                        return true;
+                    }
+
+                },
+                false);
+    }
+
+    @Override
+    public Short2IntCursor cursor() {
+        return new Cursor(false);
+    }
+
+    @Override
+    public short firstKey() {
+        if (size == 0) {
+            throw new NoSuchElementException();
+        }
+        return tree.first.keys[0];
+    }
+
+    @Override
+    public short lastKey() {
+        if (size == 0) {
+            throw new NoSuchElementException();
+        }
+        return tree.last.keys[tree.last.count - 1];
+    }
+
+    @Override
+    public short floorKey(short key, short fallback) {
+        return bound(key, true, true, fallback);
+    }
+
+    @Override
+    public short ceilingKey(short key, short fallback) {
+        return bound(key, false, true, fallback);
+    }
+
+    @Override
+    public short lowerKey(short key, short fallback) {
+        return bound(key, true, false, fallback);
+    }
+
+    @Override
+    public short higherKey(short key, short fallback) {
+        return bound(key, false, false, fallback);
+    }
+
+    @Override
+    public ShortComparator comparator() {
+        return comparator;
+    }
+
+    @Override
+    public Short2IntSortedMap reversed() {
+        return new Reversed();
+    }
+
+    private Page<short[], int[]> leaf(short key) {
+        var page = tree.root;
+        while (page.children != null) {
+            int i = search(page, page.count - 1, key);
+            page = page.children[i < 0 ? ~i : i];
+        }
+        return page;
+    }
+
+    private int search(Page<short[], int[]> page, int count, short key) {
+        if (comparator == null) {
+            return Arrays.binarySearch(page.keys, 0, count, key);
+        }
+        int low = 0;
+        int high = count - 1;
+        while (low <= high) {
+            int mid = (low + high) >>> 1;
+            int c = comparator.compare(key, page.keys[mid]);
+            if (c == 0) {
+                return mid;
+            }
+            if (c < 0) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return ~low;
+    }
+
+    private void insert(Page<short[], int[]> page, int i, short key, int value) {
+        page.copy(i, page, i + 1, page.count - i);
+        page.keys[i] = key;
+        page.values[i] = value;
+        tree.inserted(page, i);
+        size++;
+    }
+
+    private short bound(short key, boolean floor, boolean inclusive, short fallback) {
+        var page = leaf(key);
+        int i = search(page, page.count, key);
+        if (i < 0) {
+            i = floor ? ~i - 1 : ~i;
+        } else if (!inclusive) {
+            i += floor ? -1 : 1;
+        }
+        if (i < 0) {
+            page = page.previous;
+            return page == null ? fallback : page.keys[page.count - 1];
+        }
+        if (i == page.count) {
+            page = page.next;
+            return page == null ? fallback : page.keys[0];
+        }
+        return page.keys[i];
+    }
+
+    private final class Cursor extends BPlusTree.Traversal<short[], int[]> implements Short2IntCursor {
+
+        Cursor(boolean descending) {
+            super(Short2IntTreeMap.this.tree, descending);
+        }
+
+        @Override
+        public void next() {
+            advance();
+        }
+
+        @Override
+        public short key() {
+            return current().keys[slot];
+        }
+
+        @Override
+        public int value() {
+            return current().values[slot];
+        }
+
+        @Override
+        public void value(int value) {
+            current().values[slot] = value;
+        }
+
+        @Override
+        public void remove() {
+            removeCurrent();
+            size--;
+        }
+
+    }
+
+    private final class Reversed implements Short2IntSortedMap {
+
+        @Override
+        public int size() {
+            return Short2IntTreeMap.this.size();
+        }
+
+        @Override
+        public int get(short key) {
+            return Short2IntTreeMap.this.get(key);
+        }
+
+        @Override
+        public int getOrDefault(short key, int fallback) {
+            return Short2IntTreeMap.this.getOrDefault(key, fallback);
+        }
+
+        @Override
+        public OptionalInt getOptional(short key) {
+            return Short2IntTreeMap.this.getOptional(key);
+        }
+
+        @Override
+        public boolean containsKey(short key) {
+            return Short2IntTreeMap.this.containsKey(key);
+        }
+
+        @Override
+        public boolean containsValue(int value) {
+            return Short2IntTreeMap.this.containsValue(value);
+        }
+
+        @Override
+        public int put(short key, int value) {
+            return Short2IntTreeMap.this.put(key, value);
+        }
+
+        @Override
+        public int putIfAbsent(short key, int value) {
+            return Short2IntTreeMap.this.putIfAbsent(key, value);
+        }
+
+        @Override
+        public int remove(short key) {
+            return Short2IntTreeMap.this.remove(key);
+        }
+
+        @Override
+        public void clear() {
+            Short2IntTreeMap.this.clear();
+        }
+
+        @Override
+        public int addAndGet(short key, int delta) {
+            return Short2IntTreeMap.this.addAndGet(key, delta);
+        }
+
+        @Override
+        public int getAndAdd(short key, int delta) {
+            return Short2IntTreeMap.this.getAndAdd(key, delta);
+        }
+
+        @Override
+        public int updateAndGet(short key, IntUnaryOperator update) {
+            return Short2IntTreeMap.this.updateAndGet(key, update);
+        }
+
+        @Override
+        public int getAndUpdate(short key, IntUnaryOperator update) {
+            return Short2IntTreeMap.this.getAndUpdate(key, update);
+        }
+
+        @Override
+        public int computeIfAbsent(short key, ShortToIntFunction mapping) {
+            return Short2IntTreeMap.this.computeIfAbsent(key, mapping);
+        }
+
+        @Override
+        public int computeIfPresent(short key, ShortIntToIntFunction remapping) {
+            return Short2IntTreeMap.this.computeIfPresent(key, remapping);
+        }
+
+        @Override
+        public int merge(short key, int value, IntBinaryOperator remapping) {
+            return Short2IntTreeMap.this.merge(key, value, remapping);
+        }
+
+        @Override
+        public boolean removeIf(ShortIntPredicate filter) {
+            return Short2IntTreeMap.this.removeIf(filter);
+        }
+
+        @Override
+        public void forEach(ShortIntConsumer action) {
+            Short2IntTreeMap.this.forEachWhile((k, v) -> {
+                        action.accept(k, v);
+                        return true;
+                    },
+                    true);
+        }
+
+        @Override
+        public boolean forEachWhile(ShortIntPredicate action) {
+            return Short2IntTreeMap.this.forEachWhile(action, true);
+        }
+
+        @Override
+        public IntStream keyStream() {
+            return Short2IntTreeMap.this.keyStream(true);
+        }
+
+        @Override
+        public IntStream valueStream() {
+            return Short2IntTreeMap.this.valueStream(true);
+        }
+
+        @Override
+        public Short2IntCursor cursor() {
+            return new Cursor(true);
+        }
+
+        @Override
+        public Map<Short, Integer> asMap() {
+            return new Short2IntMapView(this);
+        }
+
+        @Override
+        public short firstKey() {
+            return Short2IntTreeMap.this.lastKey();
+        }
+
+        @Override
+        public short lastKey() {
+            return Short2IntTreeMap.this.firstKey();
+        }
+
+        @Override
+        public short floorKey(short key, short fallback) {
+            return Short2IntTreeMap.this.ceilingKey(key, fallback);
+        }
+
+        @Override
+        public short ceilingKey(short key, short fallback) {
+            return Short2IntTreeMap.this.floorKey(key, fallback);
+        }
+
+        @Override
+        public short lowerKey(short key, short fallback) {
+            return Short2IntTreeMap.this.higherKey(key, fallback);
+        }
+
+        @Override
+        public short higherKey(short key, short fallback) {
+            return Short2IntTreeMap.this.lowerKey(key, fallback);
+        }
+
+        @Override
+        public ShortComparator comparator() {
+            return comparator == null ? (a, b) -> Short.compare(b, a) : comparator.reversed();
+        }
+
+        @Override
+        public Short2IntSortedMap reversed() {
+            return Short2IntTreeMap.this;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return Contracts.equals(this, o);
+        }
+
+        @Override
+        public int hashCode() {
+            return Contracts.hashCode(this);
+        }
+
+        @Override
+        public String toString() {
+            return Contracts.toString(this);
+        }
+
+    }
+
+}

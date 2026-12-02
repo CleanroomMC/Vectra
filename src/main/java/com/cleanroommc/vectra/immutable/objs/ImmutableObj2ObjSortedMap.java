@@ -1,0 +1,251 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.immutable.objs;
+
+import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
+import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
+import com.cleanroommc.vectra.api.map.objs.Obj2ObjSortedMap;
+import com.cleanroommc.vectra.map.objs.Obj2ObjTreeMap;
+
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+public final class ImmutableObj2ObjSortedMap<K, V> implements Obj2ObjSortedMap<K, V> {
+
+    private final Obj2ObjSortedMap<K, V> delegate;
+
+    private ImmutableObj2ObjSortedMap(Obj2ObjSortedMap<K, V> delegate) {
+        this.delegate = delegate;
+    }
+
+    public static <K, V> Obj2ObjSortedMap<K, V> of() {
+        return new ImmutableObj2ObjSortedMap<>(new Obj2ObjTreeMap<>());
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <K, V> Obj2ObjSortedMap<K, V> copyOf(Obj2ObjMap<K, V> source) {
+        if (source instanceof ImmutableObj2ObjSortedMap<?, ?> immutable) {
+            return (Obj2ObjSortedMap<K, V>) immutable;
+        }
+        Obj2ObjTreeMap<K, V> copy = new Obj2ObjTreeMap<>(source instanceof Obj2ObjSortedMap<K, V> ordered
+                        ? ordered.comparator()
+                        : null);
+        copy.putAll(source);
+        return new ImmutableObj2ObjSortedMap<>(copy);
+    }
+
+    public static <K, V> Obj2ObjSortedMap<K, V> wrap(Obj2ObjSortedMap<K, V> target) {
+        if (target instanceof ImmutableObj2ObjSortedMap<?, ?>) {
+            return target;
+        }
+        return new ImmutableObj2ObjSortedMap<>(target);
+    }
+
+    @Override
+    public int size() {
+        return delegate.size();
+    }
+
+    @Override
+    public V get(K key) {
+        return delegate.get(key);
+    }
+
+    @Override
+    public V getOrDefault(K key, V fallback) {
+        return delegate.getOrDefault(key, fallback);
+    }
+
+    @Override
+    public boolean containsKey(K key) {
+        return delegate.containsKey(key);
+    }
+
+    @Override
+    public boolean containsValue(V value) {
+        return delegate.containsValue(value);
+    }
+
+    @Override
+    public V put(K key, V value) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public V putIfAbsent(K key, V value) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void putAll(Obj2ObjMap<? extends K, ? extends V> map) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void putAll(Map<? extends K, ? extends V> map) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public V remove(K key) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void clear() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public V computeIfAbsent(K key, Function<? super K, ? extends V> mapping) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public V computeIfPresent(K key, BiFunction<? super K, ? super V, ? extends V> remapping) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public V compute(K key, BiFunction<? super K, ? super V, ? extends V> remapping) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public V merge(K key, V value, BiFunction<? super V, ? super V, ? extends V> remapping) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void forEach(BiConsumer<? super K, ? super V> action) {
+        delegate.forEach(action);
+    }
+
+    @Override
+    public boolean forEachWhile(BiPredicate<? super K, ? super V> action) {
+        return delegate.forEachWhile(action);
+    }
+
+    @Override
+    public boolean removeIf(BiPredicate<? super K, ? super V> filter) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Stream<K> keyStream() {
+        return delegate.keyStream();
+    }
+
+    @Override
+    public Stream<V> valueStream() {
+        return delegate.valueStream();
+    }
+
+    @Override
+    public Obj2ObjCursor<K, V> cursor() {
+        Obj2ObjCursor<K, V> cursor = delegate.cursor();
+        return new Obj2ObjCursor<>() {
+
+            @Override
+            public boolean hasNext() {
+                return cursor.hasNext();
+            }
+
+            @Override
+            public void next() {
+                cursor.next();
+            }
+
+            @Override
+            public void remove() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public K key() {
+                return cursor.key();
+            }
+
+            @Override
+            public V value() {
+                return cursor.value();
+            }
+
+            @Override
+            public void value(V value) {
+                throw new UnsupportedOperationException();
+            }
+
+        };
+    }
+
+    @Override
+    public Map<K, V> asMap() {
+        return Collections.unmodifiableMap(delegate.asMap());
+    }
+
+    @Override
+    public K firstKey() {
+        return delegate.firstKey();
+    }
+
+    @Override
+    public K lastKey() {
+        return delegate.lastKey();
+    }
+
+    @Override
+    public K floorKey(K key) {
+        return delegate.floorKey(key);
+    }
+
+    @Override
+    public K ceilingKey(K key) {
+        return delegate.ceilingKey(key);
+    }
+
+    @Override
+    public K lowerKey(K key) {
+        return delegate.lowerKey(key);
+    }
+
+    @Override
+    public K higherKey(K key) {
+        return delegate.higherKey(key);
+    }
+
+    @Override
+    public Comparator<? super K> comparator() {
+        return delegate.comparator();
+    }
+
+    @Override
+    public Obj2ObjSortedMap<K, V> reversed() {
+        return new ImmutableObj2ObjSortedMap<>(delegate.reversed());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o == this || delegate.equals(o);
+    }
+
+    @Override
+    public int hashCode() {
+        return delegate.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return delegate.toString();
+    }
+
+}

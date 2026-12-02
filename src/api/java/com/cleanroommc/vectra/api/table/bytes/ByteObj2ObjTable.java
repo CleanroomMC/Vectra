@@ -1,0 +1,266 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.table.bytes;
+
+import com.cleanroommc.vectra.api.function.ByteObjFunction;
+import com.cleanroommc.vectra.api.function.ByteObjObjConsumer;
+import com.cleanroommc.vectra.immutable.bytes.ImmutableByteObj2ObjTable;
+import com.cleanroommc.vectra.table.bytes.ByteObj2ObjHashTable;
+
+/**
+ * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
+ * cell. Grids, adjacency matrices and coordinate caches fit this shape without boxing the pair into one key.
+ *
+ * <p>Lookups that miss return {@code null}.
+ *
+ * <p>Values must not be {@code null}.
+ *
+ * <p>Columns are compared with {@code equals} and must not be {@code null}.
+ *
+ * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
+ * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
+ *
+ * @param <C> the column type
+ * @param <V> the value type
+ */
+public interface ByteObj2ObjTable<C, V> {
+
+    /**
+     * Returns an empty unmodifiable table.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     * @return an empty unmodifiable table
+     */
+    static <C, V> ByteObj2ObjTable<C, V> of() {
+        return ImmutableByteObj2ObjTable.of();
+    }
+
+    /**
+     * Returns an unmodifiable copy of {@code table}. Returns {@code table} itself if it is already
+     * unmodifiable.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     * @param table the cells to copy
+     * @return an unmodifiable table containing the cells of {@code table}
+     */
+    static <C, V> ByteObj2ObjTable<C, V> copyOf(ByteObj2ObjTable<C, V> table) {
+        return ImmutableByteObj2ObjTable.copyOf(table);
+    }
+
+    /**
+     * Returns a builder for an unmodifiable table.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     * @return a new builder
+     */
+    static <C, V> Builder<C, V> builder() {
+        return new Builder<>(new ByteObj2ObjHashTable<>());
+    }
+
+    /**
+     * Returns a builder for an unmodifiable table, sized for {@code expectedSize} cells.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     * @param expectedSize the number of cells to expect
+     * @return a new builder
+     * @throws IllegalArgumentException if {@code expectedSize} is negative, or so large that the table would exceed
+2<sup>30</sup> slots
+     */
+    static <C, V> Builder<C, V> builder(int expectedSize) {
+        return new Builder<>(new ByteObj2ObjHashTable<>(expectedSize));
+    }
+
+    /**
+     * Returns a new, empty {@link ByteObj2ObjHashTable}.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     * @return a new table
+     */
+    static <C, V> ByteObj2ObjTable<C, V> create() {
+        return new ByteObj2ObjHashTable<>();
+    }
+
+    /**
+     * Returns a new, empty {@link ByteObj2ObjHashTable} that holds {@code expectedSize} cells before it resizes.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     * @param expectedSize the number of cells to expect
+     * @return a new table
+     * @throws IllegalArgumentException if {@code expectedSize} is negative, or so large that the table would exceed
+2<sup>30</sup> slots
+     */
+    static <C, V> ByteObj2ObjTable<C, V> create(int expectedSize) {
+        return new ByteObj2ObjHashTable<>(expectedSize);
+    }
+
+    /**
+     * Returns the number of cells.
+     *
+     * @return the number of cells
+     */
+    int size();
+
+    /**
+     * Returns {@code true} if this table holds no cells.
+     *
+     * @return {@code true} if empty
+     */
+    default boolean isEmpty() {
+        return size() == 0;
+    }
+
+    /**
+     * Returns the value of a cell, or {@code null} if it is missing.
+     *
+     * @param row the row
+     * @param column the column
+     * @return the value, or {@code null}
+     */
+    V get(byte row, C column);
+
+    /**
+     * Returns the value of a cell, or {@code fallback} if it is missing.
+     *
+     * @param row the row
+     * @param column the column
+     * @param fallback the value to return on a miss
+     * @return the value, or {@code fallback}
+     */
+    V getOrDefault(byte row, C column, V fallback);
+
+    /**
+     * Returns {@code true} if this table holds a cell at {@code row} and {@code column}.
+     *
+     * @param row the row
+     * @param column the column
+     * @return {@code true} if the cell exists
+     */
+    boolean contains(byte row, C column);
+
+    /**
+     * Sets the value of a cell.
+     *
+     * @param row the row
+     * @param column the column
+     * @param value the value
+     * @return the previous value, or {@code null} if the cell was missing
+     */
+    V put(byte row, C column, V value);
+
+    /**
+     * Removes a cell.
+     *
+     * @param row the row
+     * @param column the column
+     * @return the removed value, or {@code null} if the cell was missing
+     */
+    V remove(byte row, C column);
+
+    /**
+     * Returns the value of a cell, first computing and storing it if the cell is missing. A {@code null}
+     * result stores nothing.
+     *
+     * @param row the row
+     * @param column the column
+     * @param mapping computes the value from the row and column
+     * @return the existing or computed value
+     */
+    V computeIfAbsent(byte row, C column, ByteObjFunction<? super C, ? extends V> mapping);
+
+    /**
+     * Calls {@code action} for each cell.
+     *
+     * @param action the action to perform
+     */
+    void forEach(ByteObjObjConsumer<? super C, ? super V> action);
+
+    /**
+     * Returns a cursor over the cells, which can update values and remove cells as it goes.
+     *
+     * @return a new cursor
+     */
+    ByteObj2ObjTableCursor<C, V> cursor();
+
+    /**
+     * Removes every cell.
+     */
+    void clear();
+
+    /**
+     * Collects cells for an unmodifiable table. Each builder builds once.
+     *
+     * @param <C> the column type
+     * @param <V> the value type
+     */
+    final class Builder<C, V> {
+
+        private ByteObj2ObjHashTable<C, V> target;
+
+        private Builder(ByteObj2ObjHashTable<C, V> target) {
+            this.target = target;
+        }
+
+        /**
+         * Puts one cell.
+         *
+         * @param row the row
+         * @param column the column
+         * @param value the value
+         * @return this builder
+         * @throws IllegalArgumentException if the cell was already put
+         * @throws IllegalStateException if this builder already built
+         * @throws NullPointerException if {@code value} is {@code null}
+         */
+        public Builder<C, V> put(byte row, C column, V value) {
+            ByteObj2ObjHashTable<C, V> target = target();
+            if (target.contains(row, column)) {
+                throw new IllegalArgumentException("Duplicate cell: (" + row + ", " + column + ")");
+            }
+            target.put(row, column, value);
+            return this;
+        }
+
+        /**
+         * Puts every cell of {@code cells}.
+         *
+         * @param cells the cells
+         * @return this builder
+         * @throws IllegalArgumentException if a cell was already put
+         * @throws IllegalStateException if this builder already built
+         */
+        public Builder<C, V> putAll(ByteObj2ObjTable<C, V> cells) {
+            cells.forEach(this::put);
+            return this;
+        }
+
+        /**
+         * Returns the unmodifiable table.
+         *
+         * @return the table
+         * @throws IllegalStateException if this builder already built
+         */
+        public ByteObj2ObjTable<C, V> build() {
+            ByteObj2ObjTable<C, V> built = ImmutableByteObj2ObjTable.wrap(target());
+            target = null;
+            return built;
+        }
+
+        private ByteObj2ObjHashTable<C, V> target() {
+            if (target == null) {
+                throw new IllegalStateException("Builder already built");
+            }
+            return target;
+        }
+
+    }
+
+}

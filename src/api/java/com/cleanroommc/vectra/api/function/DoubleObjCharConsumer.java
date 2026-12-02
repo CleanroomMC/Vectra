@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.function;
+
+/**
+ * Accepts an {@code double} row, a column object and a {@code char} value.
+ *
+ * @param <C> the column type
+ */
+@FunctionalInterface
+public interface DoubleObjCharConsumer<C> {
+
+    /**
+     * Performs this operation on the given cell.
+     *
+     * @param row the row
+     * @param column the column
+     * @param value the value
+     */
+    void accept(double row, C column, char value);
+
+}

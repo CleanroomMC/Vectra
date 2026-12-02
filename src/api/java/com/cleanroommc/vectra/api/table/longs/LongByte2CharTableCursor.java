@@ -1,0 +1,47 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.api.table.longs;
+
+import com.cleanroommc.vectra.api.trait.Cursor;
+
+/**
+ * Cursor over the cells of a {@link LongByte2CharTable}. Call {@link #next()} before reading the current cell.
+ */
+public interface LongByte2CharTableCursor extends Cursor {
+
+    /**
+     * Returns the row of the current cell.
+     *
+     * @return the row
+     * @throws IllegalStateException if there is no current cell
+     */
+    long row();
+
+    /**
+     * Returns the column of the current cell.
+     *
+     * @return the column
+     * @throws IllegalStateException if there is no current cell
+     */
+    byte column();
+
+    /**
+     * Returns the value of the current cell.
+     *
+     * @return the value
+     * @throws IllegalStateException if there is no current cell
+     */
+    char value();
+
+    /**
+     * Replaces the value of the current cell.
+     *
+     * @param value the new value
+     * @throws IllegalStateException if there is no current cell
+     */
+    void value(char value);
+
+}

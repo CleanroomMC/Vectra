@@ -1,0 +1,150 @@
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.cleanroommc.vectra.immutable.chars;
+
+import com.cleanroommc.vectra.api.function.CharFloatBooleanConsumer;
+import com.cleanroommc.vectra.api.function.CharFloatToBooleanFunction;
+import com.cleanroommc.vectra.api.table.chars.CharFloat2BooleanTable;
+import com.cleanroommc.vectra.api.table.chars.CharFloat2BooleanTableCursor;
+import com.cleanroommc.vectra.table.chars.CharFloat2BooleanHashTable;
+
+public final class ImmutableCharFloat2BooleanTable implements CharFloat2BooleanTable {
+
+    private static final CharFloat2BooleanTable EMPTY = new ImmutableCharFloat2BooleanTable(new CharFloat2BooleanHashTable());
+
+    private final CharFloat2BooleanTable delegate;
+
+    private ImmutableCharFloat2BooleanTable(CharFloat2BooleanTable delegate) {
+        this.delegate = delegate;
+    }
+
+    public static CharFloat2BooleanTable of() {
+        return EMPTY;
+    }
+
+    public static CharFloat2BooleanTable copyOf(CharFloat2BooleanTable source) {
+        if (source instanceof ImmutableCharFloat2BooleanTable immutable) {
+            return immutable;
+        }
+        if (source.isEmpty()) {
+            return of();
+        }
+        CharFloat2BooleanHashTable copy = new CharFloat2BooleanHashTable(source.size());
+        source.forEach(copy::put);
+        return new ImmutableCharFloat2BooleanTable(copy);
+    }
+
+    public static CharFloat2BooleanTable wrap(CharFloat2BooleanTable target) {
+        if (target instanceof ImmutableCharFloat2BooleanTable) {
+            return target;
+        }
+        return target.isEmpty() ? of() : new ImmutableCharFloat2BooleanTable(target);
+    }
+
+    @Override
+    public int size() {
+        return delegate.size();
+    }
+
+    @Override
+    public boolean get(char row, float column) {
+        return delegate.get(row, column);
+    }
+
+    @Override
+    public boolean getOrDefault(char row, float column, boolean fallback) {
+        return delegate.getOrDefault(row, column, fallback);
+    }
+
+    @Override
+    public boolean contains(char row, float column) {
+        return delegate.contains(row, column);
+    }
+
+    @Override
+    public boolean put(char row, float column, boolean value) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean remove(char row, float column) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean computeIfAbsent(char row, float column, CharFloatToBooleanFunction mapping) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void forEach(CharFloatBooleanConsumer action) {
+        delegate.forEach(action);
+    }
+
+    @Override
+    public CharFloat2BooleanTableCursor cursor() {
+        CharFloat2BooleanTableCursor cursor = delegate.cursor();
+        return new CharFloat2BooleanTableCursor() {
+
+            @Override
+            public boolean hasNext() {
+                return cursor.hasNext();
+            }
+
+            @Override
+            public void next() {
+                cursor.next();
+            }
+
+            @Override
+            public void remove() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public char row() {
+                return cursor.row();
+            }
+
+            @Override
+            public float column() {
+                return cursor.column();
+            }
+
+            @Override
+            public boolean value() {
+                return cursor.value();
+            }
+
+            @Override
+            public void value(boolean value) {
+                throw new UnsupportedOperationException();
+            }
+
+        };
+    }
+
+    @Override
+    public void clear() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o == this || delegate.equals(o);
+    }
+
+    @Override
+    public int hashCode() {
+        return delegate.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return delegate.toString();
+    }
+
+}

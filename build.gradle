@@ -1,0 +1,38 @@
+plugins {
+    id 'java-library'
+    id 'com.cleanroommc.conventions.base'
+    id 'com.cleanroommc.conventions.license'
+    id 'com.cleanroommc.conventions.style'
+    id 'com.cleanroommc.conventions.testing'
+    id 'com.cleanroommc.conventions.publishing'
+    id 'com.cleanroommc.conventions.benchmarking'
+}
+
+sourceSets {
+    main {
+        java.srcDir 'src/api/java'
+    }
+}
+
+dependencies {
+    benchmarkImplementation 'it.unimi.dsi:fastutil:8.5.18'
+}
+
+tasks.named('compileJava') {
+    options.compilerArgs.add('-g:source,lines')
+}
+
+tasks.named('jar') {
+    manifest.attributes('Main-Class': 'com.cleanroommc.vectra.slim.Slim')
+}
+
+tasks.named('test') {
+    maxHeapSize = '1g'
+}
+
+tasks.register('compare', JavaExec) {
+    group = 'benchmark'
+    description = 'Runs matched JMH comparisons for the selected collection families.'
+    classpath = sourceSets.benchmark.runtimeClasspath
+    mainClass = 'com.cleanroommc.vectra.Comparisons'
+}
