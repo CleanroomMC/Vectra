@@ -10,3 +10,5 @@ pluginManagement {
 plugins {
     id 'com.cleanroommc.conventions.settings' version '1.9.0'
 }
+
+rootProject.name = 'vectra'
