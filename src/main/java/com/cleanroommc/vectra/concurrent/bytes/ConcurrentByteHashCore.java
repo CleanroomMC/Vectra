@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.concurrent.bytes;
 import com.cleanroommc.vectra.api.function.ByteIntPredicate;
 import com.cleanroommc.vectra.api.function.ByteIntToIntFunction;
 import com.cleanroommc.vectra.api.function.ByteToIntFunction;
+import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.internal.SharedArrays;
 
 import java.lang.invoke.MethodHandles;
@@ -43,6 +44,10 @@ abstract sealed class ConcurrentByteHashCore permits ConcurrentByte2IntHashMap, 
      * Value word layout. The low 32 bits hold the value. A word without this bit is an absent key.
      */
     static final long LIVE = 1L << 32;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    static final long BUSY = 1L << 33;
+    // A held word records its holder, so a resize carries both
+    static final long OWNER = -1L << 34;
 
     /**
      * Largest capacity the hashed cores accept, kept so the maps size their constructors alike.
@@ -60,6 +65,9 @@ abstract sealed class ConcurrentByteHashCore permits ConcurrentByte2IntHashMap, 
     static final int MERGE = 8;
     static final int REMOVE = 9;
     static final int REMOVE_IF = 10;
+    // UPDATE_AND_GET and GET_AND_UPDATE for additions, which may retry
+    static final int SUM_AND_GET = 11;
+    static final int GET_AND_SUM = 12;
 
     /**
      * The shared all-absent table until the first insertion.
@@ -106,10 +114,21 @@ abstract sealed class ConcurrentByteHashCore permits ConcurrentByte2IntHashMap, 
     }
 
     private int apply(long[] words, int index, byte key, int op, int x, Object fn) {
-        for (;;) {
+        for (int spins = 0;;) {
             long v = (long) WORDS.getAcquire(words, index);
+            // A present key answers these without waiting
+            if ((v & BUSY) != 0 && ((v & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
+                Reservation.await((v & OWNER) == Reservation.owner(OWNER), spins++);
+                continue;
+            }
             boolean present = (v & LIVE) != 0;
             int current = present ? (int) v : 0;
+            if (calls(op, present)) {
+                if (!WORDS.compareAndSet(words, index, v, v | BUSY | Reservation.owner(OWNER))) {
+                    continue;
+                }
+                return compute(words, index, key, op, x, fn, v);
+            }
             int result;
             int next;
             switch (op) {
@@ -129,24 +148,19 @@ abstract sealed class ConcurrentByteHashCore permits ConcurrentByte2IntHashMap, 
                     result = current;
                     next = current + x;
                 }
-                case UPDATE_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
-                case GET_AND_UPDATE -> {
+                case SUM_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
+                case GET_AND_SUM -> {
                     result = current;
                     next = ((IntUnaryOperator) fn).applyAsInt(current);
                 }
+                // Only a present key gets here for the first and an absent one for the others, the rest run compute
                 case COMPUTE_IF_ABSENT -> {
-                    if (present) {
-                        return current;
-                    }
-                    result = next = ((ByteToIntFunction) fn).applyAsInt(key);
+                    return current;
                 }
                 case COMPUTE_IF_PRESENT -> {
-                    if (!present) {
-                        return 0;
-                    }
-                    result = next = ((ByteIntToIntFunction) fn).applyAsInt(key, current);
+                    return 0;
                 }
-                case MERGE -> result = next = present ? ((IntBinaryOperator) fn).applyAsInt(current, x) : x;
+                case MERGE -> result = next = x;
                 default -> {
                     if (!present) {
                         return 0;
@@ -172,6 +186,38 @@ abstract sealed class ConcurrentByteHashCore permits ConcurrentByte2IntHashMap, 
                     ((boolean[]) fn)[0] = present;
                 }
                 return result;
+            }
+        }
+    }
+
+    // Whether this write runs a caller's function
+    static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private int compute(long[] words, int index, byte key, int op, int x, Object fn, long v) {
+        boolean present = (v & LIVE) != 0;
+        int current = present ? (int) v : 0;
+        long word = v;
+        try {
+            int next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((ByteToIntFunction) fn).applyAsInt(key);
+                case COMPUTE_IF_PRESENT -> ((ByteIntToIntFunction) fn).applyAsInt(key, current);
+                case MERGE -> ((IntBinaryOperator) fn).applyAsInt(current, x);
+                default -> ((IntUnaryOperator) fn).applyAsInt(current);
+            };
+            word = LIVE | (next & 0xFFFFFFFFL);
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            WORDS.setRelease(words, index, word);
+            if (!present && (word & LIVE) != 0) {
+                size.increment();
             }
         }
     }

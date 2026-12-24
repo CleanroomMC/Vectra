@@ -37,8 +37,8 @@ import java.util.stream.Stream;
  * <p>Removal clears the key and value. A new entry with the same hash can reuse that slot. Readers validate
  * the key and value against a shared version and retry if a write overlaps them.
  *
- * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more
- * than once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per
+ * call. Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -126,12 +126,12 @@ public final class ConcurrentObj2ByteHashMap<K> extends ConcurrentObjHashCore<K>
 
     @Override
     public byte addAndGet(K key, byte delta) {
-        return (byte) (write(key, UPDATE_AND_GET, 0, (IntUnaryOperator) v -> (byte) (v + delta)));
+        return (byte) (write(key, SUM_AND_GET, 0, (IntUnaryOperator) v -> (byte) (v + delta)));
     }
 
     @Override
     public byte getAndAdd(K key, byte delta) {
-        return (byte) (write(key, GET_AND_UPDATE, 0, (IntUnaryOperator) v -> (byte) (v + delta)));
+        return (byte) (write(key, GET_AND_SUM, 0, (IntUnaryOperator) v -> (byte) (v + delta)));
     }
 
     @Override

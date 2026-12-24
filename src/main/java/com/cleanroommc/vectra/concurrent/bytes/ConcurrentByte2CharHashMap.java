@@ -34,8 +34,8 @@ import java.util.stream.IntStream;
  * <p>Values sit in a direct table of 256 {@code long} words indexed by the unsigned key, so nothing hashes, probes or
  * resizes. Each update is one CAS on the key's word. The table is allocated by the first insertion.
  *
- * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more
- * than once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per
+ * call. Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -122,12 +122,12 @@ public final class ConcurrentByte2CharHashMap extends ConcurrentByteHashCore imp
 
     @Override
     public char addAndGet(byte key, char delta) {
-        return (char) (write(key, UPDATE_AND_GET, 0, (IntUnaryOperator) v -> (char) (v + delta)));
+        return (char) (write(key, SUM_AND_GET, 0, (IntUnaryOperator) v -> (char) (v + delta)));
     }
 
     @Override
     public char getAndAdd(byte key, char delta) {
-        return (char) (write(key, GET_AND_UPDATE, 0, (IntUnaryOperator) v -> (char) (v + delta)));
+        return (char) (write(key, GET_AND_SUM, 0, (IntUnaryOperator) v -> (char) (v + delta)));
     }
 
     @Override

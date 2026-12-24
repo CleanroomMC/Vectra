@@ -33,9 +33,8 @@ import java.util.function.ToLongFunction;
 /**
  * Factories for memoized suppliers and functions.
  *
- * <p>Memoized functions cache every result in a concurrent hash map and never evict. Under contention the source
- * function may run more than once for the same key, and only one result is kept, so it should be free of side
- * effects. Functions that return objects must not return {@code null}.
+ * <p>Memoized functions cache every result in a concurrent hash map and never evict. The source function runs once per
+ * key, and other callers of that key wait for its result. Functions that return objects must not return {@code null}.
  */
 public final class Memoize {
 

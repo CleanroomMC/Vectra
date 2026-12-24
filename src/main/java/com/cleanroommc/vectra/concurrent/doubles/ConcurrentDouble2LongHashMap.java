@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.internal.Spin;
 import com.cleanroommc.vectra.view.doubles.Double2LongMapView;
 
@@ -41,10 +42,9 @@ import java.util.stream.LongStream;
  * table is replaced, so removal only marks the slot. Growth copies live entries into a larger table, and threads that
  * run into a copy help finish it in chunks.
  *
- * <p>Updates without a mapping function lock the slot, then read and write it. Mapping functions run outside the slot
- * lock instead. Those of {@code updateAndGet}, {@code computeIfAbsent},
- * {@code merge} and the like may run more than once under contention, and only the result that locks the unchanged
- * slot is kept. They must be free of side effects.
+ * <p>Updates lock the slot, then read and write it. A mapping function runs outside that lock while it holds the key.
+ * The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per call.
+ * Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -71,8 +71,12 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
     private static final int LIVE = 1 << 1;
     private static final int TOMB = 1 << 2;
     private static final int FROZEN = 1 << 3;
-    private static final int FLAGS = (1 << 4) - 1;
-    private static final int VERSION = 1 << 4;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    private static final int BUSY = 1 << 4;
+    // A held word records its holder, so a resize carries both
+    private static final long OWNER = -1L << 32;
+    private static final int FLAGS = (1 << 5) - 1;
+    private static final int VERSION = 1 << 5;
 
     /**
      * A frozen slot whose entry, if any, now lives in the next table.
@@ -110,6 +114,8 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
      */
     private final long[] zero = new long[3];
     private final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    private final LongAdder reserved = new LongAdder();
 
     /**
      * Creates an empty map.
@@ -426,7 +432,7 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
                 words = t.words;
                 index = slot * 3;
             }
-            for (;;) {
+            for (int spins = 0;;) {
                 long word;
                 long value;
                 boolean locked = fn == null || op == PUT || op == REMOVE;
@@ -434,6 +440,10 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
                     word = unlocked(words, index + 1);
                     if ((state(word) & FROZEN) != 0) {
                         break;
+                    }
+                    if (waits(state(word), op)) {
+                        Reservation.await((word & OWNER) == Reservation.owner(OWNER), spins++);
+                        continue;
                     }
                     if (!WORDS.compareAndSet(words, index + 1, word, withState(state(word) | LOCKED))) {
                         continue;
@@ -448,10 +458,20 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
                     if ((state(word) & FROZEN) != 0) {
                         break;
                     }
+                    if (waits(state(word), op)) {
+                        Reservation.await((word & OWNER) == Reservation.owner(OWNER), spins++);
+                        continue;
+                    }
                 }
                 int state = state(word);
                 boolean present = (state & LIVE) != 0;
                 long current = present ? value : 0;
+                if (calls(op, present)) {
+                    if (!WORDS.compareAndSet(words, index + 1, word, withState(state | BUSY) | Reservation.owner(OWNER))) {
+                        continue;
+                    }
+                    return compute(words, index, key, op, x, fn, present, current);
+                }
                 long result = current;
                 long next = current;
                 int outcome = WRITE;
@@ -466,23 +486,9 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
                     }
                     case ADD_AND_GET -> result = next = current + x;
                     case GET_AND_ADD -> next = current + x;
-                    case UPDATE_AND_GET -> result = next = ((LongUnaryOperator) fn).applyAsLong(current);
-                    case GET_AND_UPDATE -> next = ((LongUnaryOperator) fn).applyAsLong(current);
-                    case COMPUTE_IF_ABSENT -> {
-                        if (present) {
-                            outcome = KEEP;
-                        } else {
-                            result = next = ((DoubleToLongFunction) fn).applyAsLong(key);
-                        }
-                    }
-                    case COMPUTE_IF_PRESENT -> {
-                        if (present) {
-                            result = next = ((DoubleLongToLongFunction) fn).applyAsLong(key, current);
-                        } else {
-                            outcome = KEEP;
-                        }
-                    }
-                    case MERGE -> result = next = present ? ((LongBinaryOperator) fn).applyAsLong(current, x) : x;
+                    // Reached only when they call nothing, the rest run compute
+                    case COMPUTE_IF_ABSENT, COMPUTE_IF_PRESENT -> outcome = KEEP;
+                    case MERGE -> result = next = x;
                     case REMOVE_IF -> {
                         outcome = present && current == x ? DELETE : KEEP;
                         result = outcome == DELETE ? 1 : 0;
@@ -509,7 +515,7 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
                     return result;
                 }
                 if (locked || WORDS.compareAndSet(words, index + 1, word, withState(state | LOCKED))) {
-                    commit(words, index, bump(state) | LIVE, next);
+                    commit(words, index, withState(bump(state) | LIVE), next);
                     if (!present) {
                         size.increment();
                     }
@@ -526,13 +532,84 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
         }
     }
 
+    // Whether the write has to wait for the function holding the slot. A present key answers some writes anyway
+    private static boolean waits(int state, int op) {
+        return (state & BUSY) != 0 && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT);
+    }
+
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private long compute(long[] words, int index, double key, int op, long x, Object fn, boolean present, long current) {
+        int flags = present ? LIVE : TOMB;
+        long value = current;
+        if (!present) {
+            reserved.increment();
+        }
+        try {
+            long next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((DoubleToLongFunction) fn).applyAsLong(key);
+                case COMPUTE_IF_PRESENT -> ((DoubleLongToLongFunction) fn).applyAsLong(key, current);
+                case MERGE -> ((LongBinaryOperator) fn).applyAsLong(current, x);
+                default -> ((LongUnaryOperator) fn).applyAsLong(current);
+            };
+            flags = LIVE;
+            value = next;
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            publish(words, index, key, flags, value);
+            if (!present) {
+                reserved.decrement();
+                if (flags == LIVE) {
+                    size.increment();
+                }
+            }
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(long[] words, int index, double key, int flags, long value) {
+        Slots t = table;
+        for (int slot = -1;;) {
+            long word = unlocked(words, index + 1);
+            int state = state(word);
+            if ((state & FROZEN) == 0) {
+                if (WORDS.compareAndSet(words, index + 1, word, withState(state | LOCKED))) {
+                    commit(words, index, withState(bump(state) | flags), value);
+                    return;
+                }
+                continue;
+            }
+            // The slot is moving, so finish the move before looking further
+            if (slot >= 0) {
+                if (copySlot(t, slot)) {
+                    t.copied(1);
+                }
+                t = t.next;
+            }
+            while ((slot = find(t, key)) < 0) {
+                t = t.next;
+            }
+            words = t.words;
+            index = slot * 3;
+        }
+    }
+
     /**
      * Writes {@code value} into the slot at {@code index}, which this thread has locked, and unlocks it with {@code state}.
      */
-    private static void commit(long[] words, int index, int state, long value) {
+    private static void commit(long[] words, int index, long word, long value) {
         VarHandle.storeStoreFence();
         WORDS.setOpaque(words, index + 2, value);
-        WORDS.setRelease(words, index + 1, withState(state));
+        WORDS.setRelease(words, index + 1, word);
     }
 
     /**
@@ -613,8 +690,8 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
             if ((state & FROZEN) != 0) {
                 break;
             }
-            int frozen = (state & LIVE) != 0 ? state | FROZEN : DEAD;
-            long next = withState(frozen);
+            int frozen = (state & (LIVE | BUSY)) != 0 ? state | FROZEN : DEAD;
+            long next = word & OWNER | withState(frozen);
             if (WORDS.compareAndSet(words, index + 1, word, next)) {
                 if (frozen == DEAD) {
                     return true;
@@ -627,14 +704,14 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
             return false;
         }
         copyIn(t.next, Double.longBitsToDouble((long) WORDS.getAcquire(words, index)), (long) WORDS.getAcquire(words,
-                        index + 2));
+                        index + 2), word);
         return WORDS.compareAndSet(words, index + 1, word, withState(DEAD));
     }
 
     /**
      * Writes a copied entry unless the slot was already written, which only happens after the copy.
      */
-    private static void copyIn(Slots t, double key, long value) {
+    private static void copyIn(Slots t, double key, long value, long from) {
         long[] words = t.words;
         int mask = t.mask;
         for (int i = Hashing.mix(key) & mask, n = 0;; i = (i + 1) & mask) {
@@ -650,7 +727,7 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
             }
             if (k == Double.doubleToLongBits(key)) {
                 if (WORDS.compareAndSet(words, index + 1, 0L, withState(LOCKED))) {
-                    commit(words, index, VERSION | LIVE, value);
+                    commit(words, index, from & OWNER | withState(VERSION | state(from) & (LIVE | BUSY)), value);
                 }
                 return;
             }
@@ -703,7 +780,7 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

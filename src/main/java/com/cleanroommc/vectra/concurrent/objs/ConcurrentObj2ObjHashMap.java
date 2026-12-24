@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reserved;
 import com.cleanroommc.vectra.internal.Spin;
 import com.cleanroommc.vectra.view.objs.Obj2ObjMapView;
 
@@ -37,9 +38,8 @@ import java.util.stream.Stream;
  * Inserts claim an empty or tombstone slot and confirm no equal live key exists farther along the probe chain before
  * publishing the value.
  *
- * <p>Mapping functions run before the value is swapped. Those of {@code compute}, {@code computeIfAbsent},
- * {@code merge} and the like may run more than once under contention, and only a result that finds the value
- * unchanged is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code compute}, {@code computeIfAbsent}, {@code merge} and the like run once per call.
+ * Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -110,6 +110,8 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
     volatile Slots table;
 
     private final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    private final LongAdder reserved = new LongAdder();
 
     /**
      * Creates an empty map.
@@ -176,6 +178,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         int hash = Hashing.tag(key.hashCode());
         byte tag = tagOf(hash);
         Slots t = table;
+        int spins = 0;
         probe:
         for (;;) {
             byte[] tags = t.tags;
@@ -199,6 +202,10 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                         if (k == key || key.equals(k)) {
                             for (;;) {
                                 Object current = VALUE.getAcquire(e);
+                                if (current instanceof Reserved held) {
+                                    held.await(spins++);
+                                    continue;
+                                }
                                 if (!(current instanceof Marker)) {
                                     Object seen = VALUE.compareAndExchange(e, current, value);
                                     if (seen == current) {
@@ -240,7 +247,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                 t = t.advance();
                 continue;
             }
-            if (claimAndPublish(t, key, hash, tag, value, home, gap, target)) {
+            if (claimAndPublish(t, key, hash, tag, value, home, gap, target) >= 0) {
                 return null;
             }
             t = t.next != null ? t.advance() : table;
@@ -257,6 +264,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         int hash = Hashing.tag(key.hashCode());
         byte tag = tagOf(hash);
         Slots t = table;
+        int spins = 0;
         probe:
         for (;;) {
             byte[] tags = t.tags;
@@ -276,6 +284,10 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                         if (k == key || key.equals(k)) {
                             for (;;) {
                                 Object current = VALUE.getAcquire(e);
+                                if (current instanceof Reserved held) {
+                                    held.await(spins++);
+                                    continue;
+                                }
                                 if (!(current instanceof Marker)) {
                                     Object seen = VALUE.compareAndExchange(e, current, DEAD);
                                     if (seen == current) {
@@ -346,6 +358,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         int hash = Hashing.tag(key.hashCode());
         byte tag = tagOf(hash);
         Slots t = table;
+        int spins = 0;
         probe:
         for (;;) {
             byte[] tags = t.tags;
@@ -369,19 +382,16 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                         if (k == key || key.equals(k)) {
                             for (;;) {
                                 Object current = VALUE.getAcquire(e);
-                                if (!(current instanceof Marker)) {
-                                    Object next = remapping.apply((V) current, value);
-                                    Object targetVal = next == null ? DEAD : next;
-                                    Object seen = VALUE.compareAndExchange(e, current, targetVal);
-                                    if (seen == current) {
-                                        if (next == null) {
-                                            TAGS.setRelease(tags, i << tagShift, TOMBSTONE_TAG);
-                                            SLOTS.setRelease(slots, i << slotShift, TOMBSTONE);
-                                            size.decrement();
-                                        }
-                                        return (V) next;
-                                    }
+                                if (current instanceof Reserved held) {
+                                    held.await(spins++);
                                     continue;
+                                }
+                                if (!(current instanceof Marker)) {
+                                    Reserved held = new Reserved(current);
+                                    if (!VALUE.compareAndSet(e, current, held)) {
+                                        continue;
+                                    }
+                                    return compute(t, i, key, k, hash, MERGE, value, remapping, held);
                                 }
                                 if (current == CLAIMING) {
                                     Spin.backOff(0);
@@ -417,7 +427,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                 t = t.advance();
                 continue;
             }
-            if (claimAndPublish(t, key, hash, tag, value, home, gap, target)) {
+            if (claimAndPublish(t, key, hash, tag, value, home, gap, target) >= 0) {
                 return value;
             }
             t = t.next != null ? t.advance() : table;
@@ -443,8 +453,11 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                 continue;
             }
             Object v = VALUE.getAcquire(e);
+            if (v instanceof Reserved held) {
+                v = held.previous;
+            }
             if (!(v instanceof Marker)) {
-                if (!action.test((K) e.key, (V) v)) {
+                if (v != null && !action.test((K) e.key, (V) v)) {
                     return false;
                 }
             } else if (v == MOVING || v == MOVED) {
@@ -525,7 +538,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                         if (k == key || key.equals(k)) {
                             Object v = VALUE.getAcquire(e);
                             if (!(v instanceof Marker)) {
-                                return v;
+                                return v instanceof Reserved held ? held.previous : v;
                             }
                             if (v == MOVING || v == MOVED) {
                                 moved(e);
@@ -559,6 +572,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         byte tag = tagOf(hash);
         boolean inserts = op != REMOVE && op != REMOVE_IF && op != COMPUTE_IF_PRESENT;
         Slots t = table;
+        int spins = 0;
         probe:
         for (;;) {
             byte[] tags = t.tags;
@@ -582,6 +596,14 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                         if (k == key || key.equals(k)) {
                             for (;;) {
                                 Object current = VALUE.getAcquire(e);
+                                if (current instanceof Reserved held) {
+                                    // A present key answers these without waiting
+                                    if (held.previous != null && (op == PUT_IF_ABSENT || op == COMPUTE_IF_ABSENT)) {
+                                        return (V) held.previous;
+                                    }
+                                    held.await(spins++);
+                                    continue;
+                                }
                                 if (!(current instanceof Marker)) {
                                     if (op == PUT_IF_ABSENT || op == COMPUTE_IF_ABSENT) {
                                         return (V) current;
@@ -589,17 +611,14 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                                     if (op == REMOVE_IF && (current != x || fn == null && k != key)) {
                                         return null;
                                     }
-                                    Object result = current;
-                                    Object next;
-                                    switch (op) {
-                                        case PUT -> next = x;
-                                        case COMPUTE_IF_PRESENT, COMPUTE ->
-                                                result = next = ((BiFunction<Object, Object, ?>) fn).apply(key,
-                                                        current);
-                                        case MERGE ->
-                                                result = next = ((BiFunction<Object, Object, ?>) fn).apply(current, x);
-                                        default -> next = null;
+                                    if (op == COMPUTE_IF_PRESENT || op == COMPUTE || op == MERGE) {
+                                        Reserved held = new Reserved(current);
+                                        if (!VALUE.compareAndSet(e, current, held)) {
+                                            continue;
+                                        }
+                                        return compute(t, i, key, k, hash, op, x, fn, held);
                                     }
+                                    Object next = op == PUT ? x : null;
                                     Object targetVal = next == null ? DEAD : next;
                                     Object seen = VALUE.compareAndExchange(e, current, targetVal);
                                     if (seen == current) {
@@ -608,7 +627,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
                                             SLOTS.setRelease(slots, i << slotShift, TOMBSTONE);
                                             size.decrement();
                                         }
-                                        return (V) result;
+                                        return (V) current;
                                     }
                                     continue;
                                 }
@@ -665,8 +684,11 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         switch (op) {
             case PUT, PUT_IF_ABSENT -> next = x;
             case MERGE -> result = next = x;
-            case COMPUTE_IF_ABSENT -> result = next = ((Function<Object, ?>) fn).apply(key);
-            case COMPUTE -> result = next = ((BiFunction<Object, Object, ?>) fn).apply(key, null);
+            case COMPUTE_IF_ABSENT, COMPUTE -> {
+                Reserved held = new Reserved(null);
+                int slot = claimAndPublish(t, key, hash, tag, held, home, gap, target);
+                return slot < 0 ? RETRY : compute(t, slot, key, key, hash, op, x, fn, held);
+            }
             default -> {
                 return null;
             }
@@ -674,10 +696,10 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         if (next == null) {
             return null;
         }
-        return claimAndPublish(t, key, hash, tag, next, home, gap, target) ? result : RETRY;
+        return claimAndPublish(t, key, hash, tag, next, home, gap, target) >= 0 ? result : RETRY;
     }
 
-    private boolean claimAndPublish(Slots t, K key, int hash, byte tag, Object value, int home, int gap, int target) {
+    private int claimAndPublish(Slots t, K key, int hash, byte tag, Object value, int home, int gap, int target) {
         byte[] tags = t.tags;
         Entry[] slots = t.slots;
         int tagShift = t.tagShift;
@@ -687,24 +709,24 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         if (gap < 0 && target == home) {
             Entry e = new Entry(hash, key, value);
             if (!SLOTS.compareAndSet(slots, home << slotShift, null, e)) {
-                return false;
+                return -1;
             }
             TAGS.setRelease(tags, home << tagShift, tag);
-            size.increment();
+            (value instanceof Reserved ? reserved : size).increment();
             t.used.increment();
             maybeGrow(t, hash);
-            return true;
+            return home;
         }
         int claimSlot = gap >= 0 ? gap : target;
         if (claimSlot < 0) {
             t.advance();
-            return false;
+            return -1;
         }
         boolean fresh = gap < 0;
         Entry expected = fresh ? null : TOMBSTONE;
         Entry claim = new Entry(hash, key, CLAIMING);
         if (!SLOTS.compareAndSet(slots, claimSlot << slotShift, expected, claim)) {
-            return false;
+            return -1;
         }
         // Volatile tag write pairs with the probe scan below so concurrent claims for equal keys see each other.
         TAGS.setVolatile(tags, claimSlot << tagShift, tag);
@@ -797,25 +819,80 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
         if (ok) {
             if (atHome) {
                 VALUE.setRelease(claim, value);
-                size.increment();
+                (value instanceof Reserved ? reserved : size).increment();
                 if (fresh) {
                     maybeGrow(t, hash);
                 }
-                return true;
+                return claimSlot;
             }
             if (VALUE.compareAndSet(claim, CLAIMING, value)) {
-                size.increment();
+                (value instanceof Reserved ? reserved : size).increment();
                 if (fresh) {
                     maybeGrow(t, hash);
                 }
-                return true;
+                return claimSlot;
             }
         }
         if (VALUE.compareAndSet(claim, CLAIMING, DEAD)) {
             TAGS.setRelease(tags, claimSlot << tagShift, TOMBSTONE_TAG);
             SLOTS.setRelease(slots, claimSlot << slotShift, TOMBSTONE);
         }
-        return false;
+        return -1;
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private V compute(Slots t, int i, K key, Object stored, int hash, int op, Object x, Object fn, Reserved held) {
+        Object current = held.previous;
+        Object next = current;
+        try {
+            next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((Function<Object, ?>) fn).apply(key);
+                case MERGE -> ((BiFunction<Object, Object, ?>) fn).apply(current, x);
+                default -> ((BiFunction<Object, Object, ?>) fn).apply(key, current);
+            };
+            return (V) next;
+        } finally {
+            settle(t, i, stored, hash, held, next);
+            if (current == null) {
+                reserved.decrement();
+                if (next != null) {
+                    size.increment();
+                }
+            } else if (next == null) {
+                size.decrement();
+            }
+        }
+    }
+
+    // Ends this thread's hold with next, or without an entry when next is null. A resize may have moved the hold
+    private void settle(Slots t, int i, Object stored, int hash, Reserved held, Object next) {
+        for (;;) {
+            Entry e = (Entry) SLOTS.getAcquire(t.slots, i << t.slotShift);
+            if (VALUE.compareAndSet(e, held, next == null ? DEAD : next)) {
+                if (next == null) {
+                    TAGS.setRelease(t.tags, i << t.tagShift, TOMBSTONE_TAG);
+                    SLOTS.setRelease(t.slots, i << t.slotShift, TOMBSTONE);
+                }
+                return;
+            }
+            // Only a resize changes a held value
+            moved(e);
+            t = t.next;
+            i = held(t, stored, hash);
+        }
+    }
+
+    // The slot a resize copied this thread's hold to
+    private static int held(Slots t, Object stored, int hash) {
+        for (int i = (hash << 1) >>> t.home;; i = (i + 1) & t.mask) {
+            Entry e = (Entry) SLOTS.getAcquire(t.slots, i << t.slotShift);
+            if (e != null && e.key == stored) {
+                Object v = VALUE.getAcquire(e);
+                if (v != CLAIMING && v != DEAD) {
+                    return i;
+                }
+            }
+        }
     }
 
     private void maybeGrow(Slots t, int hash) {
@@ -829,7 +906,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
             return;
         }
         if (mask >= Linear.SPARSE_CAPACITY) {
-            long live = Math.max(0L, size.sum());
+            long live = Math.max(0L, size.sum() + reserved.sum());
             long limit = Math.max((long) (mask + 1) >>> 2, live * 3);
             if (used > limit) {
                 t.grow();
@@ -987,7 +1064,7 @@ public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

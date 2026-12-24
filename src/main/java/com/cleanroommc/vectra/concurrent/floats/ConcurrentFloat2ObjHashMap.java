@@ -16,6 +16,7 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reserved;
 import com.cleanroommc.vectra.view.floats.Float2ObjMapView;
 
 import java.lang.invoke.MethodHandles;
@@ -36,8 +37,8 @@ import java.util.stream.Stream;
  * replaced, so removal leaves the key behind with a tombstone value. Each update is one CAS on the value reference.
  * Growth copies live entries into a larger table, and threads that run into a copy help finish it in chunks.
  *
- * <p>The mapping functions of {@code compute}, {@code computeIfAbsent}, {@code merge} and the like may run more than
- * once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code compute}, {@code computeIfAbsent}, {@code merge} and the like run once per call.
+ * Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -96,6 +97,8 @@ public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
      */
     private final Object[] zero = new Object[1];
     private final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    private final LongAdder reserved = new LongAdder();
 
     /**
      * Creates an empty map.
@@ -271,7 +274,10 @@ public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
      */
     private static Object value(Object v) {
         if (v instanceof Frozen frozen) {
-            return frozen.value;
+            v = frozen.value;
+        }
+        if (v instanceof Reserved held) {
+            return held.previous;
         }
         return v == TOMB ? null : v;
     }
@@ -338,12 +344,27 @@ public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
      * Applies {@code op} to one value and returns the result, or {@link #DEAD} if the slot is frozen.
      */
     private Object apply(Object[] values, int index, float key, int op, Object x, Object fn) {
-        for (;;) {
+        for (int spins = 0;;) {
             Object v = VALUES.getAcquire(values, index);
             if (v == DEAD || v instanceof Frozen) {
                 return DEAD;
             }
+            if (v instanceof Reserved held) {
+                // A present key answers these without waiting
+                if (held.previous != null && (op == PUT_IF_ABSENT || op == COMPUTE_IF_ABSENT)) {
+                    return held.previous;
+                }
+                held.await(spins++);
+                continue;
+            }
             Object current = v == TOMB ? null : v;
+            if (calls(op, current != null)) {
+                Reserved held = new Reserved(current);
+                if (!VALUES.compareAndSet(values, index, v, held)) {
+                    continue;
+                }
+                return compute(values, index, key, op, x, fn, held);
+            }
             Object next;
             switch (op) {
                 case PUT -> next = x;
@@ -353,20 +374,14 @@ public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
                     }
                     next = x;
                 }
+                // Reached only when they call nothing, the rest run compute
                 case COMPUTE_IF_ABSENT -> {
-                    if (current != null) {
-                        return current;
-                    }
-                    next = ((FloatFunction<?>) fn).apply(key);
+                    return current;
                 }
                 case COMPUTE_IF_PRESENT -> {
-                    if (current == null) {
-                        return null;
-                    }
-                    next = ((FloatObjFunction<Object, ?>) fn).apply(key, current);
+                    return null;
                 }
-                case COMPUTE -> next = ((FloatObjFunction<Object, ?>) fn).apply(key, current);
-                case MERGE -> next = current == null ? x : ((BiFunction<Object, Object, ?>) fn).apply(current, x);
+                case MERGE -> next = x;
                 case REMOVE_IF -> {
                     if (current != x) {
                         return null;
@@ -390,6 +405,63 @@ public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
                     size.increment();
                 }
                 return op == PUT || op == PUT_IF_ABSENT ? current : next;
+            }
+        }
+    }
+
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case COMPUTE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private Object compute(Object[] values, int index, float key, int op, Object x, Object fn, Reserved held) {
+        Object current = held.previous;
+        Object next = current;
+        if (current == null) {
+            reserved.increment();
+        }
+        try {
+            next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((FloatFunction<?>) fn).apply(key);
+                case COMPUTE_IF_PRESENT -> ((FloatObjFunction<Object, ?>) fn).apply(key, current);
+                case COMPUTE -> ((FloatObjFunction<Object, ?>) fn).apply(key, current);
+                default -> ((BiFunction<Object, Object, ?>) fn).apply(current, x);
+            };
+            return next;
+        } finally {
+            publish(values, index, key, held, next == null ? TOMB : next);
+            if (current == null) {
+                reserved.decrement();
+                if (next != null) {
+                    size.increment();
+                }
+            } else if (next == null) {
+                size.decrement();
+            }
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(Object[] values, int index, float key, Reserved held, Object next) {
+        if (VALUES.compareAndSet(values, index, held, next)) {
+            return;
+        }
+        for (Slots t = table;; t = t.next) {
+            int i = find(t, key);
+            if (i >= 0) {
+                if (VALUES.compareAndSet(t.values, i, held, next)) {
+                    return;
+                }
+                // The slot is moving, so finish the move before looking further
+                if (copySlot(t, i)) {
+                    t.copied(1);
+                }
             }
         }
     }
@@ -559,7 +631,7 @@ public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

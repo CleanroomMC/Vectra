@@ -13,8 +13,8 @@ import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2CharHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
 /**
- * Each cell uses one packed long key. Single-cell operations are atomic. Mapping functions may run more than
- * once under contention. Traversals are weakly consistent and cursors take a snapshot.
+ * Each cell uses one packed long key. Single-cell operations are atomic. A mapping function runs once per call, and
+ * other writes to its cell wait for it. Traversals are weakly consistent and cursors take a snapshot.
  */
 public final class ConcurrentIntInt2CharHashTable implements IntInt2CharTable {
 

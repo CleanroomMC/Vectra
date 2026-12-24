@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.concurrent.ints;
 import com.cleanroommc.vectra.api.function.IntIntPredicate;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.Reservation;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
@@ -40,6 +41,10 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
     static final long LIVE = 1L << 32;
     static final long TOMB = 1L << 33;
     static final long FROZEN = 1L << 34;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    static final long BUSY = 1L << 35;
+    // A held word records its holder, so a resize carries both
+    static final long OWNER = -1L << 36;
 
     /**
      * A frozen slot whose entry, if any, now lives in the next table.
@@ -65,6 +70,9 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
     static final int MERGE = 8;
     static final int REMOVE = 9;
     static final int REMOVE_IF = 10;
+    // UPDATE_AND_GET and GET_AND_UPDATE for additions, which may retry
+    static final int SUM_AND_GET = 11;
+    static final int GET_AND_SUM = 12;
 
     volatile Slots table;
 
@@ -73,6 +81,8 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
      */
     final long[] zero = new long[1];
     final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    final LongAdder reserved = new LongAdder();
 
     ConcurrentIntHashCore(int capacity) {
         table = new Slots(this, capacity);
@@ -164,13 +174,26 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
      * Applies {@code op} to one value word and returns the result, or {@link #FROZEN} if the slot is frozen.
      */
     final long apply(long[] words, int index, int key, int op, int x, Object fn) {
-        for (;;) {
+        for (int spins = 0;;) {
             long v = (long) WORDS.getAcquire(words, index);
-            if ((v & FROZEN) != 0) {
-                return FROZEN;
+            if ((v & (FROZEN | BUSY)) != 0) {
+                if ((v & FROZEN) != 0) {
+                    return FROZEN;
+                }
+                // A present key answers these without waiting
+                if ((v & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT) {
+                    Reservation.await((v & OWNER) == Reservation.owner(OWNER), spins++);
+                    continue;
+                }
             }
             boolean present = (v & LIVE) != 0;
             int current = present ? (int) v : 0;
+            if (calls(op, present)) {
+                if (!WORDS.compareAndSet(words, index, v, v | BUSY | Reservation.owner(OWNER))) {
+                    continue;
+                }
+                return compute(words, index, key, op, x, fn, v);
+            }
             int result;
             int next;
             switch (op) {
@@ -190,24 +213,19 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
                     result = current;
                     next = current + x;
                 }
-                case UPDATE_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
-                case GET_AND_UPDATE -> {
+                case SUM_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
+                case GET_AND_SUM -> {
                     result = current;
                     next = ((IntUnaryOperator) fn).applyAsInt(current);
                 }
+                // Only a present key gets here for the first and an absent one for the others, the rest run compute
                 case COMPUTE_IF_ABSENT -> {
-                    if (present) {
-                        return current;
-                    }
-                    result = next = ((IntUnaryOperator) fn).applyAsInt(key);
+                    return current;
                 }
                 case COMPUTE_IF_PRESENT -> {
-                    if (!present) {
-                        return 0;
-                    }
-                    result = next = ((IntBinaryOperator) fn).applyAsInt(key, current);
+                    return 0;
                 }
-                case MERGE -> result = next = present ? ((IntBinaryOperator) fn).applyAsInt(current, x) : x;
+                case MERGE -> result = next = x;
                 default -> {
                     if (!present) {
                         return 0;
@@ -233,6 +251,63 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
                     ((boolean[]) fn)[0] = present;
                 }
                 return result;
+            }
+        }
+    }
+
+    // Whether this write runs a caller's function
+    static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private int compute(long[] words, int index, int key, int op, int x, Object fn, long v) {
+        boolean present = (v & LIVE) != 0;
+        int current = present ? (int) v : 0;
+        long word = present ? v : TOMB;
+        if (!present) {
+            reserved.increment();
+        }
+        try {
+            int next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((IntUnaryOperator) fn).applyAsInt(key);
+                case COMPUTE_IF_PRESENT -> ((IntBinaryOperator) fn).applyAsInt(key, current);
+                case MERGE -> ((IntBinaryOperator) fn).applyAsInt(current, x);
+                default -> ((IntUnaryOperator) fn).applyAsInt(current);
+            };
+            word = LIVE | (next & 0xFFFFFFFFL);
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            publish(words, index, key, v | BUSY | Reservation.owner(OWNER), word);
+            if (!present) {
+                reserved.decrement();
+                if (word != TOMB) {
+                    size.increment();
+                }
+            }
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(long[] words, int index, int key, long held, long word) {
+        if (WORDS.compareAndSet(words, index, held, word)) {
+            return;
+        }
+        for (Slots t = table;; t = t.next) {
+            int i = find(t, key);
+            if (i >= 0) {
+                if (WORDS.compareAndSet(t.words, (i << 1) + 1, held, word)) {
+                    return;
+                }
+                // The slot is moving, so finish the move before looking further
+                if (copySlot(t, i)) {
+                    t.copied(1);
+                }
             }
         }
     }
@@ -306,7 +381,7 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
         int index = (i << 1) + 1;
         long v = (long) WORDS.getAcquire(words, index);
         while ((v & FROZEN) == 0) {
-            long frozen = (v & LIVE) != 0 ? v | FROZEN : DEAD;
+            long frozen = (v & (LIVE | BUSY)) != 0 ? v | FROZEN : DEAD;
             if (WORDS.compareAndSet(words, index, v, frozen)) {
                 if (frozen == DEAD) {
                     return true;
@@ -319,14 +394,14 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
         if (v == DEAD) {
             return false;
         }
-        copyIn(t.next, (int) (long) WORDS.getAcquire(words, i << 1), (int) v);
+        copyIn(t.next, (int) (long) WORDS.getAcquire(words, i << 1), v & ~FROZEN);
         return WORDS.compareAndSet(words, index, v, DEAD);
     }
 
     /**
      * Writes a copied entry unless the slot already holds a newer write, which only happens after the copy.
      */
-    static void copyIn(Slots t, int key, int value) {
+    static void copyIn(Slots t, int key, long word) {
         long[] words = t.words;
         int mask = t.mask;
         for (int i = Hashing.mix(key) & mask, n = 0;; i = (i + 1) & mask) {
@@ -340,7 +415,7 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
                 }
             }
             if (k == key) {
-                WORDS.compareAndSet(words, (i << 1) + 1, 0L, LIVE | (value & 0xFFFFFFFFL));
+                WORDS.compareAndSet(words, (i << 1) + 1, 0L, word);
                 return;
             }
             if (++n > mask) {
@@ -391,7 +466,7 @@ abstract sealed class ConcurrentIntHashCore permits ConcurrentInt2IntHashMap, Co
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

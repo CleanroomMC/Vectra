@@ -27,6 +27,8 @@ abstract class ConcurrentObjStore {
     private static final int FULL = Integer.MIN_VALUE;
 
     final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    final LongAdder reserved = new LongAdder();
 
     volatile Slots table;
 
@@ -36,6 +38,15 @@ abstract class ConcurrentObjStore {
 
     public int size() {
         return (int) Math.clamp(size.sum(), 0, Integer.MAX_VALUE);
+    }
+
+    // Takes the key's place while a mapping function runs on it. Writers of the key wait, readers see what was there
+    record Pending(Object key, boolean present, Thread holder) {
+
+        boolean matches(Object other) {
+            return other == key || other.equals(key);
+        }
+
     }
 
     static final class Slots extends Generation<Slots> {
@@ -127,7 +138,7 @@ abstract class ConcurrentObjStore {
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override
@@ -165,12 +176,18 @@ abstract class ConcurrentObjStore {
                         if (gap == FULL) {
                             gap = ~i;
                         }
-                    } else if (k == key || key.equals(k)) {
+                    } else if (k == key || (k instanceof Pending held ? held.matches(key) : key.equals(k))) {
                         return i;
                     }
                 }
             }
             return gap;
+        }
+
+        // Like find, for readers, to which a held absent key is still absent
+        int lookup(Object key, int hash) {
+            int i = find(key, hash);
+            return i >= 0 && keys.getAcquire(i << keyShift) instanceof Pending held && !held.present() ? ~i : i;
         }
 
         boolean commit(int hash, long stamp, int slot, Object key, long word, Object value) {
@@ -191,7 +208,7 @@ abstract class ConcurrentObjStore {
                 }
                 return false;
             }
-            if (slot < 0 || key == null) {
+            if (slot < 0 || key == null || key instanceof Pending) {
                 keys.setRelease(i << keyShift, key);
             }
             if (objects == null) {
@@ -201,7 +218,7 @@ abstract class ConcurrentObjStore {
             }
             versions.setRelease(stripe, stamp + 2);
             if (slot < 0) {
-                owner.size.increment();
+                (key instanceof Pending ? owner.reserved : owner.size).increment();
                 if (fresh) {
                     used.increment();
                     if ((mask < 4096 || (hash & (31 << 24)) == 0) && used.sum() > fill) {
@@ -211,6 +228,23 @@ abstract class ConcurrentObjStore {
             } else if (key == null) {
                 owner.size.decrement();
             }
+            return true;
+        }
+
+        // Puts an entry in place of this thread's hold, or nothing when key is null
+        boolean settle(int hash, long stamp, int slot, Object key, long word) {
+            int stripe = stripe(hash);
+            if (!versions.compareAndSet(stripe, stamp, stamp + 1)) {
+                return false;
+            }
+            if (next != null) {
+                versions.setRelease(stripe, stamp + 2);
+                advance();
+                return false;
+            }
+            keys.setRelease(slot << keyShift, key);
+            words[slot << shift] = word;
+            versions.setRelease(stripe, stamp + 2);
             return true;
         }
 

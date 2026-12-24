@@ -34,8 +34,8 @@ import java.util.stream.IntStream;
  * <p>Values sit in a direct table of 256 {@code long} words indexed by the unsigned key, so nothing hashes, probes or
  * resizes. Each update is one CAS on the key's word. The table is allocated by the first insertion.
  *
- * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more
- * than once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per
+ * call. Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.

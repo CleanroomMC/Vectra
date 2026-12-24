@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.internal.Spin;
 import com.cleanroommc.vectra.view.ints.Int2DoubleMapView;
 
@@ -41,10 +42,9 @@ import java.util.stream.IntStream;
  * table is replaced, so removal only marks the slot. Growth copies live entries into a larger table, and threads that
  * run into a copy help finish it in chunks.
  *
- * <p>Updates without a mapping function lock the slot, then read and write it. Mapping functions run outside the slot
- * lock instead. Those of {@code updateAndGet}, {@code computeIfAbsent},
- * {@code merge} and the like may run more than once under contention, and only the result that locks the unchanged
- * slot is kept. They must be free of side effects.
+ * <p>Updates lock the slot, then read and write it. A mapping function runs outside that lock while it holds the key.
+ * The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per call.
+ * Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -71,8 +71,10 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
     private static final int LIVE = 1 << 1;
     private static final int TOMB = 1 << 2;
     private static final int FROZEN = 1 << 3;
-    private static final int FLAGS = (1 << 4) - 1;
-    private static final int VERSION = 1 << 4;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    private static final int BUSY = 1 << 4;
+    private static final int FLAGS = (1 << 5) - 1;
+    private static final int VERSION = 1 << 5;
 
     /**
      * A frozen slot whose entry, if any, now lives in the next table.
@@ -110,6 +112,8 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
      */
     private final long[] zero = new long[2];
     private final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    private final LongAdder reserved = new LongAdder();
 
     /**
      * Creates an empty map.
@@ -428,7 +432,7 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
                 words = t.words;
                 index = slot << 1;
             }
-            for (;;) {
+            for (int spins = 0;;) {
                 long word;
                 long value;
                 boolean locked = fn == null || op == PUT || op == REMOVE;
@@ -436,6 +440,10 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
                     word = unlocked(words, index);
                     if ((state(word) & FROZEN) != 0) {
                         break;
+                    }
+                    if (waits(state(word), op)) {
+                        Reservation.await(this, key, spins++);
+                        continue;
                     }
                     if (!WORDS.compareAndSet(words, index, word, withState(word, state(word) | LOCKED))) {
                         continue;
@@ -450,10 +458,20 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
                     if ((state(word) & FROZEN) != 0) {
                         break;
                     }
+                    if (waits(state(word), op)) {
+                        Reservation.await(this, key, spins++);
+                        continue;
+                    }
                 }
                 int state = state(word);
                 boolean present = (state & LIVE) != 0;
                 long current = present ? value : 0;
+                if (calls(op, present)) {
+                    if (!WORDS.compareAndSet(words, index, word, withState(word, state | BUSY))) {
+                        continue;
+                    }
+                    return compute(words, index, key, op, x, fn, present, current);
+                }
                 long result = current;
                 long next = current;
                 int outcome = WRITE;
@@ -472,32 +490,9 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
                     case GET_AND_ADD ->
                             next = Double.doubleToLongBits(Double.longBitsToDouble(current)
                                             + Double.longBitsToDouble(x));
-                    case UPDATE_AND_GET ->
-                            result = next = Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                                    Double.longBitsToDouble(current)));
-                    case GET_AND_UPDATE ->
-                            next = Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                                    Double.longBitsToDouble(current)));
-                    case COMPUTE_IF_ABSENT -> {
-                        if (present) {
-                            outcome = KEEP;
-                        } else {
-                            result = next = Double.doubleToLongBits(((IntToDoubleFunction) fn).applyAsDouble(key));
-                        }
-                    }
-                    case COMPUTE_IF_PRESENT -> {
-                        if (present) {
-                            result = next = Double.doubleToLongBits(((IntDoubleToDoubleFunction) fn).applyAsDouble(key,
-                                    Double.longBitsToDouble(current)));
-                        } else {
-                            outcome = KEEP;
-                        }
-                    }
-                    case MERGE ->
-                            result = next = present
-                                    ? Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                                            Double.longBitsToDouble(current), Double.longBitsToDouble(x)))
-                                    : x;
+                    // Reached only when they call nothing, the rest run compute
+                    case COMPUTE_IF_ABSENT, COMPUTE_IF_PRESENT -> outcome = KEEP;
+                    case MERGE -> result = next = x;
                     case REMOVE_IF -> {
                         outcome = present && current == x ? DELETE : KEEP;
                         result = outcome == DELETE ? 1 : 0;
@@ -538,6 +533,82 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
                 t.copied(1);
             }
             t = inserts ? t.advance() : t.next;
+        }
+    }
+
+    // Whether the write has to wait for the function holding the slot. A present key answers some writes anyway
+    private static boolean waits(int state, int op) {
+        return (state & BUSY) != 0 && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT);
+    }
+
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private long compute(long[] words, int index, int key, int op, long x, Object fn, boolean present, long current) {
+        int flags = present ? LIVE : TOMB;
+        long value = current;
+        if (!present) {
+            reserved.increment();
+        }
+        Reservation reservation = Reservation.hold(this, key);
+        try {
+            long next = switch (op) {
+                case COMPUTE_IF_ABSENT -> Double.doubleToLongBits(((IntToDoubleFunction) fn).applyAsDouble(key));
+                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((IntDoubleToDoubleFunction) fn).applyAsDouble(
+                        key, Double.longBitsToDouble(current)));
+                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                        Double.longBitsToDouble(current)));
+            };
+            flags = LIVE;
+            value = next;
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            reservation.release();
+            publish(words, index, key, flags, value);
+            if (!present) {
+                reserved.decrement();
+                if (flags == LIVE) {
+                    size.increment();
+                }
+            }
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(long[] words, int index, int key, int flags, long value) {
+        Slots t = table;
+        for (int slot = -1;;) {
+            long word = unlocked(words, index);
+            int state = state(word);
+            if ((state & FROZEN) == 0) {
+                if (WORDS.compareAndSet(words, index, word, withState(word, state | LOCKED))) {
+                    commit(words, index, word, bump(state) | flags, value);
+                    return;
+                }
+                continue;
+            }
+            // The slot is moving, so finish the move before looking further
+            if (slot >= 0) {
+                if (copySlot(t, slot)) {
+                    t.copied(1);
+                }
+                t = t.next;
+            }
+            while ((slot = find(t, key)) < 0) {
+                t = t.next;
+            }
+            words = t.words;
+            index = slot << 1;
         }
     }
 
@@ -627,7 +698,7 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
             if ((state & FROZEN) != 0) {
                 break;
             }
-            int frozen = (state & LIVE) != 0 ? state | FROZEN : DEAD;
+            int frozen = (state & (LIVE | BUSY)) != 0 ? state | FROZEN : DEAD;
             long next = withState(word, frozen);
             if (WORDS.compareAndSet(words, index, word, next)) {
                 if (frozen == DEAD) {
@@ -640,14 +711,14 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
         if (state(word) == DEAD) {
             return false;
         }
-        copyIn(t.next, (int) word, (long) WORDS.getAcquire(words, index + 1));
+        copyIn(t.next, (int) word, (long) WORDS.getAcquire(words, index + 1), state(word) & (LIVE | BUSY));
         return WORDS.compareAndSet(words, index, word, withState(word, DEAD));
     }
 
     /**
      * Writes a copied entry unless the slot was already written, which only happens after the copy.
      */
-    private static void copyIn(Slots t, int key, long value) {
+    private static void copyIn(Slots t, int key, long value, int flags) {
         long[] words = t.words;
         int mask = t.mask;
         long fresh = key & 0xFFFFFFFFL;
@@ -664,7 +735,7 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
             }
             if ((int) word == key) {
                 if (WORDS.compareAndSet(words, index, fresh, withState(fresh, LOCKED))) {
-                    commit(words, index, fresh, VERSION | LIVE, value);
+                    commit(words, index, fresh, VERSION | flags, value);
                 }
                 return;
             }
@@ -716,7 +787,7 @@ public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

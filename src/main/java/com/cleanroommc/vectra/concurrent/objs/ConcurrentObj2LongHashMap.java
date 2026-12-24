@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.view.objs.Obj2LongMapView;
 
 import java.util.Arrays;
@@ -33,8 +34,8 @@ import java.util.stream.Stream;
  * <p>Removal clears the key and value. A new entry with the same hash can reuse that slot. Readers validate
  * the key and value against a shared version and retry if a write overlaps them.
  *
- * <p>Mapping functions run outside the commit and may run more than once under contention.
- * They must be free of side effects.
+ * <p>Mapping functions run outside the commit while they hold the key. They run once per call. Other writes to the key
+ * wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -96,7 +97,7 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
     private static long read(Slots t, Object key, int hash, long fallback, boolean presence, long[] box) {
         for (;;) {
             long stamp = t.stamp(hash);
-            int i = t.find(key, hash);
+            int i = t.lookup(key, hash);
             long value = i < 0 ? fallback : t.words[i << t.shift];
             if (t.valid(hash, stamp)) {
                 if (box != null) {
@@ -214,6 +215,9 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
                 k = t.keys.getAcquire(i << t.keyShift);
                 value = t.words[i << t.shift];
             } while (!t.valid(hash, stamp));
+            if (k instanceof Pending held) {
+                k = held.present() ? held.key() : null;
+            }
             if (k != null && !action.test((K) k, value)) {
                 return false;
             }
@@ -283,13 +287,60 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
         return write(key, REMOVE_IF, value, this) != 0;
     }
 
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private long compute(K key, int hash, int op, long x, Object fn, Pending held, long current) {
+        boolean computed = false;
+        long next = current;
+        try {
+            next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((ToLongFunction<? super K>) fn).applyAsLong(key);
+                case COMPUTE_IF_PRESENT -> ((ObjLongToLongFunction<? super K>) fn).applyAsLong(key, current);
+                case MERGE -> ((LongBinaryOperator) fn).applyAsLong(current, x);
+                default -> ((LongUnaryOperator) fn).applyAsLong(current);
+            };
+            computed = true;
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            settle(hash, held, held.present() || computed, next);
+            if (!held.present()) {
+                reserved.decrement();
+                if (computed) {
+                    size.increment();
+                }
+            }
+        }
+    }
+
+    // Ends the hold with an entry, or without one when the key stays absent. A resize may have moved the hold
+    private void settle(int hash, Pending held, boolean keep, long value) {
+        for (;;) {
+            Slots t = table;
+            long stamp = t.stamp(hash);
+            int i = t.find(held.key(), hash);
+            if (i >= 0 && t.valid(hash, stamp)
+                    && t.settle(hash, stamp, i, keep ? held.key() : null, keep ? value : 0)) {
+                return;
+            }
+        }
+    }
+
     private long write(K key, int op, long x, Object fn) {
         if (op >= UPDATE_AND_GET && op <= MERGE) {
             Objects.requireNonNull(fn);
         }
         int hash = Hashing.tag(key.hashCode());
         boolean inserts = op != REMOVE && op != REMOVE_IF && op != COMPUTE_IF_PRESENT;
-        for (;;) {
+        for (int spins = 0;;) {
             Slots t = table;
             long stamp = t.stamp(hash);
             int i = t.find(key, hash);
@@ -299,8 +350,23 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
             if (!t.valid(hash, stamp)) {
                 continue;
             }
+            if (stored instanceof Pending held) {
+                // A present key answers these without waiting
+                if (held.present() && (op == PUT_IF_ABSENT || op == COMPUTE_IF_ABSENT)) {
+                    return current;
+                }
+                Reservation.await(held.holder() == Thread.currentThread(), spins++);
+                continue;
+            }
             if (!present && !inserts) {
                 return 0;
+            }
+            if (calls(op, present)) {
+                Pending held = new Pending(present ? stored : key, present, Thread.currentThread());
+                if (!t.commit(hash, stamp, i, held, current, null)) {
+                    continue;
+                }
+                return compute(key, hash, op, x, fn, held, current);
             }
             long result = current;
             long next = current;
@@ -316,18 +382,9 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
                 }
                 case ADD_AND_GET -> result = next = current + x;
                 case GET_AND_ADD -> next = current + x;
-                case UPDATE_AND_GET -> result = next = ((LongUnaryOperator) fn).applyAsLong(current);
-                case GET_AND_UPDATE -> next = ((LongUnaryOperator) fn).applyAsLong(current);
-                case COMPUTE_IF_ABSENT -> {
-                    if (present) {
-                        outcome = KEEP;
-                    } else {
-                        result = next = ((ToLongFunction<? super K>) fn).applyAsLong(key);
-                    }
-                }
-                case COMPUTE_IF_PRESENT ->
-                        result = next = ((ObjLongToLongFunction<? super K>) fn).applyAsLong(key, current);
-                case MERGE -> result = next = present ? ((LongBinaryOperator) fn).applyAsLong(current, x) : x;
+                // Reached only when they call nothing, the rest run compute
+                case COMPUTE_IF_ABSENT, COMPUTE_IF_PRESENT -> outcome = KEEP;
+                case MERGE -> result = next = x;
                 case REMOVE_IF -> {
                     outcome = current == x && (fn != null || stored == key) ? DELETE : KEEP;
                     result = outcome == DELETE ? 1 : 0;

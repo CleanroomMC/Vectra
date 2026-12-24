@@ -10,11 +10,13 @@ import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.trait.Expungeable;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.internal.Spin;
 import com.cleanroommc.vectra.internal.WeakKey;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
+import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.IntBinaryOperator;
@@ -45,9 +47,8 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
     }
 
     /**
-     * Value word layout. The high 32 bits hold the value and the low bits the flags, so adding to the value with
-     * {@code getAndAdd} wraps like an {@code int} and leaves the flags alone. A word without {@code LIVE} is an absent
-     * entry, and its value bits mean nothing.
+     * Value word layout. The high 32 bits hold the value and the low bits the flags. A word without {@code LIVE} is an
+     * absent entry, and its value bits mean nothing.
      */
     static final long LIVE = 1;
 
@@ -60,6 +61,10 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
      * The slot's entry, if any, now lives in the next table.
      */
     static final long MOVED = 4;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    static final long BUSY = 16;
+    // A held word records its holder, so a resize carries both
+    static final long OWNER = 0xFFFFFFE0L;
     static final long COPYING = MOVING | MOVED;
 
     /**
@@ -106,10 +111,15 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
      * Removes an entry if it has the given value. Only the same key instance matches, unless {@code fn} is set.
      */
     static final int REMOVE_IF = 10;
+    // UPDATE_AND_GET and GET_AND_UPDATE for additions, which may retry
+    static final int SUM_AND_GET = 11;
+    static final int GET_AND_SUM = 12;
 
     volatile Slots table;
 
     final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    final LongAdder reserved = new LongAdder();
 
     final ReferenceQueue<Object> queue = new ReferenceQueue<>();
 
@@ -223,22 +233,10 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
             }
             long[] words = t.words;
             int w = i << t.shift;
-            long v;
-            if (op == ADD_AND_GET || op == GET_AND_ADD) {
-
-                // One add that cannot fail. On a word that is absent or being copied, the add lands on bits nobody
-                // reads, and the write goes the slow way
-                v = (long) WORDS.getAndAdd(words, w, (long) x << 32);
-                if ((v & (LIVE | COPYING)) == LIVE) {
-                    int current = (int) (v >>> 32);
-                    return op == ADD_AND_GET ? current + x : current;
-                }
-            } else {
-                v = (long) WORDS.getAcquire(words, w);
-            }
+            long v = (long) WORDS.getAcquire(words, w);
 
             // A failed CAS retries from the word it saw, since reloading it would miss on the contended line again
-            for (;;) {
+            for (int spins = 0;;) {
                 if ((v & COPYING) != 0) {
                     moved(words, w);
                     t = inserts ? t.advance() : t.next;
@@ -248,6 +246,12 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
                     continue probe;
                 }
                 boolean present = (v & LIVE) != 0;
+                // A present key answers these without waiting
+                if ((v & BUSY) != 0 && (!present || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
+                    Reservation.await((v & OWNER) == Reservation.owner(OWNER), spins++);
+                    v = (long) WORDS.getAcquire(words, w);
+                    continue;
+                }
                 if (!present && inserts && !((WeakKey) KEYS.getAcquire(t.keys, i)).refersTo(key)) {
                     long seen = (long) WORDS.compareAndExchange(words, w, v, DEAD);
                     if (seen == v) {
@@ -257,6 +261,20 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
                     continue;
                 }
                 int current = present ? (int) (v >>> 32) : 0;
+                if (calls(op, present)) {
+                    Object stored = KEYS.getAcquire(t.keys, i);
+                    // Held strongly so the entry cannot be collected while the function runs
+                    Object referent = ((WeakKey) stored).get();
+                    if (referent == null) {
+                        continue probe;
+                    }
+                    long seen = (long) WORDS.compareAndExchange(words, w, v, v | BUSY | Reservation.owner(OWNER));
+                    if (seen != v) {
+                        v = seen;
+                        continue;
+                    }
+                    return compute(words, w, key, stored, referent, hash, op, x, fn, v);
+                }
                 int result;
                 int next;
                 switch (op) {
@@ -276,24 +294,19 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
                         result = current;
                         next = current + x;
                     }
-                    case UPDATE_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
-                    case GET_AND_UPDATE -> {
+                    case SUM_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
+                    case GET_AND_SUM -> {
                         result = current;
                         next = ((IntUnaryOperator) fn).applyAsInt(current);
                     }
+                    // Only a present key gets here for the first and an absent one for the others, the rest run compute
                     case COMPUTE_IF_ABSENT -> {
-                        if (present) {
-                            return current;
-                        }
-                        result = next = ((ToIntFunction<? super K>) fn).applyAsInt(key);
+                        return current;
                     }
                     case COMPUTE_IF_PRESENT -> {
-                        if (!present) {
-                            return 0;
-                        }
-                        result = next = ((ObjIntToIntFunction<? super K>) fn).applyAsInt(key, current);
+                        return 0;
                     }
-                    case MERGE -> result = next = present ? ((IntBinaryOperator) fn).applyAsInt(current, x) : x;
+                    case MERGE -> result = next = x;
                     default -> {
                         if (!present
                                 || op == REMOVE_IF
@@ -422,6 +435,64 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
         }
     }
 
+    // Whether this write runs a caller's function
+    static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private int compute(long[] words, int w, K key, Object stored, Object referent, int hash, int op, int x, Object fn, long v) {
+        boolean present = (v & LIVE) != 0;
+        int current = present ? (int) (v >>> 32) : 0;
+        long word = present ? v : 0;
+        if (!present) {
+            reserved.increment();
+        }
+        try {
+            int next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((ToIntFunction<? super K>) fn).applyAsInt(key);
+                case COMPUTE_IF_PRESENT -> ((ObjIntToIntFunction<? super K>) fn).applyAsInt(key, current);
+                case MERGE -> ((IntBinaryOperator) fn).applyAsInt(current, x);
+                default -> ((IntUnaryOperator) fn).applyAsInt(current);
+            };
+            word = (long) next << 32 | LIVE;
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            publish(words, w, key, hash, v | BUSY | Reservation.owner(OWNER), word);
+            if (!present) {
+                reserved.decrement();
+                if (word != 0) {
+                    size.increment();
+                }
+            }
+            Reference.reachabilityFence(referent);
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(long[] words, int w, K key, int hash, long held, long word) {
+        if (WORDS.compareAndSet(words, w, held, word)) {
+            return;
+        }
+        for (Slots t = table;; t = t.next) {
+            int i = slot(t, key, hash, false);
+            if (i >= 0) {
+                int at = i << t.shift;
+                while (((long) WORDS.getAcquire(t.words, at) & COPYING) == 0) {
+                    if (WORDS.compareAndSet(t.words, at, held, word)) {
+                        return;
+                    }
+                }
+                moved(t.words, at);
+            }
+        }
+    }
+
     /**
      * Waits until the entry of the word at {@code w} is no longer being copied.
      */
@@ -531,7 +602,7 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
                 moved(words, w);
                 return false;
             }
-            if ((v & LIVE) == 0) {
+            if ((v & (LIVE | BUSY)) == 0) {
                 if (WORDS.compareAndSet(words, w, v, MOVED)) {
                     return true;
                 }
@@ -625,7 +696,7 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

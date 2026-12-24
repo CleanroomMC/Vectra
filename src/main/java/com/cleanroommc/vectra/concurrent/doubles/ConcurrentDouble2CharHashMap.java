@@ -30,16 +30,17 @@ import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
 /**
- * Concurrent {@link Double2CharMap}. Every operation on a single key is atomic and linearizable, and lookups never block.
- * Updates are CAS loops that only wait while another thread allocates a larger table.
+ * Concurrent {@link Double2CharMap}. Every operation on a single key is atomic and linearizable, and lookups never
+ * block. Updates are CAS loops that only wait while another thread allocates a larger table or runs a mapping function
+ * for the same key.
  *
  * <p>Keys and value words sit side by side in one {@code long[]}. A key is written once into its slot and stays there
  * until the table is replaced, so removal leaves the key behind with a tombstone value. Each update is one CAS on the
  * value word. Growth copies live entries into a larger table, and threads that run into a copy help finish it in
  * chunks.
  *
- * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more
- * than once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per
+ * call. Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -126,12 +127,12 @@ public final class ConcurrentDouble2CharHashMap extends ConcurrentDoubleHashCore
 
     @Override
     public char addAndGet(double key, char delta) {
-        return (char) (write(key, UPDATE_AND_GET, 0, (IntUnaryOperator) v -> (char) (v + delta)));
+        return (char) (write(key, SUM_AND_GET, 0, (IntUnaryOperator) v -> (char) (v + delta)));
     }
 
     @Override
     public char getAndAdd(double key, char delta) {
-        return (char) (write(key, GET_AND_UPDATE, 0, (IntUnaryOperator) v -> (char) (v + delta)));
+        return (char) (write(key, GET_AND_SUM, 0, (IntUnaryOperator) v -> (char) (v + delta)));
     }
 
     @Override

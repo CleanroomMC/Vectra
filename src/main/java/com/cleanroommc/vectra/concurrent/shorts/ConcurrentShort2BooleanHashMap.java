@@ -29,16 +29,17 @@ import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
 /**
- * Concurrent {@link Short2BooleanMap}. Every operation on a single key is atomic and linearizable, and lookups never block.
- * Updates are CAS loops that only wait while another thread allocates a larger table.
+ * Concurrent {@link Short2BooleanMap}. Every operation on a single key is atomic and linearizable, and lookups never
+ * block. Updates are CAS loops that only wait while another thread allocates a larger table or runs a mapping function
+ * for the same key.
  *
  * <p>Each slot is one {@code long} word holding the key, the slot state and the value, so each update is one CAS on
  * that word. A key is written once into its slot and stays there until the table is replaced, so removal leaves the key
  * behind with a tombstone state. Growth copies live entries into a larger table, and threads that run into a copy help
  * finish it in chunks.
  *
- * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more
- * than once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per
+ * call. Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.

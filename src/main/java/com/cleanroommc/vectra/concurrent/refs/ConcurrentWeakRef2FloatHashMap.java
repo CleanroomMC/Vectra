@@ -51,8 +51,8 @@ import java.util.stream.Stream;
  * <p>Growth copies live entries into a larger table, and threads that run into a copy help finish it in chunks. The
  * thread that marks an entry moving copies it alone, and others that need the entry wait for it.
  *
- * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more
- * than once under contention, and only the result that wins the CAS is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per
+ * call. Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -141,13 +141,13 @@ public final class ConcurrentWeakRef2FloatHashMap<K> extends ConcurrentWeakRefHa
 
     @Override
     public float addAndGet(K key, float delta) {
-        return Float.intBitsToFloat(write(key, UPDATE_AND_GET, 0,
+        return Float.intBitsToFloat(write(key, SUM_AND_GET, 0,
                 (IntUnaryOperator) v -> Float.floatToIntBits(Float.intBitsToFloat(v) + delta)));
     }
 
     @Override
     public float getAndAdd(K key, float delta) {
-        return Float.intBitsToFloat(write(key, GET_AND_UPDATE, 0,
+        return Float.intBitsToFloat(write(key, GET_AND_SUM, 0,
                 (IntUnaryOperator) v -> Float.floatToIntBits(Float.intBitsToFloat(v) + delta)));
     }
 

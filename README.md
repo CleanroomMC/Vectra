@@ -104,7 +104,7 @@ Both indexes can rebuild during a query, so concurrent queries need external syn
 - `supplier`, `intSupplier` and `longSupplier` compute once, or again after an optional `Duration`. `reset()` forgets
   the value. A failed computation caches nothing.
 - `function`, `intFunction`, `intUnaryOperator` and related functions cache results in a concurrent map without eviction.
-  The source function may run more than once for a key under contention.
+  The source function runs once per key, and other callers of that key wait for its result.
 
 ## Concurrency
 
@@ -112,8 +112,10 @@ Both indexes can rebuild during a query, so concurrent queries need external syn
 
 - Single-key operations are atomic and linearizable.
 - Lookups do not write, but may retry while a writer updates a slot.
-- Mapping functions (`computeIfAbsent`, `merge`, `updateAndGet`, ...) may run more than once under contention. Only
-  the winning result is kept, so they must be free of side effects.
+- Mapping functions (`computeIfAbsent`, `merge`, `updateAndGet`, ...) run once per call. Other writes to the key wait
+  for them, and lookups still see the value from before. Writing the same key from inside its function throws
+  `IllegalStateException`. As with `ConcurrentHashMap`, a function should be short and should not update other keys of
+  the same map, because two functions that do so can wait for each other forever.
 - `size`, `forEach`, `clear`, cursors and streams are weakly consistent. Cursors and streams walk a snapshot taken
   when they are created.
 - Operations over several keys (`putAll`, `containsAll`, `removeAll`, `removeIf`, `equals`, ...) are a series of
@@ -129,6 +131,7 @@ if the collection must not keep those objects alive.
 
 | Where | Who waits | For what |
 |---|---|---|
+| A key whose mapping function is running | Writers of that key | The function to return |
 | Table growth | Writers that need the larger table | The one thread allocating it. If its allocation fails, a waiter takes over |
 | Slots guarded by a seqlock, including `Int2Long` and `Long2Long` | Readers and writers of that slot, and threads copying it | The writer that holds the slot |
 | `Obj2Long` and `Obj2Double` | Readers and writers sharing a version | A writer publishing its key and value |

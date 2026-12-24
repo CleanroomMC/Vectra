@@ -14,12 +14,14 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.internal.Spin;
 import com.cleanroommc.vectra.internal.WeakKey;
 import com.cleanroommc.vectra.view.objs.Obj2LongMapView;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
+import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.util.Arrays;
 import java.util.Map;
@@ -60,9 +62,9 @@ import java.util.stream.Stream;
  * <p>Growth copies live entries into a larger table, and threads that run into a copy help finish it in chunks. The
  * thread that marks an entry moving copies it alone, and others that need the entry wait for it.
  *
- * <p>Updates without a mapping function lock the slot, then read and write it. Mapping functions run outside the slot
- * lock instead. Those of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like may run more than
- * once under contention, and only the result that locks the unchanged slot is kept. They must be free of side effects.
+ * <p>Updates lock the slot, then read and write it. A mapping function runs outside that lock while it holds the key.
+ * The mapping functions of {@code updateAndGet}, {@code computeIfAbsent}, {@code merge} and the like run once per call.
+ * Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -109,8 +111,10 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
      * the slot and claims its own, so the new entry does not die with the old key. Probes pass dead slots.
      */
     private static final int DEAD = 1 << 4;
-    private static final int FLAGS = (1 << 5) - 1;
-    private static final int VERSION = 1 << 5;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    private static final int BUSY = 1 << 5;
+    private static final int FLAGS = (1 << 6) - 1;
+    private static final int VERSION = 1 << 6;
 
     /**
      * Key of an empty slot that a copy sealed. Its hash stays {@code 0}.
@@ -158,6 +162,8 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
     private volatile Slots table;
 
     private final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    private final LongAdder reserved = new LongAdder();
 
     private final ReferenceQueue<Object> queue = new ReferenceQueue<>();
 
@@ -508,7 +514,7 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
             }
             long[] slots = t.slots;
             int s = i << t.shift;
-            for (;;) {
+            for (int spins = 0;;) {
                 int state;
                 long value;
                 boolean locked = fn == null || op == PUT || op == REMOVE;
@@ -530,6 +536,12 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
                 if ((state & DEAD) != 0) {
                     continue probe;
                 }
+                // A present key answers these without waiting
+                if ((state & BUSY) != 0
+                        && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
+                    Reservation.await(this, KEYS.getAcquire(t.keys, i), spins++);
+                    continue;
+                }
                 boolean present = (state & LIVE) != 0;
                 if (!present && !inserts) {
                     return 0;
@@ -547,6 +559,18 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
                     value = (long) SLOTS.getOpaque(slots, s | 1);
                 }
                 long current = present ? value : 0;
+                if (calls(op, present)) {
+                    Object stored = KEYS.getAcquire(t.keys, i);
+                    // Held strongly so the entry cannot be collected while the function runs
+                    Object referent = ((WeakKey) stored).get();
+                    if (referent == null) {
+                        continue probe;
+                    }
+                    if (!SLOTS.compareAndSet(slots, s, (long) state, (long) (state | BUSY))) {
+                        continue;
+                    }
+                    return compute(t, i, key, stored, referent, hash, op, x, fn, present, current);
+                }
                 long result = current;
                 long next = current;
                 int outcome = WRITE;
@@ -561,18 +585,9 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
                     }
                     case ADD_AND_GET -> result = next = current + x;
                     case GET_AND_ADD -> next = current + x;
-                    case UPDATE_AND_GET -> result = next = ((LongUnaryOperator) fn).applyAsLong(current);
-                    case GET_AND_UPDATE -> next = ((LongUnaryOperator) fn).applyAsLong(current);
-                    case COMPUTE_IF_ABSENT -> {
-                        if (present) {
-                            outcome = KEEP;
-                        } else {
-                            result = next = ((ToLongFunction<? super K>) fn).applyAsLong(key);
-                        }
-                    }
-                    case COMPUTE_IF_PRESENT ->
-                            result = next = ((ObjLongToLongFunction<? super K>) fn).applyAsLong(key, current);
-                    case MERGE -> result = next = present ? ((LongBinaryOperator) fn).applyAsLong(current, x) : x;
+                    // Reached only when they call nothing, the rest run compute
+                    case COMPUTE_IF_ABSENT, COMPUTE_IF_PRESENT -> outcome = KEEP;
+                    case MERGE -> result = next = x;
                     case REMOVE_IF -> {
                         outcome = current == x && (fn != null || ((WeakKey) KEYS.getAcquire(t.keys, i)).refersTo(key))
                                 ? DELETE
@@ -652,6 +667,68 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
                     size.decrement();
                     return;
                 }
+            }
+        }
+    }
+
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private long compute(Slots t, int i, K key, Object stored, Object referent, int hash, int op, long x, Object fn, boolean present,
+            long current) {
+        int flags = present ? LIVE : 0;
+        long value = current;
+        if (!present) {
+            reserved.increment();
+        }
+        Reservation reservation = Reservation.hold(this, stored);
+        try {
+            long next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((ToLongFunction<? super K>) fn).applyAsLong(key);
+                case COMPUTE_IF_PRESENT -> ((ObjLongToLongFunction<? super K>) fn).applyAsLong(key, current);
+                case MERGE -> ((LongBinaryOperator) fn).applyAsLong(current, x);
+                default -> ((LongUnaryOperator) fn).applyAsLong(current);
+            };
+            flags = LIVE;
+            value = next;
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            reservation.release();
+            publish(t, i, stored, hash, flags, value);
+            if (!present) {
+                reserved.decrement();
+                if (flags == LIVE) {
+                    size.increment();
+                }
+            }
+            Reference.reachabilityFence(referent);
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(Slots t, int i, Object stored, int hash, int flags, long value) {
+        for (;;) {
+            long[] slots = t.slots;
+            int s = i << t.shift;
+            int state = unlocked(slots, s);
+            if ((state & COPYING) != 0) {
+                moved(slots, s);
+                t = t.next;
+                i = (hash << 1) >>> t.home;
+                while (KEYS.getAcquire(t.keys, i) != stored) {
+                    i = (i + 1) & t.mask;
+                }
+            } else if (SLOTS.compareAndSet(slots, s, (long) state, (long) (state | LOCKED))) {
+                commit(slots, s, bump(state) | flags, value);
+                return;
             }
         }
     }
@@ -765,7 +842,7 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
                 moved(slots, s);
                 return false;
             }
-            if ((state & LIVE) == 0) {
+            if ((state & (LIVE | BUSY)) == 0) {
                 if (SLOTS.compareAndSet(slots, s, (long) state, (long) MOVED)) {
                     return true;
                 }
@@ -777,7 +854,7 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
                     return true;
                 }
             } else if (SLOTS.compareAndSet(slots, s, (long) state, (long) (state | MOVING))) {
-                copyIn(t.next, ref, ref.hash, (long) SLOTS.getAcquire(slots, s | 1));
+                copyIn(t.next, ref, ref.hash, (long) SLOTS.getAcquire(slots, s | 1), state & (LIVE | BUSY));
                 SLOTS.setRelease(slots, s, (long) MOVED);
                 return true;
             }
@@ -787,12 +864,12 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
     /**
      * Places an entry in a table that takes no new keys until the copy into it finishes, and holds each key once.
      */
-    private static void copyIn(Slots t, Object key, int hash, long value) {
+    private static void copyIn(Slots t, Object key, int hash, long value, int flags) {
         Object[] keys = t.keys;
         int mask = t.mask;
         for (int i = (hash << 1) >>> t.home;; i = (i + 1) & mask) {
             if (KEYS.getAcquire(keys, i) == null && KEYS.compareAndSet(keys, i, null, key)) {
-                commit(t.slots, i << t.shift, VERSION | LIVE, value);
+                commit(t.slots, i << t.shift, VERSION | flags, value);
                 HASHES.setRelease(t.hashes, i, hash);
                 t.used.increment();
                 return;
@@ -859,7 +936,7 @@ public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, E
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

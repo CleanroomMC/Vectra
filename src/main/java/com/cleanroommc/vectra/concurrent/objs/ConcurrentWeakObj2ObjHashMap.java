@@ -12,12 +12,14 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
+import com.cleanroommc.vectra.internal.Reserved;
 import com.cleanroommc.vectra.internal.Spin;
 import com.cleanroommc.vectra.internal.WeakKey;
 import com.cleanroommc.vectra.view.objs.Obj2ObjMapView;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
+import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.util.Arrays;
 import java.util.Map;
@@ -60,9 +62,8 @@ import java.util.stream.Stream;
  *
  * <p>Small tables give each slot a cache line of its own, so threads updating different keys do not share a line.
  *
- * <p>Mapping functions run before the value is swapped. Those of {@code compute}, {@code computeIfAbsent},
- * {@code merge} and the like may run more than once under contention, and only a result that finds the value
- * unchanged is kept. They must be free of side effects.
+ * <p>The mapping functions of {@code compute}, {@code computeIfAbsent}, {@code merge} and the like run once per call.
+ * Other writes to the key wait for them, and lookups still see the value from before.
  *
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
@@ -141,6 +142,8 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
     private volatile Slots table;
 
     private final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    private final LongAdder reserved = new LongAdder();
 
     private final ReferenceQueue<Object> queue = new ReferenceQueue<>();
 
@@ -278,6 +281,9 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
                 moved(entries, b);
                 v = read(t.next, k, ((WeakKey) ref).hash);
             }
+            if (v instanceof Reserved held) {
+                v = held.previous;
+            }
             if (v != null && v != DEAD && !action.test((K) k, (V) v)) {
                 return false;
             }
@@ -368,7 +374,7 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
                         continue outer;
                     }
                     if (v != DEAD) {
-                        return v;
+                        return v instanceof Reserved held ? held.previous : v;
                     }
                 } else if (k == SEALED) {
                     t = t.next;
@@ -408,7 +414,7 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
             }
             Object[] entries = t.entries;
             int b = i << t.shift;
-            for (;;) {
+            for (int spins = 0;;) {
                 Object current = ENTRIES.getAcquire(entries, b + 1);
                 if (current == MOVING || current == MOVED) {
                     moved(entries, b);
@@ -418,12 +424,33 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
                 if (current == DEAD) {
                     continue probe;
                 }
+                if (current instanceof Reserved held) {
+                    // A present key answers these without waiting
+                    if (held.previous != null && (op == PUT_IF_ABSENT || op == COMPUTE_IF_ABSENT)) {
+                        return (V) held.previous;
+                    }
+                    held.await(spins++);
+                    continue;
+                }
                 boolean present = current != null;
                 if (!present && inserts && !((WeakKey) ENTRIES.getAcquire(entries, b)).refersTo(key)) {
                     if (ENTRIES.compareAndSet(entries, b + 1, null, DEAD)) {
                         continue probe;
                     }
                     continue;
+                }
+                if (calls(op, present)) {
+                    Object stored = ENTRIES.getAcquire(entries, b);
+                    // Held strongly so the entry cannot be collected while the function runs
+                    Object referent = ((WeakKey) stored).get();
+                    if (referent == null) {
+                        continue probe;
+                    }
+                    Reserved held = new Reserved(current);
+                    if (!ENTRIES.compareAndSet(entries, b + 1, current, held)) {
+                        continue;
+                    }
+                    return compute(t, i, key, stored, referent, hash, op, x, fn, held);
                 }
                 Object result = current;
                 Object next;
@@ -435,20 +462,14 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
                         }
                         next = x;
                     }
+                    // Reached only when they call nothing, the rest run compute
                     case COMPUTE_IF_ABSENT -> {
-                        if (present) {
-                            return (V) current;
-                        }
-                        result = next = ((Function<Object, ?>) fn).apply(key);
+                        return (V) current;
                     }
                     case COMPUTE_IF_PRESENT -> {
-                        if (!present) {
-                            return null;
-                        }
-                        result = next = ((BiFunction<Object, Object, ?>) fn).apply(key, current);
+                        return null;
                     }
-                    case COMPUTE -> result = next = ((BiFunction<Object, Object, ?>) fn).apply(key, current);
-                    case MERGE -> result = next = present ? ((BiFunction<Object, Object, ?>) fn).apply(current, x) : x;
+                    case MERGE -> result = next = x;
                     case REMOVE_IF -> {
                         if (!present
                                 || current != x
@@ -470,6 +491,59 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
                     }
                     return (V) result;
                 }
+            }
+        }
+    }
+
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case COMPUTE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private V compute(Slots t, int i, K key, Object stored, Object referent, int hash, int op, Object x, Object fn,
+            Reserved held) {
+        Object current = held.previous;
+        Object next = current;
+        if (current == null) {
+            reserved.increment();
+        }
+        try {
+            next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((Function<Object, ?>) fn).apply(key);
+                case COMPUTE_IF_PRESENT -> ((BiFunction<Object, Object, ?>) fn).apply(key, current);
+                case COMPUTE -> ((BiFunction<Object, Object, ?>) fn).apply(key, current);
+                default -> ((BiFunction<Object, Object, ?>) fn).apply(current, x);
+            };
+            return (V) next;
+        } finally {
+            settle(t, i, stored, hash, held, next);
+            if (current == null) {
+                reserved.decrement();
+                if (next != null) {
+                    size.increment();
+                }
+            } else if (next == null) {
+                size.decrement();
+            }
+            Reference.reachabilityFence(referent);
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void settle(Slots t, int i, Object stored, int hash, Reserved held, Object next) {
+        while (!ENTRIES.compareAndSet(t.entries, (i << t.shift) + 1, held, next)) {
+            // Only a resize changes a held value
+            moved(t.entries, i << t.shift);
+            t = t.next;
+            i = hash & t.mask;
+            while (ENTRIES.getAcquire(t.entries, i << t.shift) != stored) {
+                i = (i + 1) & t.mask;
             }
         }
     }
@@ -722,7 +796,7 @@ public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override

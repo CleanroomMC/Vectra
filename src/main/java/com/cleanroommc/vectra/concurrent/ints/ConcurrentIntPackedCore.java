@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.concurrent.ints;
 import com.cleanroommc.vectra.api.function.IntIntPredicate;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.Reservation;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
@@ -43,6 +44,8 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
     static final long PRESENT = 1L << 16;
     static final long TOMB = 1L << 17;
     static final long FROZEN = 1L << 18;
+    // A thread is running a mapping function for the key. Other writers wait, readers carry on
+    static final long BUSY = 1L << 19;
     static final long VALUE = 0xFFFFL;
     static final long KEY = 0xFFFFFFFFL << 32;
 
@@ -76,6 +79,9 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
     static final int MERGE = 8;
     static final int REMOVE = 9;
     static final int REMOVE_IF = 10;
+    // UPDATE_AND_GET and GET_AND_UPDATE for additions, which may retry
+    static final int SUM_AND_GET = 11;
+    static final int GET_AND_SUM = 12;
 
     volatile Slots table;
 
@@ -84,6 +90,8 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
      */
     final long[] zero = new long[1];
     final LongAdder size = new LongAdder();
+    // Absent keys held by a mapping function, which take room in the table but are not entries yet
+    final LongAdder reserved = new LongAdder();
 
     ConcurrentIntPackedCore(int capacity) {
         table = new Slots(this, capacity);
@@ -101,7 +109,7 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
      * A frozen slot whose entry, if any, now lives in the next table.
      */
     static boolean dead(long word) {
-        return (word & (FROZEN | PRESENT)) == FROZEN;
+        return (word & (FROZEN | PRESENT | BUSY)) == FROZEN;
     }
 
     /**
@@ -188,13 +196,26 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
      */
     final long apply(long[] words, int index, int key, int op, int x, Object fn) {
         long kb = keyBits(key);
-        for (;;) {
+        for (int spins = 0;;) {
             long v = (long) WORDS.getAcquire(words, index);
-            if ((v & FROZEN) != 0) {
-                return FROZEN_RESULT;
+            if ((v & (FROZEN | BUSY)) != 0) {
+                if ((v & FROZEN) != 0) {
+                    return FROZEN_RESULT;
+                }
+                // A present key answers these without waiting
+                if ((v & PRESENT) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT) {
+                    Reservation.await(this, key, spins++);
+                    continue;
+                }
             }
             boolean present = (v & PRESENT) != 0;
             int current = present ? (int) (v & VALUE) : 0;
+            if (calls(op, present)) {
+                if (!WORDS.compareAndSet(words, index, v, v | BUSY)) {
+                    continue;
+                }
+                return compute(words, index, key, op, x, fn, v);
+            }
             int result;
             int next;
             switch (op) {
@@ -214,24 +235,19 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
                     result = current;
                     next = current + x;
                 }
-                case UPDATE_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
-                case GET_AND_UPDATE -> {
+                case SUM_AND_GET -> result = next = ((IntUnaryOperator) fn).applyAsInt(current);
+                case GET_AND_SUM -> {
                     result = current;
                     next = ((IntUnaryOperator) fn).applyAsInt(current);
                 }
+                // Only a present key gets here for the first and an absent one for the others, the rest run compute
                 case COMPUTE_IF_ABSENT -> {
-                    if (present) {
-                        return current;
-                    }
-                    result = next = ((IntUnaryOperator) fn).applyAsInt(key);
+                    return current;
                 }
                 case COMPUTE_IF_PRESENT -> {
-                    if (!present) {
-                        return 0;
-                    }
-                    result = next = ((IntBinaryOperator) fn).applyAsInt(key, current);
+                    return 0;
                 }
-                case MERGE -> result = next = present ? ((IntBinaryOperator) fn).applyAsInt(current, x) : x;
+                case MERGE -> result = next = x;
                 default -> {
                     if (!present) {
                         return 0;
@@ -257,6 +273,66 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
                     ((boolean[]) fn)[0] = present;
                 }
                 return result;
+            }
+        }
+    }
+
+    // Whether this write runs a caller's function
+    static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
+    // Runs the function with the key held, so it runs once while other writers of the key wait
+    private int compute(long[] words, int index, int key, int op, int x, Object fn, long v) {
+        long kb = keyBits(key);
+        boolean present = (v & PRESENT) != 0;
+        int current = present ? (int) (v & VALUE) : 0;
+        long word = present ? v : kb | TOMB;
+        if (!present) {
+            reserved.increment();
+        }
+        Reservation reservation = Reservation.hold(this, key);
+        try {
+            int next = switch (op) {
+                case COMPUTE_IF_ABSENT -> ((IntUnaryOperator) fn).applyAsInt(key);
+                case COMPUTE_IF_PRESENT -> ((IntBinaryOperator) fn).applyAsInt(key, current);
+                case MERGE -> ((IntBinaryOperator) fn).applyAsInt(current, x);
+                default -> ((IntUnaryOperator) fn).applyAsInt(current);
+            };
+            word = kb | PRESENT | (next & VALUE);
+            return op == GET_AND_UPDATE ? current : next;
+        } finally {
+            reservation.release();
+            publish(words, index, key, v | BUSY, word);
+            if (!present) {
+                reserved.decrement();
+                if ((word & PRESENT) != 0) {
+                    size.increment();
+                }
+            }
+        }
+    }
+
+    // Writes over this thread's hold, which a resize may have carried to a later table
+    private void publish(long[] words, int index, int key, long held, long word) {
+        if (WORDS.compareAndSet(words, index, held, word)) {
+            return;
+        }
+        for (Slots t = table;; t = t.next) {
+            int i = find(t, key);
+            if (i >= 0) {
+                if (WORDS.compareAndSet(t.words, i, held, word)) {
+                    return;
+                }
+                // The slot is moving, so finish the move before looking further
+                if (copySlot(t, i)) {
+                    t.copied(1);
+                }
             }
         }
     }
@@ -331,7 +407,7 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
         long[] words = t.words;
         long v = (long) WORDS.getAcquire(words, i);
         while ((v & FROZEN) == 0) {
-            long frozen = (v & PRESENT) != 0 ? v | FROZEN : (v & KEY) | FROZEN;
+            long frozen = (v & (PRESENT | BUSY)) != 0 ? v | FROZEN : (v & KEY) | FROZEN;
             if (WORDS.compareAndSet(words, i, v, frozen)) {
                 if (dead(frozen)) {
                     return true;
@@ -344,16 +420,15 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
         if (dead(v)) {
             return false;
         }
-        copyIn(t.next, (int) (v >>> 32), (int) (v & VALUE));
+        copyIn(t.next, (int) (v >>> 32), v & ~FROZEN);
         return WORDS.compareAndSet(words, i, v, (v & KEY) | FROZEN);
     }
 
     /**
      * Writes a copied entry unless the slot already holds a newer write, which only happens after the copy.
      */
-    static void copyIn(Slots t, int key, int value) {
+    static void copyIn(Slots t, int key, long word) {
         long kb = keyBits(key);
-        long word = kb | PRESENT | (value & VALUE);
         long[] words = t.words;
         int mask = t.mask;
         for (int i = Hashing.mix(key) & mask, n = 0;; i = (i + 1) & mask) {
@@ -417,7 +492,7 @@ abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashM
 
         @Override
         protected long live() {
-            return owner.size.sum();
+            return owner.size.sum() + owner.reserved.sum();
         }
 
         @Override
