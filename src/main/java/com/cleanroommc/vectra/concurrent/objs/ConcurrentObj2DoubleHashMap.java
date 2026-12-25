@@ -108,6 +108,16 @@ public final class ConcurrentObj2DoubleHashMap<K> extends ConcurrentObjStore imp
         }
     }
 
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
     @Override
     public double get(K key) {
         return Double.longBitsToDouble(read(table, key, Hashing.tag(key.hashCode()), 0, false, null));
@@ -288,16 +298,6 @@ public final class ConcurrentObj2DoubleHashMap<K> extends ConcurrentObjStore imp
         return write(key, REMOVE_IF, Double.doubleToLongBits(value), this) != 0;
     }
 
-    // Whether this write runs a caller's function
-    private static boolean calls(int op, boolean present) {
-        return switch (op) {
-            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
-            case COMPUTE_IF_ABSENT -> !present;
-            case COMPUTE_IF_PRESENT, MERGE -> present;
-            default -> false;
-        };
-    }
-
     // Runs the function with the key held, so it runs once while other writers of the key wait
     private long compute(K key, int hash, int op, long x, Object fn, Pending held, long current) {
         boolean computed = false;
@@ -306,12 +306,15 @@ public final class ConcurrentObj2DoubleHashMap<K> extends ConcurrentObjStore imp
             next = switch (op) {
                 case COMPUTE_IF_ABSENT ->
                         Double.doubleToLongBits(((ToDoubleFunction<? super K>) fn).applyAsDouble(key));
-                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((ObjDoubleToDoubleFunction<? super K>) fn).applyAsDouble(
-                        key, Double.longBitsToDouble(current)));
-                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
-                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current)));
+                case COMPUTE_IF_PRESENT ->
+                        Double.doubleToLongBits(((ObjDoubleToDoubleFunction<? super K>) fn).applyAsDouble(key,
+                                Double.longBitsToDouble(current)));
+                case MERGE ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default ->
+                        Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current)));
             };
             computed = true;
             return op == GET_AND_UPDATE ? current : next;
@@ -332,7 +335,8 @@ public final class ConcurrentObj2DoubleHashMap<K> extends ConcurrentObjStore imp
             Slots t = table;
             long stamp = t.stamp(hash);
             int i = t.find(held.key(), hash);
-            if (i >= 0 && t.valid(hash, stamp)
+            if (i >= 0
+                    && t.valid(hash, stamp)
                     && t.settle(hash, stamp, i, keep ? held.key() : null, keep ? value : 0)) {
                 return;
             }

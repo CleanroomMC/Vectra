@@ -504,8 +504,7 @@ public final class ConcurrentRef2LongHashMap<K> implements Obj2LongMap<K>, KeySe
                     continue probe;
                 }
                 // A present key answers these without waiting
-                if ((state & BUSY) != 0
-                        && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
+                if ((state & BUSY) != 0 && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
                     Reservation.await(this, KEYS.getAcquire(t.keys, i), spins++);
                     continue;
                 }
@@ -592,8 +591,7 @@ public final class ConcurrentRef2LongHashMap<K> implements Obj2LongMap<K>, KeySe
     }
 
     // Runs the function with the key held, so it runs once while other writers of the key wait
-    private long compute(Slots t, int i, K key, int hash, int op, long x, Object fn, boolean present,
-            long current) {
+    private long compute(Slots t, int i, K key, int hash, int op, long x, Object fn, boolean present, long current) {
         int flags = present ? LIVE : 0;
         long value = current;
         if (!present) {

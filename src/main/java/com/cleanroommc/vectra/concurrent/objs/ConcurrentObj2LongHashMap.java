@@ -108,6 +108,16 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
         }
     }
 
+    // Whether this write runs a caller's function
+    private static boolean calls(int op, boolean present) {
+        return switch (op) {
+            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
+            case COMPUTE_IF_ABSENT -> !present;
+            case COMPUTE_IF_PRESENT, MERGE -> present;
+            default -> false;
+        };
+    }
+
     @Override
     public long get(K key) {
         return read(table, key, Hashing.tag(key.hashCode()), 0, false, null);
@@ -287,16 +297,6 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
         return write(key, REMOVE_IF, value, this) != 0;
     }
 
-    // Whether this write runs a caller's function
-    private static boolean calls(int op, boolean present) {
-        return switch (op) {
-            case UPDATE_AND_GET, GET_AND_UPDATE -> true;
-            case COMPUTE_IF_ABSENT -> !present;
-            case COMPUTE_IF_PRESENT, MERGE -> present;
-            default -> false;
-        };
-    }
-
     // Runs the function with the key held, so it runs once while other writers of the key wait
     private long compute(K key, int hash, int op, long x, Object fn, Pending held, long current) {
         boolean computed = false;
@@ -327,7 +327,8 @@ public final class ConcurrentObj2LongHashMap<K> extends ConcurrentObjStore imple
             Slots t = table;
             long stamp = t.stamp(hash);
             int i = t.find(held.key(), hash);
-            if (i >= 0 && t.valid(hash, stamp)
+            if (i >= 0
+                    && t.valid(hash, stamp)
                     && t.settle(hash, stamp, i, keep ? held.key() : null, keep ? value : 0)) {
                 return;
             }

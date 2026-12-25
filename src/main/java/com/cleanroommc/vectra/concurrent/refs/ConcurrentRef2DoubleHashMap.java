@@ -506,8 +506,7 @@ public final class ConcurrentRef2DoubleHashMap<K> implements Obj2DoubleMap<K>, K
                     continue probe;
                 }
                 // A present key answers these without waiting
-                if ((state & BUSY) != 0
-                        && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
+                if ((state & BUSY) != 0 && ((state & LIVE) == 0 || op != PUT_IF_ABSENT && op != COMPUTE_IF_ABSENT)) {
                     Reservation.await(this, KEYS.getAcquire(t.keys, i), spins++);
                     continue;
                 }
@@ -598,8 +597,7 @@ public final class ConcurrentRef2DoubleHashMap<K> implements Obj2DoubleMap<K>, K
     }
 
     // Runs the function with the key held, so it runs once while other writers of the key wait
-    private long compute(Slots t, int i, K key, int hash, int op, long x, Object fn, boolean present,
-            long current) {
+    private long compute(Slots t, int i, K key, int hash, int op, long x, Object fn, boolean present, long current) {
         int flags = present ? LIVE : 0;
         long value = current;
         if (!present) {
@@ -610,12 +608,15 @@ public final class ConcurrentRef2DoubleHashMap<K> implements Obj2DoubleMap<K>, K
             long next = switch (op) {
                 case COMPUTE_IF_ABSENT ->
                         Double.doubleToLongBits(((ToDoubleFunction<? super K>) fn).applyAsDouble(key));
-                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((ObjDoubleToDoubleFunction<? super K>) fn).applyAsDouble(
-                        key, Double.longBitsToDouble(current)));
-                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
-                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current)));
+                case COMPUTE_IF_PRESENT ->
+                        Double.doubleToLongBits(((ObjDoubleToDoubleFunction<? super K>) fn).applyAsDouble(key,
+                                Double.longBitsToDouble(current)));
+                case MERGE ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default ->
+                        Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current)));
             };
             flags = LIVE;
             value = next;

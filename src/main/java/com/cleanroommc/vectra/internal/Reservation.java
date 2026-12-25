@@ -48,15 +48,6 @@ public final class Reservation {
     }
 
     /**
-     * Drops the latest hold.
-     */
-    public void release() {
-        int top = --depth;
-        maps[top] = null;
-        keys[top] = null;
-    }
-
-    /**
      * Pauses a writer that found {@code key} held.
      *
      * @param spins how many times the caller has paused so far
@@ -77,13 +68,6 @@ public final class Reservation {
     }
 
     /**
-     * Returns the current thread's id cut down to the bits of {@code field}, for a slot that records its holder.
-     */
-    public static long owner(long field) {
-        return Thread.currentThread().threadId() << Long.numberOfTrailingZeros(field) & field;
-    }
-
-    /**
      * Pauses a writer that found a key held in a slot which records the holder.
      *
      * @param own   whether the slot records the current thread
@@ -95,6 +79,13 @@ public final class Reservation {
             throw recursion();
         }
         pause(spins);
+    }
+
+    /**
+     * Returns the current thread's id cut down to the bits of {@code field}, for a slot that records its holder.
+     */
+    public static long owner(long field) {
+        return Thread.currentThread().threadId() << Long.numberOfTrailingZeros(field) & field;
     }
 
     // Mapping functions can run for long, so a waiter ends up sleeping
@@ -110,6 +101,15 @@ public final class Reservation {
 
     static IllegalStateException recursion() {
         return new IllegalStateException("Recursive update");
+    }
+
+    /**
+     * Drops the latest hold.
+     */
+    public void release() {
+        int top = --depth;
+        maps[top] = null;
+        keys[top] = null;
     }
 
     private void push(Object map, Object key, long primitive) {

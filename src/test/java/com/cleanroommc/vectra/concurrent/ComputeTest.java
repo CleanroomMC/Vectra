@@ -66,10 +66,167 @@ class ComputeTest {
 
     /** Each map with each method that remaps a present value. */
     static Stream<Arguments> remappings() throws IOException, URISyntaxException {
-        return maps().stream()
+        return maps()
+                .stream()
                 .flatMap(type -> Stream.of("computeIfPresent", "compute", "merge", "updateAndGet", "getAndUpdate")
                         .filter(name -> find(type, name) != null)
                         .map(name -> Arguments.of(type, name)));
+    }
+
+    private static Class<?> load(String name) {
+        try {
+            return Class.forName(name);
+        } catch (ClassNotFoundException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static Method find(Class<?> type, String name) {
+        return Arrays.stream(type.getMethods())
+                .filter(m -> m.getName().equals(name) && !m.isBridge())
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static Object create(Class<?> type) {
+        try {
+            return type.getConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static int keyCount(Class<?> type) {
+        return find(type, "computeIfAbsent").getParameterCount() - 1;
+    }
+
+    private static int keys(Method method, int max) {
+        return method.getParameterTypes()[0] == byte.class ? Math.min(max, 256) : max;
+    }
+
+    /** Keys, then the value of a merge, then the function. */
+    private static Object[] args(Method method, int key, Object function) {
+        Class<?>[] types = method.getParameterTypes();
+        boolean merge = method.getName().equals("merge");
+        int keys = types.length - (merge ? 2 : 1);
+        Object[] args = new Object[types.length];
+        for (int i = 0; i < keys; i++) {
+            args[i] = types[i].isPrimitive() ? number(types[i], key) : ("key" + key).intern();
+        }
+        if (merge) {
+            args[keys] = number(types[keys].isPrimitive() ? types[keys] : int.class, 100);
+        }
+        args[types.length - 1] = function;
+        return args;
+    }
+
+    private static Object number(Class<?> type, int n) {
+        Function<Integer, Object> to = type == byte.class
+                ? i -> (byte) (int) i
+                : type == short.class
+                        ? i -> (short) (int) i
+                        : type == char.class
+                                ? i -> (char) (int) i
+                                : type == long.class
+                                        ? i -> (long) i
+                                        : type == float.class
+                                                ? i -> (float) i
+                                                : type == double.class
+                                                        ? i -> (double) i
+                                                        : type == boolean.class ? i -> i % 2 != 0 : i -> i;
+        return to.apply(n);
+    }
+
+    private static Class<?> valueType(Class<?> type) {
+        Class<?> value = find(type, "put").getParameterTypes()[keyCount(type)];
+        return value.isPrimitive() ? value : int.class;
+    }
+
+    /** The {@code n}th value of the map's value type. Object values are integers. */
+    private static Object value(Class<?> type, int n) {
+        return number(valueType(type), n);
+    }
+
+    private static Object absent(Class<?> type) {
+        Class<?> value = find(type, "put").getParameterTypes()[keyCount(type)];
+        return value.isPrimitive() ? number(value, 0) : null;
+    }
+
+    private static Object current(String name, Object[] in) {
+        return name.equals("merge") ? in[0] : in[in.length - 1];
+    }
+
+    private static Object increment(Class<?> type, Object current) {
+        return switch (current) {
+            case Boolean b -> !b;
+            case Character c -> value(type, c + 1);
+            default -> value(type, ((Number) current).intValue() + 1);
+        };
+    }
+
+    private static Object function(Method method, Function<Object[], Object> body) {
+        Class<?> type = method.getParameterTypes()[method.getParameterCount() - 1];
+        Method single = Arrays.stream(type.getMethods())
+                .filter(m -> Modifier.isAbstract(m.getModifiers()))
+                .findFirst()
+                .orElseThrow();
+        return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type }, (_, invoked, in) -> {
+            if (!invoked.equals(single)) {
+                throw new AssertionError(invoked);
+            }
+            return body.apply(in);
+        });
+    }
+
+    private static Object get(Class<?> type, Object map, Object[] args) {
+        return call(find(type, "get"), map, Arrays.copyOf(args, keyCount(type)));
+    }
+
+    private static void put(Class<?> type, Object map, Object[] args, Object value) {
+        Object[] put = Arrays.copyOf(args, keyCount(type) + 1);
+        put[put.length - 1] = value;
+        call(find(type, "put"), map, put);
+    }
+
+    private static void remove(Class<?> type, Object map, Object[] args) {
+        Method remove = Arrays.stream(type.getMethods())
+                .filter(m -> m.getName().equals("remove") && !m.isBridge() && m.getParameterCount() == keyCount(type))
+                .findFirst()
+                .orElseThrow();
+        call(remove, map, Arrays.copyOf(args, keyCount(type)));
+    }
+
+    private static Object call(Method method, Object map, Object[] args) {
+        try {
+            return method.invoke(map, args);
+        } catch (InvocationTargetException e) {
+            // Errors are rethrown unwrapped so a runaway recursion does not build a cause chain Gradle cannot report
+            if (e.getCause() instanceof RuntimeException cause) {
+                throw cause;
+            }
+            if (e.getCause() instanceof Error cause) {
+                throw cause;
+            }
+            throw new AssertionError(e.getCause());
+        } catch (IllegalAccessException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(5);
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     @ParameterizedTest
@@ -177,7 +334,8 @@ class ComputeTest {
     @MethodSource("maps")
     void releasesKeyWhenMappingThrows(Class<?> type) throws Exception {
         for (String name : new String[] {
-                "computeIfAbsent", "computeIfPresent", "compute", "merge", "updateAndGet", "getAndUpdate" }) {
+                "computeIfAbsent", "computeIfPresent", "compute", "merge", "updateAndGet", "getAndUpdate"
+        }) {
             Method method = find(type, name);
             if (method == null) {
                 continue;
@@ -341,157 +499,6 @@ class ComputeTest {
             assertThat(failure.get()).isNull();
         }
 
-    }
-
-    private static Class<?> load(String name) {
-        try {
-            return Class.forName(name);
-        } catch (ClassNotFoundException e) {
-            throw new AssertionError(e);
-        }
-    }
-
-    private static Method find(Class<?> type, String name) {
-        return Arrays.stream(type.getMethods())
-                .filter(m -> m.getName().equals(name) && !m.isBridge())
-                .findFirst()
-                .orElse(null);
-    }
-
-    private static Object create(Class<?> type) {
-        try {
-            return type.getConstructor().newInstance();
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError(e);
-        }
-    }
-
-    private static int keyCount(Class<?> type) {
-        return find(type, "computeIfAbsent").getParameterCount() - 1;
-    }
-
-    private static int keys(Method method, int max) {
-        return method.getParameterTypes()[0] == byte.class ? Math.min(max, 256) : max;
-    }
-
-    /** Keys, then the value of a merge, then the function. */
-    private static Object[] args(Method method, int key, Object function) {
-        Class<?>[] types = method.getParameterTypes();
-        boolean merge = method.getName().equals("merge");
-        int keys = types.length - (merge ? 2 : 1);
-        Object[] args = new Object[types.length];
-        for (int i = 0; i < keys; i++) {
-            args[i] = types[i].isPrimitive() ? number(types[i], key) : ("key" + key).intern();
-        }
-        if (merge) {
-            args[keys] = number(types[keys].isPrimitive() ? types[keys] : int.class, 100);
-        }
-        args[types.length - 1] = function;
-        return args;
-    }
-
-    private static Object number(Class<?> type, int n) {
-        Function<Integer, Object> to = type == byte.class ? i -> (byte) (int) i
-                : type == short.class ? i -> (short) (int) i
-                : type == char.class ? i -> (char) (int) i
-                : type == long.class ? i -> (long) i
-                : type == float.class ? i -> (float) i
-                : type == double.class ? i -> (double) i
-                : type == boolean.class ? i -> i % 2 != 0
-                : i -> i;
-        return to.apply(n);
-    }
-
-    private static Class<?> valueType(Class<?> type) {
-        Class<?> value = find(type, "put").getParameterTypes()[keyCount(type)];
-        return value.isPrimitive() ? value : int.class;
-    }
-
-    /** The {@code n}th value of the map's value type. Object values are integers. */
-    private static Object value(Class<?> type, int n) {
-        return number(valueType(type), n);
-    }
-
-    private static Object absent(Class<?> type) {
-        Class<?> value = find(type, "put").getParameterTypes()[keyCount(type)];
-        return value.isPrimitive() ? number(value, 0) : null;
-    }
-
-    private static Object current(String name, Object[] in) {
-        return name.equals("merge") ? in[0] : in[in.length - 1];
-    }
-
-    private static Object increment(Class<?> type, Object current) {
-        return switch (current) {
-            case Boolean b -> !b;
-            case Character c -> value(type, c + 1);
-            default -> value(type, ((Number) current).intValue() + 1);
-        };
-    }
-
-    private static Object function(Method method, Function<Object[], Object> body) {
-        Class<?> type = method.getParameterTypes()[method.getParameterCount() - 1];
-        Method single = Arrays.stream(type.getMethods())
-                .filter(m -> Modifier.isAbstract(m.getModifiers()))
-                .findFirst()
-                .orElseThrow();
-        return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type }, (_, invoked, in) -> {
-            if (!invoked.equals(single)) {
-                throw new AssertionError(invoked);
-            }
-            return body.apply(in);
-        });
-    }
-
-    private static Object get(Class<?> type, Object map, Object[] args) {
-        return call(find(type, "get"), map, Arrays.copyOf(args, keyCount(type)));
-    }
-
-    private static void put(Class<?> type, Object map, Object[] args, Object value) {
-        Object[] put = Arrays.copyOf(args, keyCount(type) + 1);
-        put[put.length - 1] = value;
-        call(find(type, "put"), map, put);
-    }
-
-    private static void remove(Class<?> type, Object map, Object[] args) {
-        Method remove = Arrays.stream(type.getMethods())
-                .filter(m -> m.getName().equals("remove") && !m.isBridge() && m.getParameterCount() == keyCount(type))
-                .findFirst()
-                .orElseThrow();
-        call(remove, map, Arrays.copyOf(args, keyCount(type)));
-    }
-
-    private static Object call(Method method, Object map, Object[] args) {
-        try {
-            return method.invoke(map, args);
-        } catch (InvocationTargetException e) {
-            // Errors are rethrown unwrapped so a runaway recursion does not build a cause chain Gradle cannot report
-            if (e.getCause() instanceof RuntimeException cause) {
-                throw cause;
-            }
-            if (e.getCause() instanceof Error cause) {
-                throw cause;
-            }
-            throw new AssertionError(e.getCause());
-        } catch (IllegalAccessException e) {
-            throw new AssertionError(e);
-        }
-    }
-
-    private static void await(CountDownLatch latch) {
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            throw new AssertionError(e);
-        }
-    }
-
-    private static void pause() {
-        try {
-            Thread.sleep(5);
-        } catch (InterruptedException e) {
-            throw new AssertionError(e);
-        }
     }
 
 }

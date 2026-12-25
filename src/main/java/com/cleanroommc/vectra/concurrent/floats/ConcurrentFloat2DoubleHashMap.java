@@ -562,12 +562,15 @@ public final class ConcurrentFloat2DoubleHashMap implements Float2DoubleMap {
         try {
             long next = switch (op) {
                 case COMPUTE_IF_ABSENT -> Double.doubleToLongBits(((FloatToDoubleFunction) fn).applyAsDouble(key));
-                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((FloatDoubleToDoubleFunction) fn).applyAsDouble(
-                        key, Double.longBitsToDouble(current)));
-                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
-                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current)));
+                case COMPUTE_IF_PRESENT ->
+                        Double.doubleToLongBits(((FloatDoubleToDoubleFunction) fn).applyAsDouble(key,
+                                Double.longBitsToDouble(current)));
+                case MERGE ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default ->
+                        Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current)));
             };
             flags = LIVE;
             value = next;
@@ -712,7 +715,8 @@ public final class ConcurrentFloat2DoubleHashMap implements Float2DoubleMap {
             return false;
         }
         copyIn(t.next, Float.intBitsToFloat((int) ((long) WORDS.getAcquire(words, index))), (long) WORDS.getAcquire(
-                        words, index + 2), state(word) & (LIVE | BUSY));
+                        words, index + 2),
+                state(word) & (LIVE | BUSY));
         return WORDS.compareAndSet(words, index + 1, word, withState(DEAD));
     }
 

@@ -467,7 +467,8 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
                 boolean present = (state & LIVE) != 0;
                 long current = present ? value : 0;
                 if (calls(op, present)) {
-                    if (!WORDS.compareAndSet(words, index + 1, word, withState(state | BUSY) | Reservation.owner(OWNER))) {
+                    if (!WORDS.compareAndSet(words, index + 1, word,
+                            withState(state | BUSY) | Reservation.owner(OWNER))) {
                         continue;
                     }
                     return compute(words, index, key, op, x, fn, present, current);
@@ -548,7 +549,8 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
     }
 
     // Runs the function with the key held, so it runs once while other writers of the key wait
-    private long compute(long[] words, int index, double key, int op, long x, Object fn, boolean present, long current) {
+    private long compute(long[] words, int index, double key, int op, long x, Object fn, boolean present,
+            long current) {
         int flags = present ? LIVE : TOMB;
         long value = current;
         if (!present) {
@@ -704,7 +706,8 @@ public final class ConcurrentDouble2LongHashMap implements Double2LongMap {
             return false;
         }
         copyIn(t.next, Double.longBitsToDouble((long) WORDS.getAcquire(words, index)), (long) WORDS.getAcquire(words,
-                        index + 2), word);
+                        index + 2),
+                word);
         return WORDS.compareAndSet(words, index + 1, word, withState(DEAD));
     }
 

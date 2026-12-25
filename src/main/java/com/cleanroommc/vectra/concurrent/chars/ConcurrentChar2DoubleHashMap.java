@@ -576,12 +576,15 @@ public final class ConcurrentChar2DoubleHashMap implements Char2DoubleMap {
         try {
             long next = switch (op) {
                 case COMPUTE_IF_ABSENT -> Double.doubleToLongBits(((CharToDoubleFunction) fn).applyAsDouble(key));
-                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((CharDoubleToDoubleFunction) fn).applyAsDouble(
-                        key, Double.longBitsToDouble(current)));
-                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
-                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current)));
+                case COMPUTE_IF_PRESENT ->
+                        Double.doubleToLongBits(((CharDoubleToDoubleFunction) fn).applyAsDouble(key,
+                                Double.longBitsToDouble(current)));
+                case MERGE ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default ->
+                        Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current)));
             };
             flags = LIVE;
             value = next;

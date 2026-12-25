@@ -466,7 +466,8 @@ public final class ConcurrentDouble2DoubleHashMap implements Double2DoubleMap {
                 boolean present = (state & LIVE) != 0;
                 long current = present ? value : 0;
                 if (calls(op, present)) {
-                    if (!WORDS.compareAndSet(words, index + 1, word, withState(state | BUSY) | Reservation.owner(OWNER))) {
+                    if (!WORDS.compareAndSet(words, index + 1, word,
+                            withState(state | BUSY) | Reservation.owner(OWNER))) {
                         continue;
                     }
                     return compute(words, index, key, op, x, fn, present, current);
@@ -551,7 +552,8 @@ public final class ConcurrentDouble2DoubleHashMap implements Double2DoubleMap {
     }
 
     // Runs the function with the key held, so it runs once while other writers of the key wait
-    private long compute(long[] words, int index, double key, int op, long x, Object fn, boolean present, long current) {
+    private long compute(long[] words, int index, double key, int op, long x, Object fn, boolean present,
+            long current) {
         int flags = present ? LIVE : TOMB;
         long value = current;
         if (!present) {
@@ -560,12 +562,15 @@ public final class ConcurrentDouble2DoubleHashMap implements Double2DoubleMap {
         try {
             long next = switch (op) {
                 case COMPUTE_IF_ABSENT -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(key));
-                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        key, Double.longBitsToDouble(current)));
-                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
-                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current)));
+                case COMPUTE_IF_PRESENT ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(key,
+                                Double.longBitsToDouble(current)));
+                case MERGE ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default ->
+                        Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current)));
             };
             flags = LIVE;
             value = next;
@@ -710,7 +715,8 @@ public final class ConcurrentDouble2DoubleHashMap implements Double2DoubleMap {
             return false;
         }
         copyIn(t.next, Double.longBitsToDouble((long) WORDS.getAcquire(words, index)), (long) WORDS.getAcquire(words,
-                        index + 2), word);
+                        index + 2),
+                word);
         return WORDS.compareAndSet(words, index + 1, word, withState(DEAD));
     }
 

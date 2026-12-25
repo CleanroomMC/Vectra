@@ -704,7 +704,8 @@ public final class ConcurrentFloat2LongHashMap implements Float2LongMap {
             return false;
         }
         copyIn(t.next, Float.intBitsToFloat((int) ((long) WORDS.getAcquire(words, index))), (long) WORDS.getAcquire(
-                        words, index + 2), state(word) & (LIVE | BUSY));
+                        words, index + 2),
+                state(word) & (LIVE | BUSY));
         return WORDS.compareAndSet(words, index + 1, word, withState(DEAD));
     }
 

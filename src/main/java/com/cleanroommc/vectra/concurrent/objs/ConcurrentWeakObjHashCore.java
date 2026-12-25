@@ -446,7 +446,8 @@ abstract sealed class ConcurrentWeakObjHashCore<K> implements Expungeable permit
     }
 
     // Runs the function with the key held, so it runs once while other writers of the key wait
-    private int compute(long[] words, int w, K key, Object stored, Object referent, int hash, int op, int x, Object fn, long v) {
+    private int compute(long[] words, int w, K key, Object stored, Object referent, int hash, int op, int x, Object fn,
+            long v) {
         boolean present = (v & LIVE) != 0;
         int current = present ? (int) (v >>> 32) : 0;
         long word = present ? v : 0;

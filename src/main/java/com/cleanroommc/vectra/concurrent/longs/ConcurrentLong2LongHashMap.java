@@ -464,7 +464,8 @@ public final class ConcurrentLong2LongHashMap implements Long2LongMap {
                 boolean present = (state & LIVE) != 0;
                 long current = present ? value : 0;
                 if (calls(op, present)) {
-                    if (!WORDS.compareAndSet(words, index + 1, word, withState(state | BUSY) | Reservation.owner(OWNER))) {
+                    if (!WORDS.compareAndSet(words, index + 1, word,
+                            withState(state | BUSY) | Reservation.owner(OWNER))) {
                         continue;
                     }
                     return compute(words, index, key, op, x, fn, present, current);

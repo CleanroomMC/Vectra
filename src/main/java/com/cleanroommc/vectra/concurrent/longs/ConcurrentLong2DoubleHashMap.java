@@ -469,7 +469,8 @@ public final class ConcurrentLong2DoubleHashMap implements Long2DoubleMap {
                 boolean present = (state & LIVE) != 0;
                 long current = present ? value : 0;
                 if (calls(op, present)) {
-                    if (!WORDS.compareAndSet(words, index + 1, word, withState(state | BUSY) | Reservation.owner(OWNER))) {
+                    if (!WORDS.compareAndSet(words, index + 1, word,
+                            withState(state | BUSY) | Reservation.owner(OWNER))) {
                         continue;
                     }
                     return compute(words, index, key, op, x, fn, present, current);
@@ -563,12 +564,15 @@ public final class ConcurrentLong2DoubleHashMap implements Long2DoubleMap {
         try {
             long next = switch (op) {
                 case COMPUTE_IF_ABSENT -> Double.doubleToLongBits(((LongToDoubleFunction) fn).applyAsDouble(key));
-                case COMPUTE_IF_PRESENT -> Double.doubleToLongBits(((LongDoubleToDoubleFunction) fn).applyAsDouble(
-                        key, Double.longBitsToDouble(current)));
-                case MERGE -> Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
-                default -> Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
-                        Double.longBitsToDouble(current)));
+                case COMPUTE_IF_PRESENT ->
+                        Double.doubleToLongBits(((LongDoubleToDoubleFunction) fn).applyAsDouble(key,
+                                Double.longBitsToDouble(current)));
+                case MERGE ->
+                        Double.doubleToLongBits(((DoubleBinaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current), Double.longBitsToDouble(x)));
+                default ->
+                        Double.doubleToLongBits(((DoubleUnaryOperator) fn).applyAsDouble(
+                                Double.longBitsToDouble(current)));
             };
             flags = LIVE;
             value = next;
