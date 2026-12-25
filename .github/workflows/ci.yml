@@ -14,4 +14,4 @@ permissions:
 
 jobs:
   build:
-    uses: CleanroomMC/Conventions/.github/workflows/build.yml@1.8.0
+    uses: CleanroomMC/Conventions/.github/workflows/build.yml@1.9.1

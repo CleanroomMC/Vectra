@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   release:
-    uses: CleanroomMC/Conventions/.github/workflows/release.yml@1.8.0
+    uses: CleanroomMC/Conventions/.github/workflows/release.yml@1.9.1
     with:
       publish-maven: true
     secrets: inherit
