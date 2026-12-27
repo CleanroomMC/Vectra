@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 - 2026-12-27
+
+### Feature
+
+- CustomKeyed trait with strategy() for custom hash strategy maps and their copies *[commit by [@Rongmario](https://github.com/Rongmario) in [3bcb091](https://github.com/CleanroomMC/Vectra/commit/3bcb091408388fa37a382936729f2ac81f9ed546)]*
+- IdentityKeyed marker for identity collections and their copies *[commit by [@Rongmario](https://github.com/Rongmario) in [71a8be0](https://github.com/CleanroomMC/Vectra/commit/71a8be02e1acbc29903baeb2e78c3df3d031b423)]*
+- ComparatorOrdered trait for sorted sets, sorted maps and priority queues *[commit by [@Rongmario](https://github.com/Rongmario) in [39b268c](https://github.com/CleanroomMC/Vectra/commit/39b268c6ed1539cd4dcb8c432e166f9b71af0c86)]*
+- Sized trait for collections, maps, multimaps and tables *[commit by [@Rongmario](https://github.com/Rongmario) in [2ab3cf4](https://github.com/CleanroomMC/Vectra/commit/2ab3cf4f68a76a6bf6aa6d24752e9a2817d67c61)]*
+
+### Bug Fix
+
+- ObjCollection.copyOf keeps identity semantics for identity sets *[commit by [@Rongmario](https://github.com/Rongmario) in [c5e9d29](https://github.com/CleanroomMC/Vectra/commit/c5e9d293c8f604e43e2bcd13a1e4837548f66f64)]*
+
+**Full Changelog**: https://github.com/CleanroomMC/Vectra/compare/1.2.0...1.3.0
+
 ## 1.2.0 - 2026-12-27
 
 ### Feature
