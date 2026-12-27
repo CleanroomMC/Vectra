@@ -51,7 +51,7 @@ public final class ImmutableObj2CharBiMap<K> implements Obj2CharBiMap<K>, Immuta
             return (Obj2CharBiMap<K>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2CharBiMap<>(new Ref2CharHashMap<>(source));
+            return new ImmutableKeyedObj2CharBiMap.ByIdentity<>(new Ref2CharHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2CharCustomHashMap<K> lookup = new Obj2CharCustomHashMap<>(source.size(),

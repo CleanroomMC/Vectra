@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.enums.EnumBitSet;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -23,7 +24,7 @@ import java.util.stream.Stream;
  * Read-only copy that keeps the source's kind of set behind it, so elements compare and iterate as they did in the
  * source.
  */
-final class ImmutableKeyedObjSet<E> implements ObjSet<E>, Immutable, KeySemantics {
+class ImmutableKeyedObjSet<E> implements ObjSet<E>, Immutable, KeySemantics {
 
     private final ObjSet<E> delegate;
 
@@ -146,6 +147,14 @@ final class ImmutableKeyedObjSet<E> implements ObjSet<E>, Immutable, KeySemantic
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<E> extends ImmutableKeyedObjSet<E> implements IdentityKeyed {
+
+        ByIdentity(ObjSet<E> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

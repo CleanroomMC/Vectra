@@ -9,12 +9,13 @@ import com.cleanroommc.vectra.api.bimap.ints.Int2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2IntBiMap;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.map.ints.Int2ObjHashMap;
 
 /**
  * Read-only bimap copy of an identity or custom strategy map. One map looks up keys, and a hash map looks up values.
  */
-final class ImmutableKeyedObj2IntBiMap<K> extends ImmutableKeyedObj2IntMap<K> implements Obj2IntBiMap<K> {
+class ImmutableKeyedObj2IntBiMap<K> extends ImmutableKeyedObj2IntMap<K> implements Obj2IntBiMap<K> {
 
     private final Int2ObjMap<K> backward;
 
@@ -42,6 +43,14 @@ final class ImmutableKeyedObj2IntBiMap<K> extends ImmutableKeyedObj2IntMap<K> im
     @Override
     public int forcePut(K key, int value) {
         throw new UnsupportedOperationException();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2IntBiMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2IntMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

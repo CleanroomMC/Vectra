@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjOrderedSet;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -25,7 +26,7 @@ import java.util.stream.Stream;
  * Read-only ordered copy of an identity set. A hash set tests membership, and an array holds the elements in
  * encounter order.
  */
-final class ImmutableKeyedObjOrderedSet<E> implements ObjOrderedSet<E>, Immutable, KeySemantics {
+final class ImmutableKeyedObjOrderedSet<E> implements ObjOrderedSet<E>, Immutable, KeySemantics, IdentityKeyed {
 
     private final ObjSet<E> delegate;
     private final Object[] order;

@@ -74,7 +74,7 @@ public final class ImmutableObj2ShortMap<K> implements Obj2ShortMap<K>, Immutabl
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ShortMap<>(new Ref2ShortHashMap<>(map));
+            return new ImmutableKeyedObj2ShortMap.ByIdentity<>(new Ref2ShortHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2ShortCustomHashMap<K> copy = new Obj2ShortCustomHashMap<>(map.size(),

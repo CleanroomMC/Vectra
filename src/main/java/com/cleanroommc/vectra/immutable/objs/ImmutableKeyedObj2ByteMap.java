@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ObjByteToByteFunction;
 import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -241,6 +242,14 @@ class ImmutableKeyedObj2ByteMap<K> implements Obj2ByteMap<K>, Immutable, KeySema
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2ByteMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2ByteMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

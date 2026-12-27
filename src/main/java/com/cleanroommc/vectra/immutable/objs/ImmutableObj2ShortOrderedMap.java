@@ -60,9 +60,9 @@ public final class ImmutableObj2ShortOrderedMap<K> implements Obj2ShortOrderedMa
                     lookup.put(cursor.key(), cursor.value());
                     order.add(cursor.key());
                 }
-                return new ImmutableKeyedObj2ShortOrderedMap<>(lookup, order.toArray());
+                return new ImmutableKeyedObj2ShortOrderedMap.ByIdentity<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2ShortOrderedMap<>(new Ref2ShortHashMap<>(source),
+            return new ImmutableKeyedObj2ShortOrderedMap.ByIdentity<>(new Ref2ShortHashMap<>(source),
                     source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {

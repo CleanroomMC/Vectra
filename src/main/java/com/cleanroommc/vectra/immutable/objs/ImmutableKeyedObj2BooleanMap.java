@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ObjBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -211,6 +212,14 @@ class ImmutableKeyedObj2BooleanMap<K> implements Obj2BooleanMap<K>, Immutable, K
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2BooleanMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2BooleanMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

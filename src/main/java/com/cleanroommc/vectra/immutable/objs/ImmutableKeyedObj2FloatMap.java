@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ObjFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.ToFloatFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -241,6 +242,14 @@ class ImmutableKeyedObj2FloatMap<K> implements Obj2FloatMap<K>, Immutable, KeySe
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2FloatMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2FloatMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

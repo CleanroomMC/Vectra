@@ -74,7 +74,7 @@ public final class ImmutableObj2FloatMap<K> implements Obj2FloatMap<K>, Immutabl
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2FloatMap<>(new Ref2FloatHashMap<>(map));
+            return new ImmutableKeyedObj2FloatMap.ByIdentity<>(new Ref2FloatHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2FloatCustomHashMap<K> copy = new Obj2FloatCustomHashMap<>(map.size(),

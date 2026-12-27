@@ -74,7 +74,7 @@ public final class ImmutableObj2CharMap<K> implements Obj2CharMap<K>, Immutable 
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2CharMap<>(new Ref2CharHashMap<>(map));
+            return new ImmutableKeyedObj2CharMap.ByIdentity<>(new Ref2CharHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2CharCustomHashMap<K> copy = new Obj2CharCustomHashMap<>(map.size(), (HashStrategy<? super K>) strategy);

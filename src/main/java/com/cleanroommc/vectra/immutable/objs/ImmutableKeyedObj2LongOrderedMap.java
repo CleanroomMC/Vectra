@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongOrderedMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
 import java.util.Arrays;
@@ -21,7 +22,7 @@ import java.util.stream.Stream;
  * Read-only ordered copy of an identity or custom strategy map. A hash map finds the values, and an array holds the
  * keys in encounter order.
  */
-final class ImmutableKeyedObj2LongOrderedMap<K> extends ImmutableKeyedObj2LongMap<K> implements Obj2LongOrderedMap<K> {
+class ImmutableKeyedObj2LongOrderedMap<K> extends ImmutableKeyedObj2LongMap<K> implements Obj2LongOrderedMap<K> {
 
     private final Object[] order;
 
@@ -36,7 +37,7 @@ final class ImmutableKeyedObj2LongOrderedMap<K> extends ImmutableKeyedObj2LongMa
         for (int i = 0; i < order.length; i++) {
             reversed[i] = order[order.length - 1 - i];
         }
-        return new ImmutableKeyedObj2LongOrderedMap<>(delegate, reversed);
+        return withOrder(reversed);
     }
 
     @Override
@@ -131,6 +132,23 @@ final class ImmutableKeyedObj2LongOrderedMap<K> extends ImmutableKeyedObj2LongMa
     @Override
     public String toString() {
         return Contracts.toString(this);
+    }
+
+    Obj2LongOrderedMap<K> withOrder(Object[] order) {
+        return new ImmutableKeyedObj2LongOrderedMap<>(delegate, order);
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2LongOrderedMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2LongMap<K> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        Obj2LongOrderedMap<K> withOrder(Object[] order) {
+            return new ByIdentity<>(delegate, order);
+        }
+
     }
 
 }

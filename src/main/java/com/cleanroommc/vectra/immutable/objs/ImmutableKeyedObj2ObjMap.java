@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -192,6 +193,14 @@ class ImmutableKeyedObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immutable, Key
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K, V> extends ImmutableKeyedObj2ObjMap<K, V> implements IdentityKeyed {
+
+        ByIdentity(Obj2ObjMap<K, V> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -241,6 +242,14 @@ class ImmutableKeyedObj2DoubleMap<K> implements Obj2DoubleMap<K>, Immutable, Key
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2DoubleMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2DoubleMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

@@ -60,9 +60,9 @@ public final class ImmutableObj2BooleanOrderedMap<K> implements Obj2BooleanOrder
                     lookup.put(cursor.key(), cursor.value());
                     order.add(cursor.key());
                 }
-                return new ImmutableKeyedObj2BooleanOrderedMap<>(lookup, order.toArray());
+                return new ImmutableKeyedObj2BooleanOrderedMap.ByIdentity<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2BooleanOrderedMap<>(new Ref2BooleanHashMap<>(source),
+            return new ImmutableKeyedObj2BooleanOrderedMap.ByIdentity<>(new Ref2BooleanHashMap<>(source),
                     source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {

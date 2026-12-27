@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjBooleanPredicate;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanOrderedMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
 import java.util.Arrays;
@@ -21,7 +22,7 @@ import java.util.stream.Stream;
  * Read-only ordered copy of an identity or custom strategy map. A hash map finds the values, and an array holds the
  * keys in encounter order.
  */
-final class ImmutableKeyedObj2BooleanOrderedMap<K> extends ImmutableKeyedObj2BooleanMap<K>
+class ImmutableKeyedObj2BooleanOrderedMap<K> extends ImmutableKeyedObj2BooleanMap<K>
         implements Obj2BooleanOrderedMap<K> {
 
     private final Object[] order;
@@ -37,7 +38,7 @@ final class ImmutableKeyedObj2BooleanOrderedMap<K> extends ImmutableKeyedObj2Boo
         for (int i = 0; i < order.length; i++) {
             reversed[i] = order[order.length - 1 - i];
         }
-        return new ImmutableKeyedObj2BooleanOrderedMap<>(delegate, reversed);
+        return withOrder(reversed);
     }
 
     @Override
@@ -132,6 +133,23 @@ final class ImmutableKeyedObj2BooleanOrderedMap<K> extends ImmutableKeyedObj2Boo
     @Override
     public String toString() {
         return Contracts.toString(this);
+    }
+
+    Obj2BooleanOrderedMap<K> withOrder(Object[] order) {
+        return new ImmutableKeyedObj2BooleanOrderedMap<>(delegate, order);
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2BooleanOrderedMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2BooleanMap<K> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        Obj2BooleanOrderedMap<K> withOrder(Object[] order) {
+            return new ByIdentity<>(delegate, order);
+        }
+
     }
 
 }

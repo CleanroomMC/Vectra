@@ -71,7 +71,7 @@ public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immuta
             return (Obj2ObjMap<K, V>) map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ObjMap<>(new Ref2ObjHashMap<>(map));
+            return new ImmutableKeyedObj2ObjMap.ByIdentity<>(new Ref2ObjHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2ObjCustomHashMap<K, V> copy = new Obj2ObjCustomHashMap<>(map.size(),
@@ -88,7 +88,7 @@ public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immuta
     public static <K, V> Obj2ObjMap<K, V> copyOf(Map<K, ? extends V> map) {
         Object semantics = Contracts.keySemantics(map);
         if (map instanceof IdentityHashMap || semantics == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ObjMap<>(new Ref2ObjHashMap<>(map));
+            return new ImmutableKeyedObj2ObjMap.ByIdentity<>(new Ref2ObjHashMap<>(map));
         }
         if (semantics instanceof HashStrategy<?> strategy) {
             Obj2ObjCustomHashMap<K, V> copy = new Obj2ObjCustomHashMap<>(map.size(),

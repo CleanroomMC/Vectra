@@ -74,7 +74,7 @@ public final class ImmutableObj2DoubleMap<K> implements Obj2DoubleMap<K>, Immuta
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2DoubleMap<>(new Ref2DoubleHashMap<>(map));
+            return new ImmutableKeyedObj2DoubleMap.ByIdentity<>(new Ref2DoubleHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2DoubleCustomHashMap<K> copy = new Obj2DoubleCustomHashMap<>(map.size(),

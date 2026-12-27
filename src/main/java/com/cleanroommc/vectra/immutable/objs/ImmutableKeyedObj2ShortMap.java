@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.function.ToShortFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -241,6 +242,14 @@ class ImmutableKeyedObj2ShortMap<K> implements Obj2ShortMap<K>, Immutable, KeySe
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2ShortMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2ShortMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

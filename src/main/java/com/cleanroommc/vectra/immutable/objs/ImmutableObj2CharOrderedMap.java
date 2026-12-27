@@ -60,9 +60,10 @@ public final class ImmutableObj2CharOrderedMap<K> implements Obj2CharOrderedMap<
                     lookup.put(cursor.key(), cursor.value());
                     order.add(cursor.key());
                 }
-                return new ImmutableKeyedObj2CharOrderedMap<>(lookup, order.toArray());
+                return new ImmutableKeyedObj2CharOrderedMap.ByIdentity<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2CharOrderedMap<>(new Ref2CharHashMap<>(source), source.keyStream().toArray());
+            return new ImmutableKeyedObj2CharOrderedMap.ByIdentity<>(new Ref2CharHashMap<>(source),
+                    source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2CharCustomHashMap<K> lookup = new Obj2CharCustomHashMap<>(source.size(),

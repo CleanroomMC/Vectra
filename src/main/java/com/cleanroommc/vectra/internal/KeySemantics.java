@@ -5,11 +5,13 @@
 
 package com.cleanroommc.vectra.internal;
 
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
+
 public interface KeySemantics {
 
     Object keySemantics();
 
-    interface Identity extends KeySemantics {
+    interface Identity extends KeySemantics, IdentityKeyed {
 
         @Override
         default Object keySemantics() {

@@ -51,7 +51,7 @@ public final class ImmutableObj2ShortBiMap<K> implements Obj2ShortBiMap<K>, Immu
             return (Obj2ShortBiMap<K>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ShortBiMap<>(new Ref2ShortHashMap<>(source));
+            return new ImmutableKeyedObj2ShortBiMap.ByIdentity<>(new Ref2ShortHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2ShortCustomHashMap<K> lookup = new Obj2ShortCustomHashMap<>(source.size(),

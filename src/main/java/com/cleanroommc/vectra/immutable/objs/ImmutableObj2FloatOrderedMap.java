@@ -60,9 +60,9 @@ public final class ImmutableObj2FloatOrderedMap<K> implements Obj2FloatOrderedMa
                     lookup.put(cursor.key(), cursor.value());
                     order.add(cursor.key());
                 }
-                return new ImmutableKeyedObj2FloatOrderedMap<>(lookup, order.toArray());
+                return new ImmutableKeyedObj2FloatOrderedMap.ByIdentity<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2FloatOrderedMap<>(new Ref2FloatHashMap<>(source),
+            return new ImmutableKeyedObj2FloatOrderedMap.ByIdentity<>(new Ref2FloatHashMap<>(source),
                     source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {

@@ -51,7 +51,7 @@ public final class ImmutableObj2ByteBiMap<K> implements Obj2ByteBiMap<K>, Immuta
             return (Obj2ByteBiMap<K>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ByteBiMap<>(new Ref2ByteHashMap<>(source));
+            return new ImmutableKeyedObj2ByteBiMap.ByIdentity<>(new Ref2ByteHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2ByteCustomHashMap<K> lookup = new Obj2ByteCustomHashMap<>(source.size(),

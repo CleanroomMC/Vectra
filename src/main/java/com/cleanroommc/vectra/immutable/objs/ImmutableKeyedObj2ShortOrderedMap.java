@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjShortPredicate;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortOrderedMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
 import java.util.Arrays;
@@ -21,8 +22,7 @@ import java.util.stream.Stream;
  * Read-only ordered copy of an identity or custom strategy map. A hash map finds the values, and an array holds the
  * keys in encounter order.
  */
-final class ImmutableKeyedObj2ShortOrderedMap<K> extends ImmutableKeyedObj2ShortMap<K>
-        implements Obj2ShortOrderedMap<K> {
+class ImmutableKeyedObj2ShortOrderedMap<K> extends ImmutableKeyedObj2ShortMap<K> implements Obj2ShortOrderedMap<K> {
 
     private final Object[] order;
 
@@ -37,7 +37,7 @@ final class ImmutableKeyedObj2ShortOrderedMap<K> extends ImmutableKeyedObj2Short
         for (int i = 0; i < order.length; i++) {
             reversed[i] = order[order.length - 1 - i];
         }
-        return new ImmutableKeyedObj2ShortOrderedMap<>(delegate, reversed);
+        return withOrder(reversed);
     }
 
     @Override
@@ -132,6 +132,23 @@ final class ImmutableKeyedObj2ShortOrderedMap<K> extends ImmutableKeyedObj2Short
     @Override
     public String toString() {
         return Contracts.toString(this);
+    }
+
+    Obj2ShortOrderedMap<K> withOrder(Object[] order) {
+        return new ImmutableKeyedObj2ShortOrderedMap<>(delegate, order);
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2ShortOrderedMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2ShortMap<K> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        Obj2ShortOrderedMap<K> withOrder(Object[] order) {
+            return new ByIdentity<>(delegate, order);
+        }
+
     }
 
 }

@@ -53,7 +53,7 @@ public final class ImmutableObjSet<E> implements ObjSet<E>, Immutable {
             return (ObjSet<E>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObjSet<>(new RefHashSet<>(source));
+            return new ImmutableKeyedObjSet.ByIdentity<>(new RefHashSet<>(source));
         }
         if (source instanceof EnumBitSet<?> enums) {
             return new ImmutableKeyedObjSet<>((ObjSet<E>) new EnumBitSet<>(enums));

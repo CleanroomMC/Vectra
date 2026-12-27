@@ -74,7 +74,7 @@ public final class ImmutableObj2LongMap<K> implements Obj2LongMap<K>, Immutable 
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2LongMap<>(new Ref2LongHashMap<>(map));
+            return new ImmutableKeyedObj2LongMap.ByIdentity<>(new Ref2LongHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2LongCustomHashMap<K> copy = new Obj2LongCustomHashMap<>(map.size(), (HashStrategy<? super K>) strategy);

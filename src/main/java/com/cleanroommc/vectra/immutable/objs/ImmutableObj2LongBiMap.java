@@ -51,7 +51,7 @@ public final class ImmutableObj2LongBiMap<K> implements Obj2LongBiMap<K>, Immuta
             return (Obj2LongBiMap<K>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2LongBiMap<>(new Ref2LongHashMap<>(source));
+            return new ImmutableKeyedObj2LongBiMap.ByIdentity<>(new Ref2LongHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2LongCustomHashMap<K> lookup = new Obj2LongCustomHashMap<>(source.size(),

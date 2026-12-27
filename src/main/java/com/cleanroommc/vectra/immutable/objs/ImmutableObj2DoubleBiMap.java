@@ -51,7 +51,7 @@ public final class ImmutableObj2DoubleBiMap<K> implements Obj2DoubleBiMap<K>, Im
             return (Obj2DoubleBiMap<K>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2DoubleBiMap<>(new Ref2DoubleHashMap<>(source));
+            return new ImmutableKeyedObj2DoubleBiMap.ByIdentity<>(new Ref2DoubleHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2DoubleCustomHashMap<K> lookup = new Obj2DoubleCustomHashMap<>(source.size(),

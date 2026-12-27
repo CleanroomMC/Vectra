@@ -60,9 +60,9 @@ public final class ImmutableObj2DoubleOrderedMap<K> implements Obj2DoubleOrdered
                     lookup.put(cursor.key(), cursor.value());
                     order.add(cursor.key());
                 }
-                return new ImmutableKeyedObj2DoubleOrderedMap<>(lookup, order.toArray());
+                return new ImmutableKeyedObj2DoubleOrderedMap.ByIdentity<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2DoubleOrderedMap<>(new Ref2DoubleHashMap<>(source),
+            return new ImmutableKeyedObj2DoubleOrderedMap.ByIdentity<>(new Ref2DoubleHashMap<>(source),
                     source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {

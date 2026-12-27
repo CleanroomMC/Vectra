@@ -74,7 +74,7 @@ public final class ImmutableObj2ByteMap<K> implements Obj2ByteMap<K>, Immutable 
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ByteMap<>(new Ref2ByteHashMap<>(map));
+            return new ImmutableKeyedObj2ByteMap.ByIdentity<>(new Ref2ByteHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2ByteCustomHashMap<K> copy = new Obj2ByteCustomHashMap<>(map.size(), (HashStrategy<? super K>) strategy);

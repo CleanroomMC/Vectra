@@ -74,7 +74,7 @@ public final class ImmutableObj2IntMap<K> implements Obj2IntMap<K>, Immutable {
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2IntMap<>(new Ref2IntHashMap<>(map));
+            return new ImmutableKeyedObj2IntMap.ByIdentity<>(new Ref2IntHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2IntCustomHashMap<K> copy = new Obj2IntCustomHashMap<>(map.size(), (HashStrategy<? super K>) strategy);

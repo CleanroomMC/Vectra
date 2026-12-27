@@ -75,7 +75,7 @@ public final class ImmutableObj2BooleanMap<K> implements Obj2BooleanMap<K>, Immu
             return map;
         }
         if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2BooleanMap<>(new Ref2BooleanHashMap<>(map));
+            return new ImmutableKeyedObj2BooleanMap.ByIdentity<>(new Ref2BooleanHashMap<>(map));
         }
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2BooleanCustomHashMap<K> copy = new Obj2BooleanCustomHashMap<>(map.size(),

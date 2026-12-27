@@ -56,9 +56,10 @@ public final class ImmutableObj2ObjOrderedMap<K, V> implements Obj2ObjOrderedMap
                     lookup.put(cursor.key(), cursor.value());
                     order.add(cursor.key());
                 }
-                return new ImmutableKeyedObj2ObjOrderedMap<>(lookup, order.toArray());
+                return new ImmutableKeyedObj2ObjOrderedMap.ByIdentity<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2ObjOrderedMap<>(new Ref2ObjHashMap<>(source), source.keyStream().toArray());
+            return new ImmutableKeyedObj2ObjOrderedMap.ByIdentity<>(new Ref2ObjHashMap<>(source),
+                    source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2ObjCustomHashMap<K, V> lookup = new Obj2ObjCustomHashMap<>(source.size(),

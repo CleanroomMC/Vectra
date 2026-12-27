@@ -45,7 +45,7 @@ public final class ImmutableObj2ObjBiMap<K, V> implements Obj2ObjBiMap<K, V>, Im
             return (Obj2ObjBiMap<K, V>) immutable;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2ObjBiMap<>(new Ref2ObjHashMap<>(source));
+            return new ImmutableKeyedObj2ObjBiMap.ByIdentity<>(new Ref2ObjHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2ObjCustomHashMap<K, V> lookup = new Obj2ObjCustomHashMap<>(source.size(),

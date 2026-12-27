@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.KeySemantics;
@@ -241,6 +242,14 @@ class ImmutableKeyedObj2IntMap<K> implements Obj2IntMap<K>, Immutable, KeySemant
     @Override
     public String toString() {
         return delegate.toString();
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2IntMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2IntMap<K> delegate) {
+            super(delegate);
+        }
+
     }
 
 }

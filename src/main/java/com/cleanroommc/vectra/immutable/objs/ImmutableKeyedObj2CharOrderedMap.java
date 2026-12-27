@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjCharPredicate;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharOrderedMap;
+import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
 import java.util.Arrays;
@@ -21,7 +22,7 @@ import java.util.stream.Stream;
  * Read-only ordered copy of an identity or custom strategy map. A hash map finds the values, and an array holds the
  * keys in encounter order.
  */
-final class ImmutableKeyedObj2CharOrderedMap<K> extends ImmutableKeyedObj2CharMap<K> implements Obj2CharOrderedMap<K> {
+class ImmutableKeyedObj2CharOrderedMap<K> extends ImmutableKeyedObj2CharMap<K> implements Obj2CharOrderedMap<K> {
 
     private final Object[] order;
 
@@ -36,7 +37,7 @@ final class ImmutableKeyedObj2CharOrderedMap<K> extends ImmutableKeyedObj2CharMa
         for (int i = 0; i < order.length; i++) {
             reversed[i] = order[order.length - 1 - i];
         }
-        return new ImmutableKeyedObj2CharOrderedMap<>(delegate, reversed);
+        return withOrder(reversed);
     }
 
     @Override
@@ -131,6 +132,23 @@ final class ImmutableKeyedObj2CharOrderedMap<K> extends ImmutableKeyedObj2CharMa
     @Override
     public String toString() {
         return Contracts.toString(this);
+    }
+
+    Obj2CharOrderedMap<K> withOrder(Object[] order) {
+        return new ImmutableKeyedObj2CharOrderedMap<>(delegate, order);
+    }
+
+    static final class ByIdentity<K> extends ImmutableKeyedObj2CharOrderedMap<K> implements IdentityKeyed {
+
+        ByIdentity(Obj2CharMap<K> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        Obj2CharOrderedMap<K> withOrder(Object[] order) {
+            return new ByIdentity<>(delegate, order);
+        }
+
     }
 
 }

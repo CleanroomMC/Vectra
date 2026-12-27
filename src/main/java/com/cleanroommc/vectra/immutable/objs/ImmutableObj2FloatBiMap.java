@@ -51,7 +51,7 @@ public final class ImmutableObj2FloatBiMap<K> implements Obj2FloatBiMap<K>, Immu
             return (Obj2FloatBiMap<K>) source;
         }
         if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
-            return new ImmutableKeyedObj2FloatBiMap<>(new Ref2FloatHashMap<>(source));
+            return new ImmutableKeyedObj2FloatBiMap.ByIdentity<>(new Ref2FloatHashMap<>(source));
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2FloatCustomHashMap<K> lookup = new Obj2FloatCustomHashMap<>(source.size(),
