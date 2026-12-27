@@ -32,8 +32,8 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = Object.class, valueType = byte.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = Object.class,
+        valueType = byte.class)
 public interface Obj2ByteMultimap<K> extends Vectra {
 
     /**

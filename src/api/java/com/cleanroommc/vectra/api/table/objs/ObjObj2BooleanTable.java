@@ -29,8 +29,8 @@ import java.util.Map;
  * @param <R> the row type
  * @param <C> the column type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class,
-        keyType = Object.class, columnType = Object.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class, keyType = Object.class,
+        columnType = Object.class, valueType = boolean.class)
 public interface ObjObj2BooleanTable<R, C> extends Vectra {
 
     /**

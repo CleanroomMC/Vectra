@@ -19,8 +19,8 @@ import java.util.SequencedMap;
  * A {@link Byte2LongMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
-        keyType = byte.class, valueType = long.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class, keyType = byte.class,
+        valueType = long.class)
 public interface Byte2LongOrderedMap extends Byte2LongMap, Reversible<Byte2LongOrderedMap> {
 
     /**

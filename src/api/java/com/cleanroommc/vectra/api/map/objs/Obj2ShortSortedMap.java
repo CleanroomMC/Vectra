@@ -19,8 +19,8 @@ import java.util.NavigableMap;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class,
-        keyType = Object.class, valueType = short.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class, keyType = Object.class,
+        valueType = short.class)
 public interface Obj2ShortSortedMap<K> extends Obj2ShortOrderedMap<K> {
 
     /**

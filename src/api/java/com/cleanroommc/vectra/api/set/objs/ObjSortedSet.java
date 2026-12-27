@@ -21,8 +21,7 @@ import java.util.NavigableSet;
  *
  * @param <E> the element type
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = NavigableSet.class,
-        valueType = Object.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = NavigableSet.class, valueType = Object.class)
 public interface ObjSortedSet<E> extends ObjOrderedSet<E> {
 
     /**

@@ -17,8 +17,8 @@ import java.util.NavigableMap;
  * A {@link Byte2ByteOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
-        keyType = byte.class, valueType = byte.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = byte.class,
+        valueType = byte.class)
 public interface Byte2ByteSortedMap extends Byte2ByteOrderedMap {
 
     /**

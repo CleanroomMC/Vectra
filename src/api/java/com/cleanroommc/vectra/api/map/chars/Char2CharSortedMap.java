@@ -17,8 +17,8 @@ import java.util.NavigableMap;
  * A {@link Char2CharOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
-        keyType = char.class, valueType = char.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = char.class,
+        valueType = char.class)
 public interface Char2CharSortedMap extends Char2CharOrderedMap {
 
     /**

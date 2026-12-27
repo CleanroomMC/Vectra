@@ -32,8 +32,7 @@ import java.util.function.UnaryOperator;
  *
  * @param <E> the element type
  */
-@VectraMetadata(kind = VectraKind.LIST, genericArity = 1, jdkEquivalent = List.class,
-        valueType = Object.class)
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 1, jdkEquivalent = List.class, valueType = Object.class)
 public interface ObjList<E> extends ObjSequence<E>, Reversible<ObjList<E>>, RandomAccess {
 
     /**

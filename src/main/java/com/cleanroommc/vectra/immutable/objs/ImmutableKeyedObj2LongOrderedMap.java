@@ -21,8 +21,7 @@ import java.util.stream.Stream;
  * Read-only ordered copy of an identity or custom strategy map. A hash map finds the values, and an array holds the
  * keys in encounter order.
  */
-final class ImmutableKeyedObj2LongOrderedMap<K> extends ImmutableKeyedObj2LongMap<K>
-        implements Obj2LongOrderedMap<K> {
+final class ImmutableKeyedObj2LongOrderedMap<K> extends ImmutableKeyedObj2LongMap<K> implements Obj2LongOrderedMap<K> {
 
     private final Object[] order;
 

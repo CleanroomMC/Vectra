@@ -20,8 +20,7 @@ import java.util.SequencedSet;
  * A {@link ByteSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class,
-        valueType = byte.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class, valueType = byte.class)
 public interface ByteOrderedSet extends ByteSet, Reversible<ByteOrderedSet> {
 
     /**

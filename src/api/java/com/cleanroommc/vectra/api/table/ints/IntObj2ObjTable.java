@@ -31,8 +31,8 @@ import java.util.Map;
  * @param <C> the column type
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class,
-        keyType = int.class, columnType = Object.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class, keyType = int.class,
+        columnType = Object.class, valueType = Object.class)
 public interface IntObj2ObjTable<C, V> extends Vectra {
 
     /**

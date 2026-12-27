@@ -38,8 +38,7 @@ import java.util.Set;
  *
  * @param <E> the element type
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = Set.class,
-        valueType = Object.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = Set.class, valueType = Object.class)
 public interface ObjSet<E> extends ObjCollection<E> {
 
     /**

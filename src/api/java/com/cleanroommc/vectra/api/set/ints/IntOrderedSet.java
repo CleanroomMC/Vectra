@@ -20,8 +20,7 @@ import java.util.SequencedSet;
  * A {@link IntSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class,
-        valueType = int.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class, valueType = int.class)
 public interface IntOrderedSet extends IntSet, Reversible<IntOrderedSet> {
 
     /**

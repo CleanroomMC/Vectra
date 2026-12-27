@@ -37,8 +37,8 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = float.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class, keyType = float.class,
+        valueType = Object.class)
 public interface Float2ObjMap<V> extends Vectra {
 
     /**

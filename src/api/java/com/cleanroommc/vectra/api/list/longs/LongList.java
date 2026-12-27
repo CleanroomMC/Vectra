@@ -29,8 +29,7 @@ import java.util.function.LongUnaryOperator;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
-        valueType = long.class)
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class, valueType = long.class)
 public interface LongList extends LongCollection, Reversible<LongList>, RandomAccess {
 
     /**

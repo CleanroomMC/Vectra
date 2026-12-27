@@ -28,8 +28,8 @@ import java.util.Map;
  *
  * @param <C> the column type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = short.class, columnType = Object.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class, keyType = short.class,
+        columnType = Object.class, valueType = boolean.class)
 public interface ShortObj2BooleanTable<C> extends Vectra {
 
     /**

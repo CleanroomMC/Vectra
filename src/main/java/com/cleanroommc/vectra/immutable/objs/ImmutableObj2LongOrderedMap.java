@@ -62,8 +62,7 @@ public final class ImmutableObj2LongOrderedMap<K> implements Obj2LongOrderedMap<
                 }
                 return new ImmutableKeyedObj2LongOrderedMap<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2LongOrderedMap<>(new Ref2LongHashMap<>(source),
-                    source.keyStream().toArray());
+            return new ImmutableKeyedObj2LongOrderedMap<>(new Ref2LongHashMap<>(source), source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2LongCustomHashMap<K> lookup = new Obj2LongCustomHashMap<>(source.size(),

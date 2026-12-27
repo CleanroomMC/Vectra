@@ -62,8 +62,7 @@ public final class ImmutableObj2ByteOrderedMap<K> implements Obj2ByteOrderedMap<
                 }
                 return new ImmutableKeyedObj2ByteOrderedMap<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2ByteOrderedMap<>(new Ref2ByteHashMap<>(source),
-                    source.keyStream().toArray());
+            return new ImmutableKeyedObj2ByteOrderedMap<>(new Ref2ByteHashMap<>(source), source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2ByteCustomHashMap<K> lookup = new Obj2ByteCustomHashMap<>(source.size(),

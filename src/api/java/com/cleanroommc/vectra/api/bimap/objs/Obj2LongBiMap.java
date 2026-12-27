@@ -23,8 +23,8 @@ import java.util.Map;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = Object.class, valueType = long.class)
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = Object.class,
+        valueType = long.class)
 public interface Obj2LongBiMap<K> extends Obj2LongMap<K> {
 
     /**

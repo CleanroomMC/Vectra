@@ -19,8 +19,8 @@ import java.util.stream.Stream;
  * Map with string keys supporting prefix searches. Matches follow {@link String#startsWith(String)}
  * and may appear in any order.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = String.class, valueType = byte.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = String.class,
+        valueType = byte.class)
 public interface Prefix2ByteMap extends Obj2ByteMap<String> {
 
     /**

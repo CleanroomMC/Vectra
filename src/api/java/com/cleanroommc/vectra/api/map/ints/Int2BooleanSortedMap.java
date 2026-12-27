@@ -17,8 +17,8 @@ import java.util.NavigableMap;
  * A {@link Int2BooleanOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
-        keyType = int.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = int.class,
+        valueType = boolean.class)
 public interface Int2BooleanSortedMap extends Int2BooleanOrderedMap {
 
     /**

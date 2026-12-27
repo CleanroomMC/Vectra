@@ -32,8 +32,8 @@ import java.util.stream.DoubleStream;
  *
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = double.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = double.class,
+        valueType = Object.class)
 public interface Double2ObjMultimap<V> extends Vectra {
 
     /**

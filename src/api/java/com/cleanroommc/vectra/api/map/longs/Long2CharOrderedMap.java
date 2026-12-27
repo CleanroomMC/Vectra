@@ -19,8 +19,8 @@ import java.util.SequencedMap;
  * A {@link Long2CharMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
-        keyType = long.class, valueType = char.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class, keyType = long.class,
+        valueType = char.class)
 public interface Long2CharOrderedMap extends Long2CharMap, Reversible<Long2CharOrderedMap> {
 
     /**

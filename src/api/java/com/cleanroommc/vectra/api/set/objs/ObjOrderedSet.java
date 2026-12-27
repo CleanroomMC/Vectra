@@ -22,8 +22,7 @@ import java.util.SequencedSet;
  *
  * @param <E> the element type
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = SequencedSet.class,
-        valueType = Object.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = SequencedSet.class, valueType = Object.class)
 public interface ObjOrderedSet<E> extends ObjSet<E>, Reversible<ObjOrderedSet<E>> {
 
     /**

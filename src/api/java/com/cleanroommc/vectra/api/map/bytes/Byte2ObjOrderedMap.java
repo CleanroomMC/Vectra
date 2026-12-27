@@ -21,8 +21,8 @@ import java.util.SequencedMap;
  *
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = SequencedMap.class,
-        keyType = byte.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = SequencedMap.class, keyType = byte.class,
+        valueType = Object.class)
 public interface Byte2ObjOrderedMap<V> extends Byte2ObjMap<V>, Reversible<Byte2ObjOrderedMap<V>> {
 
     /**

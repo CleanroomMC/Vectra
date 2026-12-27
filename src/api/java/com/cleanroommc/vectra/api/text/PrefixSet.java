@@ -20,8 +20,7 @@ import java.util.stream.Stream;
  * String set supporting prefix searches. Matches follow {@link String#startsWith(String)}
  * and may appear in any order.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
-        valueType = String.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class, valueType = String.class)
 public interface PrefixSet extends ObjSet<String> {
 
     /**

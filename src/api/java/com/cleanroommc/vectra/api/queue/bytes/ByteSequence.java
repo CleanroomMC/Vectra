@@ -17,8 +17,7 @@ import java.util.Deque;
  * An ordered {@code byte} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
  */
-@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class,
-        valueType = byte.class)
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class, valueType = byte.class)
 public interface ByteSequence extends ByteCollection {
 
     /**

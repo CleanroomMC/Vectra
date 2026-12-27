@@ -21,8 +21,8 @@ import java.util.Map;
  * <p>{@code put} and every other write throw {@link IllegalArgumentException} if the new value is already bound to
  * another key, and leave the map unchanged. {@link #forcePut} removes that other key instead.
  */
-@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = short.class, valueType = int.class)
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = short.class,
+        valueType = int.class)
 public interface Short2IntBiMap extends Short2IntMap {
 
     /**

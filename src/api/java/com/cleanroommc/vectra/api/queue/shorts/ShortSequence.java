@@ -17,8 +17,7 @@ import java.util.Deque;
  * An ordered {@code short} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
  */
-@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class,
-        valueType = short.class)
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class, valueType = short.class)
 public interface ShortSequence extends ShortCollection {
 
     /**

@@ -37,8 +37,8 @@ import java.util.stream.DoubleStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = double.class, valueType = float.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
+        valueType = float.class)
 public interface Double2FloatMap extends Vectra {
 
     /**

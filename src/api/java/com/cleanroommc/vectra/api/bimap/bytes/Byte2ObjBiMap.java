@@ -23,8 +23,8 @@ import java.util.Map;
  *
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = byte.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = byte.class,
+        valueType = Object.class)
 public interface Byte2ObjBiMap<V> extends Byte2ObjMap<V> {
 
     /**

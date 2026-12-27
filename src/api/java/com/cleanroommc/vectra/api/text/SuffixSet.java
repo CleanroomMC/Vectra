@@ -20,8 +20,7 @@ import java.util.stream.Stream;
  * String set supporting substring searches. Matches follow {@link String#contains(CharSequence)}
  * and may appear in any order.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
-        valueType = String.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class, valueType = String.class)
 public interface SuffixSet extends ObjSet<String> {
 
     /**

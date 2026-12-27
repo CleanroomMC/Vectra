@@ -21,8 +21,8 @@ import java.util.Map;
  * <p>{@code put} and every other write throw {@link IllegalArgumentException} if the new value is already bound to
  * another key, and leave the map unchanged. {@link #forcePut} removes that other key instead.
  */
-@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = double.class, valueType = float.class)
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
+        valueType = float.class)
 public interface Double2FloatBiMap extends Double2FloatMap {
 
     /**

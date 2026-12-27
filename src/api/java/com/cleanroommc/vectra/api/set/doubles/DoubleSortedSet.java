@@ -19,8 +19,7 @@ import java.util.NavigableSet;
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
  * {@link #comparator()}.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class,
-        valueType = double.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = double.class)
 public interface DoubleSortedSet extends DoubleOrderedSet {
 
     /**

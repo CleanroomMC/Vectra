@@ -19,8 +19,8 @@ import java.util.SequencedMap;
  * A {@link Double2ShortMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
-        keyType = double.class, valueType = short.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class, keyType = double.class,
+        valueType = short.class)
 public interface Double2ShortOrderedMap extends Double2ShortMap, Reversible<Double2ShortOrderedMap> {
 
     /**

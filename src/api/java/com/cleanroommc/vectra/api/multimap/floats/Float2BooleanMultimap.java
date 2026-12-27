@@ -24,8 +24,8 @@ import java.util.stream.DoubleStream;
  * <p>Use {@link #list()} to preserve duplicates and insertion order within each group. Two multimaps are
  * equal when they map the same keys to equal lists.
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = float.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = float.class,
+        valueType = boolean.class)
 public interface Float2BooleanMultimap extends Vectra {
 
     /**

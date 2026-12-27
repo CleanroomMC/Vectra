@@ -25,8 +25,7 @@ import java.util.Deque;
  *
  * @param <E> the element type
  */
-@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 1, jdkEquivalent = Deque.class,
-        valueType = Object.class)
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 1, jdkEquivalent = Deque.class, valueType = Object.class)
 public interface ObjSequence<E> extends ObjCollection<E> {
 
     /**

@@ -32,8 +32,8 @@ import java.util.function.BiFunction;
  * @param <C> the column type
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 3, jdkEquivalent = Map.class,
-        keyType = Object.class, columnType = Object.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 3, jdkEquivalent = Map.class, keyType = Object.class,
+        columnType = Object.class, valueType = Object.class)
 public interface ObjObj2ObjTable<R, C, V> extends Vectra {
 
     /**

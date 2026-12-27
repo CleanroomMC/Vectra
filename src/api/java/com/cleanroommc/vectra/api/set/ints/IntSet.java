@@ -28,8 +28,7 @@ import java.util.Set;
  * <p>{@code equals} and {@code hashCode} follow {@link Set}, so a set and its {@link #asSet()} view hash alike.
  * Equality holds between Vectra sets only. Compare against a JDK set through {@code asSet().equals(other)}.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
-        valueType = int.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class, valueType = int.class)
 public interface IntSet extends IntCollection {
 
     /**

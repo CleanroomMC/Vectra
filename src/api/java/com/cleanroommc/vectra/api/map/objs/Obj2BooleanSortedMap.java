@@ -19,8 +19,8 @@ import java.util.NavigableMap;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class,
-        keyType = Object.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class, keyType = Object.class,
+        valueType = boolean.class)
 public interface Obj2BooleanSortedMap<K> extends Obj2BooleanOrderedMap<K> {
 
     /**

@@ -24,8 +24,8 @@ import java.util.Map;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = double.class, columnType = float.class, valueType = int.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
+        columnType = float.class, valueType = int.class)
 public interface DoubleFloat2IntTable extends Vectra {
 
     /**

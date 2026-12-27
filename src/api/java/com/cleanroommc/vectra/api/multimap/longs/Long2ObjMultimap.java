@@ -32,8 +32,8 @@ import java.util.stream.LongStream;
  *
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = long.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = long.class,
+        valueType = Object.class)
 public interface Long2ObjMultimap<V> extends Vectra {
 
     /**

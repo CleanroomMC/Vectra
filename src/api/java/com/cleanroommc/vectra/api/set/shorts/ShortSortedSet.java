@@ -19,8 +19,7 @@ import java.util.NavigableSet;
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
  * {@link #comparator()}.
  */
-@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class,
-        valueType = short.class)
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = short.class)
 public interface ShortSortedSet extends ShortOrderedSet {
 
     /**

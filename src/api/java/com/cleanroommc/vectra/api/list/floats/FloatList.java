@@ -29,8 +29,7 @@ import java.util.RandomAccess;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
-        valueType = float.class)
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class, valueType = float.class)
 public interface FloatList extends FloatCollection, Reversible<FloatList>, RandomAccess {
 
     /**

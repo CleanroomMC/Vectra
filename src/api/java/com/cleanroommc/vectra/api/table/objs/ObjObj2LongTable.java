@@ -29,8 +29,8 @@ import java.util.function.ToLongBiFunction;
  * @param <R> the row type
  * @param <C> the column type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class,
-        keyType = Object.class, columnType = Object.class, valueType = long.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class, keyType = Object.class,
+        columnType = Object.class, valueType = long.class)
 public interface ObjObj2LongTable<R, C> extends Vectra {
 
     /**

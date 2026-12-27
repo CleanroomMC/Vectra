@@ -28,8 +28,8 @@ import java.util.stream.IntStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = char.class, valueType = int.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = char.class,
+        valueType = int.class)
 public interface Char2IntMultimap extends Vectra {
 
     /**

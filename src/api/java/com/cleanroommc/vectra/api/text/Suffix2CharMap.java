@@ -19,8 +19,8 @@ import java.util.stream.Stream;
  * Map with string keys supporting substring searches. Matches follow {@link String#contains(CharSequence)}
  * and may appear in any order.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = String.class, valueType = char.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = String.class,
+        valueType = char.class)
 public interface Suffix2CharMap extends Obj2CharMap<String> {
 
     /**

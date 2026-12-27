@@ -19,8 +19,8 @@ import java.util.NavigableMap;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class,
-        keyType = Object.class, valueType = byte.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class, keyType = Object.class,
+        valueType = byte.class)
 public interface Obj2ByteSortedMap<K> extends Obj2ByteOrderedMap<K> {
 
     /**

@@ -28,8 +28,8 @@ import java.util.stream.LongStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = long.class, valueType = long.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = long.class,
+        valueType = long.class)
 public interface Long2LongMultimap extends Vectra {
 
     /**

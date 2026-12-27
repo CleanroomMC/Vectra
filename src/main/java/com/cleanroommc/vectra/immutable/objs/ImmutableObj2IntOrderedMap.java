@@ -62,8 +62,7 @@ public final class ImmutableObj2IntOrderedMap<K> implements Obj2IntOrderedMap<K>
                 }
                 return new ImmutableKeyedObj2IntOrderedMap<>(lookup, order.toArray());
             }
-            return new ImmutableKeyedObj2IntOrderedMap<>(new Ref2IntHashMap<>(source),
-                    source.keyStream().toArray());
+            return new ImmutableKeyedObj2IntOrderedMap<>(new Ref2IntHashMap<>(source), source.keyStream().toArray());
         }
         if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
             Obj2IntCustomHashMap<K> lookup = new Obj2IntCustomHashMap<>(source.size(),

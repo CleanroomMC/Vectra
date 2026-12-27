@@ -32,8 +32,8 @@ import java.util.stream.IntStream;
  *
  * @param <V> the value type
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = short.class, valueType = Object.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = short.class,
+        valueType = Object.class)
 public interface Short2ObjMultimap<V> extends Vectra {
 
     /**

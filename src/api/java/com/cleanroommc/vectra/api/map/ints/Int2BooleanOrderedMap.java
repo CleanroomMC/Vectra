@@ -19,8 +19,8 @@ import java.util.SequencedMap;
  * A {@link Int2BooleanMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
-        keyType = int.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class, keyType = int.class,
+        valueType = boolean.class)
 public interface Int2BooleanOrderedMap extends Int2BooleanMap, Reversible<Int2BooleanOrderedMap> {
 
     /**

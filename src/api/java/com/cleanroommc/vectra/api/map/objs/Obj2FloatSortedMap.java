@@ -19,8 +19,8 @@ import java.util.NavigableMap;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class,
-        keyType = Object.class, valueType = float.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class, keyType = Object.class,
+        valueType = float.class)
 public interface Obj2FloatSortedMap<K> extends Obj2FloatOrderedMap<K> {
 
     /**

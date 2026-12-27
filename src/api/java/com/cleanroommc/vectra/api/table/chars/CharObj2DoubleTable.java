@@ -28,8 +28,8 @@ import java.util.Map;
  *
  * @param <C> the column type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = char.class, columnType = Object.class, valueType = double.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class, keyType = char.class,
+        columnType = Object.class, valueType = double.class)
 public interface CharObj2DoubleTable<C> extends Vectra {
 
     /**

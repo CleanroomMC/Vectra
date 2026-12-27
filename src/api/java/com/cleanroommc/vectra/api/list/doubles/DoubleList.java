@@ -29,8 +29,7 @@ import java.util.function.DoubleUnaryOperator;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
-        valueType = double.class)
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class, valueType = double.class)
 public interface DoubleList extends DoubleCollection, Reversible<DoubleList>, RandomAccess {
 
     /**

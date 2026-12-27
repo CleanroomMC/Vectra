@@ -17,8 +17,7 @@ import java.util.Deque;
  * An ordered {@code int} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
  */
-@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class,
-        valueType = int.class)
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class, valueType = int.class)
 public interface IntSequence extends IntCollection {
 
     /**

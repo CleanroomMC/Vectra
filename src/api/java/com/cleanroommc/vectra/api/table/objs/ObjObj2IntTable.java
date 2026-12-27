@@ -29,8 +29,8 @@ import java.util.function.ToIntBiFunction;
  * @param <R> the row type
  * @param <C> the column type
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class,
-        keyType = Object.class, columnType = Object.class, valueType = int.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class, keyType = Object.class,
+        columnType = Object.class, valueType = int.class)
 public interface ObjObj2IntTable<R, C> extends Vectra {
 
     /**

@@ -28,8 +28,8 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class,
-        keyType = Object.class, valueType = boolean.class)
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = Object.class,
+        valueType = boolean.class)
 public interface Obj2BooleanMultimap<K> extends Vectra {
 
     /**

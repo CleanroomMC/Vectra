@@ -17,8 +17,8 @@ import java.util.NavigableMap;
  * A {@link Int2DoubleOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
-@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
-        keyType = int.class, valueType = double.class)
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = int.class,
+        valueType = double.class)
 public interface Int2DoubleSortedMap extends Int2DoubleOrderedMap {
 
     /**

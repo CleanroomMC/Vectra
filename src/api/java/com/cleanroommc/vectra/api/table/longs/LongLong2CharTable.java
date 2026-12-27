@@ -24,8 +24,8 @@ import java.util.Map;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
-@VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class,
-        keyType = long.class, columnType = long.class, valueType = char.class)
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class, keyType = long.class,
+        columnType = long.class, valueType = char.class)
 public interface LongLong2CharTable extends Vectra {
 
     /**
