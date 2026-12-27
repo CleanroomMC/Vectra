@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.CharIntFunction;
 import com.cleanroommc.vectra.api.function.CharIntObjConsumer;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharInt2ObjTable;
 import com.cleanroommc.vectra.table.chars.CharInt2ObjHashTable;
 
@@ -30,7 +31,7 @@ import java.util.Map;
  */
 @VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class, keyType = char.class,
         columnType = int.class, valueType = Object.class)
-public interface CharInt2ObjTable<V> extends Vectra {
+public interface CharInt2ObjTable<V> extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable table.
@@ -105,16 +106,8 @@ public interface CharInt2ObjTable<V> extends Vectra {
      *
      * @return the number of cells
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this table holds no cells.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value of a cell, or {@code null} if it is missing.

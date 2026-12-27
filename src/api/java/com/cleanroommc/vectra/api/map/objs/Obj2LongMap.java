@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentObj2LongHashMap;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentWeakObj2LongHashMap;
 import com.cleanroommc.vectra.concurrent.refs.ConcurrentRef2LongHashMap;
@@ -57,7 +58,7 @@ import java.util.stream.Stream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class, keyType = Object.class,
         valueType = long.class)
-public interface Obj2LongMap<K> extends Vectra {
+public interface Obj2LongMap<K> extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -471,16 +472,8 @@ public interface Obj2LongMap<K> extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

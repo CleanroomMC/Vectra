@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.api.function.ByteToCharFunction;
 import com.cleanroommc.vectra.api.function.CharBinaryOperator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.bytes.ConcurrentByte2CharHashMap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2CharMap;
 import com.cleanroommc.vectra.map.bytes.Byte2CharHashMap;
@@ -39,7 +40,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = byte.class,
         valueType = char.class)
-public interface Byte2CharMap extends Vectra {
+public interface Byte2CharMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -254,16 +255,8 @@ public interface Byte2CharMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

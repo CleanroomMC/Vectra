@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.FloatBooleanPredicate;
 import com.cleanroommc.vectra.api.function.FloatBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatToBooleanFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.floats.ConcurrentFloat2BooleanHashMap;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2BooleanMap;
 import com.cleanroommc.vectra.map.floats.Float2BooleanHashMap;
@@ -40,7 +41,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = float.class,
         valueType = boolean.class)
-public interface Float2BooleanMap extends Vectra {
+public interface Float2BooleanMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -256,16 +257,8 @@ public interface Float2BooleanMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

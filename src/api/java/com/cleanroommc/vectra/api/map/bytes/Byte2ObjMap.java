@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ByteFunction;
 import com.cleanroommc.vectra.api.function.ByteObjConsumer;
 import com.cleanroommc.vectra.api.function.ByteObjFunction;
 import com.cleanroommc.vectra.api.function.ByteObjPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.bytes.ConcurrentByte2ObjHashMap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2ObjMap;
 import com.cleanroommc.vectra.map.bytes.Byte2ObjHashMap;
@@ -39,7 +40,7 @@ import java.util.stream.Stream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class, keyType = byte.class,
         valueType = Object.class)
-public interface Byte2ObjMap<V> extends Vectra {
+public interface Byte2ObjMap<V> extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -276,16 +277,8 @@ public interface Byte2ObjMap<V> extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code null} if this map does not contain the key.

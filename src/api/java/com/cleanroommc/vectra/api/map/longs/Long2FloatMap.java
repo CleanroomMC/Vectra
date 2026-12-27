@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.LongFloatConsumer;
 import com.cleanroommc.vectra.api.function.LongFloatPredicate;
 import com.cleanroommc.vectra.api.function.LongFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.LongToFloatFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2FloatHashMap;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2FloatMap;
 import com.cleanroommc.vectra.map.longs.Long2FloatHashMap;
@@ -40,7 +41,7 @@ import java.util.stream.LongStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = long.class,
         valueType = float.class)
-public interface Long2FloatMap extends Vectra {
+public interface Long2FloatMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -256,16 +257,8 @@ public interface Long2FloatMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

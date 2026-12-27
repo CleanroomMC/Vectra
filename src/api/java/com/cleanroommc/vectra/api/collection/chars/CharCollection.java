@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharCollection;
 import com.cleanroommc.vectra.list.chars.CharArrayList;
 import com.cleanroommc.vectra.set.chars.CharHashSet;
@@ -25,7 +26,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 0, jdkEquivalent = Collection.class,
         valueType = char.class)
-public interface CharCollection extends Vectra {
+public interface CharCollection extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -75,16 +76,8 @@ public interface CharCollection extends Vectra {
      *
      * @return the number of elements in this collection
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this collection contains no elements.
-     *
-     * @return {@code true} if this collection contains no elements
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns {@code true} if this collection contains {@code value}.

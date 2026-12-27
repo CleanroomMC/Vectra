@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatCollection;
 import com.cleanroommc.vectra.list.floats.FloatArrayList;
 import com.cleanroommc.vectra.set.floats.FloatHashSet;
@@ -25,7 +26,7 @@ import java.util.stream.DoubleStream;
  */
 @VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 0, jdkEquivalent = Collection.class,
         valueType = float.class)
-public interface FloatCollection extends Vectra {
+public interface FloatCollection extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -75,16 +76,8 @@ public interface FloatCollection extends Vectra {
      *
      * @return the number of elements in this collection
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this collection contains no elements.
-     *
-     * @return {@code true} if this collection contains no elements
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns {@code true} if this collection contains {@code value}.

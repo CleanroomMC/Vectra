@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ShortIntConsumer;
 import com.cleanroommc.vectra.api.function.ShortIntPredicate;
 import com.cleanroommc.vectra.api.function.ShortIntToIntFunction;
 import com.cleanroommc.vectra.api.function.ShortToIntFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.shorts.ConcurrentShort2IntHashMap;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2IntMap;
 import com.cleanroommc.vectra.map.shorts.Short2IntHashMap;
@@ -39,7 +40,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = short.class,
         valueType = int.class)
-public interface Short2IntMap extends Vectra {
+public interface Short2IntMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -254,16 +255,8 @@ public interface Short2IntMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

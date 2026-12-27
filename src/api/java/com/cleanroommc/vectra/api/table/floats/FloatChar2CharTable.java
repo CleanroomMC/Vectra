@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.FloatCharCharConsumer;
 import com.cleanroommc.vectra.api.function.FloatCharToCharFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatChar2CharTable;
 import com.cleanroommc.vectra.table.floats.FloatChar2CharHashTable;
 
@@ -26,7 +27,7 @@ import java.util.Map;
  */
 @VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class, keyType = float.class,
         columnType = char.class, valueType = char.class)
-public interface FloatChar2CharTable extends Vectra {
+public interface FloatChar2CharTable extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable table.
@@ -95,16 +96,8 @@ public interface FloatChar2CharTable extends Vectra {
      *
      * @return the number of cells
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this table holds no cells.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value of a cell, or {@code 0} if it is missing.

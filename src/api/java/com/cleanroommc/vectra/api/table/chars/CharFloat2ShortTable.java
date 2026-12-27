@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.CharFloatShortConsumer;
 import com.cleanroommc.vectra.api.function.CharFloatToShortFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharFloat2ShortTable;
 import com.cleanroommc.vectra.table.chars.CharFloat2ShortHashTable;
 
@@ -26,7 +27,7 @@ import java.util.Map;
  */
 @VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class, keyType = char.class,
         columnType = float.class, valueType = short.class)
-public interface CharFloat2ShortTable extends Vectra {
+public interface CharFloat2ShortTable extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable table.
@@ -95,16 +96,8 @@ public interface CharFloat2ShortTable extends Vectra {
      *
      * @return the number of cells
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this table holds no cells.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value of a cell, or {@code 0} if it is missing.

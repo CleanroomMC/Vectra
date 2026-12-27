@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleFloatFunction;
 import com.cleanroommc.vectra.api.function.DoubleFloatObjConsumer;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleFloat2ObjTable;
 import com.cleanroommc.vectra.table.doubles.DoubleFloat2ObjHashTable;
 
@@ -30,7 +31,7 @@ import java.util.Map;
  */
 @VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class, keyType = double.class,
         columnType = float.class, valueType = Object.class)
-public interface DoubleFloat2ObjTable<V> extends Vectra {
+public interface DoubleFloat2ObjTable<V> extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable table.
@@ -105,16 +106,8 @@ public interface DoubleFloat2ObjTable<V> extends Vectra {
      *
      * @return the number of cells
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this table holds no cells.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value of a cell, or {@code null} if it is missing.

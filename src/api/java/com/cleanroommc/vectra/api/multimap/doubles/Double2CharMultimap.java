@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.DoubleCharConsumer;
 import com.cleanroommc.vectra.api.function.DoubleCharPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2CharMultimap;
 import com.cleanroommc.vectra.multimap.doubles.Double2CharListMultimap;
 import com.cleanroommc.vectra.multimap.doubles.Double2CharSetMultimap;
@@ -30,7 +31,7 @@ import java.util.stream.DoubleStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
         valueType = char.class)
-public interface Double2CharMultimap extends Vectra {
+public interface Double2CharMultimap extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -121,16 +122,8 @@ public interface Double2CharMultimap extends Vectra {
      *
      * @return the number of pairs
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this multimap holds no pairs.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the number of distinct keys.

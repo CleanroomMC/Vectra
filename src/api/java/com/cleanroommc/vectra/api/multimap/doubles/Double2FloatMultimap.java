@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.DoubleFloatConsumer;
 import com.cleanroommc.vectra.api.function.DoubleFloatPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2FloatMultimap;
 import com.cleanroommc.vectra.multimap.doubles.Double2FloatListMultimap;
 import com.cleanroommc.vectra.multimap.doubles.Double2FloatSetMultimap;
@@ -30,7 +31,7 @@ import java.util.stream.DoubleStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
         valueType = float.class)
-public interface Double2FloatMultimap extends Vectra {
+public interface Double2FloatMultimap extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -121,16 +122,8 @@ public interface Double2FloatMultimap extends Vectra {
      *
      * @return the number of pairs
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this multimap holds no pairs.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the number of distinct keys.

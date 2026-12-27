@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.CharCharConsumer;
 import com.cleanroommc.vectra.api.function.CharCharPredicate;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.chars.ConcurrentChar2CharHashMap;
 import com.cleanroommc.vectra.immutable.chars.ImmutableChar2CharMap;
 import com.cleanroommc.vectra.map.chars.Char2CharHashMap;
@@ -37,7 +38,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = char.class,
         valueType = char.class)
-public interface Char2CharMap extends Vectra {
+public interface Char2CharMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable map of alternating keys and values, as {@link Map#of} does.
@@ -173,16 +174,8 @@ public interface Char2CharMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

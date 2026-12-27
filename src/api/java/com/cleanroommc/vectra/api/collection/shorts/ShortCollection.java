@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortCollection;
 import com.cleanroommc.vectra.list.shorts.ShortArrayList;
 import com.cleanroommc.vectra.set.shorts.ShortHashSet;
@@ -25,7 +26,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 0, jdkEquivalent = Collection.class,
         valueType = short.class)
-public interface ShortCollection extends Vectra {
+public interface ShortCollection extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -75,16 +76,8 @@ public interface ShortCollection extends Vectra {
      *
      * @return the number of elements in this collection
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this collection contains no elements.
-     *
-     * @return {@code true} if this collection contains no elements
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns {@code true} if this collection contains {@code value}.

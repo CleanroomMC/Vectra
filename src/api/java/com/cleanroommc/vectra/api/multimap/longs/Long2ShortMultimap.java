@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.LongShortConsumer;
 import com.cleanroommc.vectra.api.function.LongShortPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2ShortMultimap;
 import com.cleanroommc.vectra.multimap.longs.Long2ShortListMultimap;
 import com.cleanroommc.vectra.multimap.longs.Long2ShortSetMultimap;
@@ -30,7 +31,7 @@ import java.util.stream.LongStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = long.class,
         valueType = short.class)
-public interface Long2ShortMultimap extends Vectra {
+public interface Long2ShortMultimap extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -121,16 +122,8 @@ public interface Long2ShortMultimap extends Vectra {
      *
      * @return the number of pairs
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this multimap holds no pairs.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the number of distinct keys.

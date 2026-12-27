@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.FloatFunction;
 import com.cleanroommc.vectra.api.function.FloatObjConsumer;
 import com.cleanroommc.vectra.api.function.FloatObjFunction;
 import com.cleanroommc.vectra.api.function.FloatObjPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.floats.ConcurrentFloat2ObjHashMap;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2ObjMap;
 import com.cleanroommc.vectra.map.floats.Float2ObjHashMap;
@@ -39,7 +40,7 @@ import java.util.stream.Stream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class, keyType = float.class,
         valueType = Object.class)
-public interface Float2ObjMap<V> extends Vectra {
+public interface Float2ObjMap<V> extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -276,16 +277,8 @@ public interface Float2ObjMap<V> extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code null} if this map does not contain the key.

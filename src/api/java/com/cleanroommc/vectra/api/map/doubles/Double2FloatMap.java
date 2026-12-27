@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.DoubleFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.DoubleToFloatFunction;
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.doubles.ConcurrentDouble2FloatHashMap;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2FloatMap;
 import com.cleanroommc.vectra.map.doubles.Double2FloatHashMap;
@@ -39,7 +40,7 @@ import java.util.stream.DoubleStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
         valueType = float.class)
-public interface Double2FloatMap extends Vectra {
+public interface Double2FloatMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -255,16 +256,8 @@ public interface Double2FloatMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

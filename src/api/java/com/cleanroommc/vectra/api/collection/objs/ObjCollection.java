@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.collection.objs;
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjCollection;
 import com.cleanroommc.vectra.list.objs.ObjArrayList;
 
@@ -30,7 +31,7 @@ import java.util.stream.Stream;
  */
 @VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 1, jdkEquivalent = Collection.class,
         valueType = Object.class)
-public interface ObjCollection<E> extends Iterable<E>, Vectra {
+public interface ObjCollection<E> extends Iterable<E>, Vectra, Sized {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -88,16 +89,8 @@ public interface ObjCollection<E> extends Iterable<E>, Vectra {
      *
      * @return the number of elements in this collection
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this collection contains no elements.
-     *
-     * @return {@code true} if this collection contains no elements
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns {@code true} if this collection contains {@code value}.

@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.LongCharPredicate;
 import com.cleanroommc.vectra.api.function.LongCharToCharFunction;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.api.function.LongToCharFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2CharHashMap;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2CharMap;
 import com.cleanroommc.vectra.map.longs.Long2CharHashMap;
@@ -40,7 +41,7 @@ import java.util.stream.LongStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = long.class,
         valueType = char.class)
-public interface Long2CharMap extends Vectra {
+public interface Long2CharMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -255,16 +256,8 @@ public interface Long2CharMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjSortedMap;
 import com.cleanroommc.vectra.api.table.objs.ObjInt2LongTable;
 import com.cleanroommc.vectra.api.text.Prefix2ObjMap;
+import com.cleanroommc.vectra.api.trait.Sized;
 
 import org.junit.jupiter.api.Test;
 
@@ -63,6 +64,7 @@ class FactoriesTest {
     void everyInterfaceDescribesItsTypeArguments() throws Exception {
         for (Class<?> type : collectionInterfaces()) {
             assertThat(Vectra.class).isAssignableFrom(type);
+            assertThat(Sized.class).isAssignableFrom(type);
             VectraMetadata metadata = type.getDeclaredAnnotation(VectraMetadata.class);
             assertThat(metadata).as(type.getName()).isNotNull();
             assertThat(metadata.genericArity()).as(type.getName()).isEqualTo(type.getTypeParameters().length);

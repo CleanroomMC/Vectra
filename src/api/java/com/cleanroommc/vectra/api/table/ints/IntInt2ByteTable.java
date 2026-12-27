@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.IntIntByteConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToByteFunction;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.ints.ConcurrentIntInt2ByteHashTable;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntInt2ByteTable;
 import com.cleanroommc.vectra.table.ints.IntInt2ByteHashTable;
@@ -27,7 +28,7 @@ import java.util.Map;
  */
 @VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class, keyType = int.class,
         columnType = int.class, valueType = byte.class)
-public interface IntInt2ByteTable extends Vectra {
+public interface IntInt2ByteTable extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable table.
@@ -117,16 +118,8 @@ public interface IntInt2ByteTable extends Vectra {
      *
      * @return the number of cells
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this table holds no cells.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value of a cell, or {@code 0} if it is missing.

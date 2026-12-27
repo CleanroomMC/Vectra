@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.collection.longs;
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongCollection;
 import com.cleanroommc.vectra.list.longs.LongArrayList;
 import com.cleanroommc.vectra.set.longs.LongHashSet;
@@ -25,7 +26,7 @@ import java.util.stream.LongStream;
  */
 @VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 0, jdkEquivalent = Collection.class,
         valueType = long.class)
-public interface LongCollection extends Vectra {
+public interface LongCollection extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -75,16 +76,8 @@ public interface LongCollection extends Vectra {
      *
      * @return the number of elements in this collection
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this collection contains no elements.
-     *
-     * @return {@code true} if this collection contains no elements
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns {@code true} if this collection contains {@code value}.

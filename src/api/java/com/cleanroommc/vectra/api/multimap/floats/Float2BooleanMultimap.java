@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.FloatBooleanConsumer;
 import com.cleanroommc.vectra.api.function.FloatBooleanPredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2BooleanMultimap;
 import com.cleanroommc.vectra.multimap.floats.Float2BooleanListMultimap;
 
@@ -26,7 +27,7 @@ import java.util.stream.DoubleStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = float.class,
         valueType = boolean.class)
-public interface Float2BooleanMultimap extends Vectra {
+public interface Float2BooleanMultimap extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -96,16 +97,8 @@ public interface Float2BooleanMultimap extends Vectra {
      *
      * @return the number of pairs
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this multimap holds no pairs.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the number of distinct keys.

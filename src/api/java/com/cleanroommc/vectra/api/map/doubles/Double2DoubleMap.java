@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.function.DoubleDoubleConsumer;
 import com.cleanroommc.vectra.api.function.DoubleDoublePredicate;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.concurrent.doubles.ConcurrentDouble2DoubleHashMap;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2DoubleMap;
 import com.cleanroommc.vectra.map.doubles.Double2DoubleHashMap;
@@ -37,7 +38,7 @@ import java.util.stream.DoubleStream;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class, keyType = double.class,
         valueType = double.class)
-public interface Double2DoubleMap extends Vectra {
+public interface Double2DoubleMap extends Vectra, Sized {
 
     /**
      * Returns an unmodifiable map of alternating keys and values, as {@link Map#of} does.
@@ -173,16 +174,8 @@ public interface Double2DoubleMap extends Vectra {
      *
      * @return the number of entries in this map
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this map contains no entries.
-     *
-     * @return {@code true} if this map contains no entries
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value for {@code key}, or {@code 0} if this map does not contain the key.

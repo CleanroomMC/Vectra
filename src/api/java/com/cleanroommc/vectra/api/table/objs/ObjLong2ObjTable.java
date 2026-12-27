@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ObjLongFunction;
 import com.cleanroommc.vectra.api.function.ObjLongObjConsumer;
+import com.cleanroommc.vectra.api.trait.Sized;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjLong2ObjTable;
 import com.cleanroommc.vectra.table.objs.ObjLong2ObjHashTable;
 
@@ -33,7 +34,7 @@ import java.util.Map;
  */
 @VectraMetadata(kind = VectraKind.TABLE, genericArity = 2, jdkEquivalent = Map.class, keyType = Object.class,
         columnType = long.class, valueType = Object.class)
-public interface ObjLong2ObjTable<R, V> extends Vectra {
+public interface ObjLong2ObjTable<R, V> extends Vectra, Sized {
 
     /**
      * Returns an empty unmodifiable table.
@@ -114,16 +115,8 @@ public interface ObjLong2ObjTable<R, V> extends Vectra {
      *
      * @return the number of cells
      */
+    @Override
     int size();
-
-    /**
-     * Returns {@code true} if this table holds no cells.
-     *
-     * @return {@code true} if empty
-     */
-    default boolean isEmpty() {
-        return size() == 0;
-    }
 
     /**
      * Returns the value of a cell, or {@code null} if it is missing.
