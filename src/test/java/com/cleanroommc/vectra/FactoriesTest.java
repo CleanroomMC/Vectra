@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.map.ints.Int2ObjSortedMap;
 import com.cleanroommc.vectra.api.table.objs.ObjInt2LongTable;
 import com.cleanroommc.vectra.api.text.Prefix2ObjMap;
 import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
+import com.cleanroommc.vectra.api.trait.Multimap;
 import com.cleanroommc.vectra.api.trait.Sized;
 
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,9 @@ class FactoriesTest {
             VectraMetadata metadata = type.getDeclaredAnnotation(VectraMetadata.class);
             assertThat(metadata).as(type.getName()).isNotNull();
             assertThat(metadata.genericArity()).as(type.getName()).isEqualTo(type.getTypeParameters().length);
+            assertThat(Multimap.class.isAssignableFrom(type))
+                    .as(type.getName())
+                    .isEqualTo(metadata.kind() == VectraKind.MULTIMAP);
             boolean sorted = List.of(NavigableSet.class, NavigableMap.class, PriorityQueue.class)
                     .contains(metadata.jdkEquivalent());
             assertThat(ComparatorOrdered.class.isAssignableFrom(type)).as(type.getName()).isEqualTo(sorted);

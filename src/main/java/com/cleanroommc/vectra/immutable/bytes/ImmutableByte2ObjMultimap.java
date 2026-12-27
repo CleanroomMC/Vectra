@@ -36,10 +36,10 @@ public final class ImmutableByte2ObjMultimap<V> implements Byte2ObjMultimap<V>, 
         if (source instanceof ImmutableByte2ObjMultimap<?> immutable) {
             return (Byte2ObjMultimap<V>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Byte2ObjMultimap<V> copy = source instanceof Byte2ObjSetMultimap<?>
+        Byte2ObjMultimap<V> copy = source.hasDistinctValues()
                 ? new Byte2ObjSetMultimap<>()
                 : new Byte2ObjListMultimap<>();
         source.forEach(copy::put);
@@ -50,7 +50,12 @@ public final class ImmutableByte2ObjMultimap<V> implements Byte2ObjMultimap<V>, 
         if (target instanceof ImmutableByte2ObjMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableByte2ObjMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableByte2ObjMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

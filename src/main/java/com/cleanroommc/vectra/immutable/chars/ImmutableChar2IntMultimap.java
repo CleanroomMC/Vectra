@@ -34,12 +34,10 @@ public final class ImmutableChar2IntMultimap implements Char2IntMultimap, Immuta
         if (source instanceof ImmutableChar2IntMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Char2IntMultimap copy = source instanceof Char2IntSetMultimap
-                ? new Char2IntSetMultimap()
-                : new Char2IntListMultimap();
+        Char2IntMultimap copy = source.hasDistinctValues() ? new Char2IntSetMultimap() : new Char2IntListMultimap();
         source.forEach(copy::put);
         return new ImmutableChar2IntMultimap(copy);
     }
@@ -48,7 +46,12 @@ public final class ImmutableChar2IntMultimap implements Char2IntMultimap, Immuta
         if (target instanceof ImmutableChar2IntMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableChar2IntMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableChar2IntMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

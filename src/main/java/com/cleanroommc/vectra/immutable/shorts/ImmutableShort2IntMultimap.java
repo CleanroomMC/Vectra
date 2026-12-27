@@ -34,12 +34,10 @@ public final class ImmutableShort2IntMultimap implements Short2IntMultimap, Immu
         if (source instanceof ImmutableShort2IntMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Short2IntMultimap copy = source instanceof Short2IntSetMultimap
-                ? new Short2IntSetMultimap()
-                : new Short2IntListMultimap();
+        Short2IntMultimap copy = source.hasDistinctValues() ? new Short2IntSetMultimap() : new Short2IntListMultimap();
         source.forEach(copy::put);
         return new ImmutableShort2IntMultimap(copy);
     }
@@ -48,7 +46,12 @@ public final class ImmutableShort2IntMultimap implements Short2IntMultimap, Immu
         if (target instanceof ImmutableShort2IntMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableShort2IntMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableShort2IntMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

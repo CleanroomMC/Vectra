@@ -8,6 +8,9 @@ package com.cleanroommc.vectra;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
+import com.cleanroommc.vectra.api.multimap.ints.Int2BooleanMultimap;
+import com.cleanroommc.vectra.api.multimap.ints.Int2IntMultimap;
+import com.cleanroommc.vectra.api.multimap.objs.Obj2ObjMultimap;
 import com.cleanroommc.vectra.api.set.objs.ObjOrderedSet;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.api.trait.CustomKeyed;
@@ -53,6 +56,21 @@ class TraitsTest {
             }
         }
         return out;
+    }
+
+    @Test
+    void multimapCopiesKeepTheirGroupKindEvenWhenEmpty() {
+        Int2IntMultimap set = Int2IntMultimap.set();
+        assertThat(set.hasDistinctValues()).isTrue();
+        assertThat(Int2IntMultimap.copyOf(set).hasDistinctValues()).isTrue();
+        set.put(1, 2);
+        assertThat(Int2IntMultimap.copyOf(set).hasDistinctValues()).isTrue();
+
+        Obj2ObjMultimap<String, Integer> list = Obj2ObjMultimap.list();
+        list.put("a", 1);
+        assertThat(Obj2ObjMultimap.copyOf(list).hasDistinctValues()).isFalse();
+        assertThat(Obj2ObjMultimap.copyOf(Obj2ObjMultimap.set()).hasDistinctValues()).isTrue();
+        assertThat(Int2BooleanMultimap.of().hasDistinctValues()).isFalse();
     }
 
     @ParameterizedTest

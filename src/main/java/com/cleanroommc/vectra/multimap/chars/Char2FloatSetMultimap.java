@@ -47,6 +47,11 @@ public final class Char2FloatSetMultimap implements Char2FloatMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

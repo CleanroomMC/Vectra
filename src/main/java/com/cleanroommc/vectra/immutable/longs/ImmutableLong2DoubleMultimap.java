@@ -34,10 +34,10 @@ public final class ImmutableLong2DoubleMultimap implements Long2DoubleMultimap, 
         if (source instanceof ImmutableLong2DoubleMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Long2DoubleMultimap copy = source instanceof Long2DoubleSetMultimap
+        Long2DoubleMultimap copy = source.hasDistinctValues()
                 ? new Long2DoubleSetMultimap()
                 : new Long2DoubleListMultimap();
         source.forEach(copy::put);
@@ -48,7 +48,12 @@ public final class ImmutableLong2DoubleMultimap implements Long2DoubleMultimap, 
         if (target instanceof ImmutableLong2DoubleMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableLong2DoubleMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableLong2DoubleMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

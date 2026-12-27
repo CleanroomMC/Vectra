@@ -34,12 +34,10 @@ public final class ImmutableByte2LongMultimap implements Byte2LongMultimap, Immu
         if (source instanceof ImmutableByte2LongMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Byte2LongMultimap copy = source instanceof Byte2LongSetMultimap
-                ? new Byte2LongSetMultimap()
-                : new Byte2LongListMultimap();
+        Byte2LongMultimap copy = source.hasDistinctValues() ? new Byte2LongSetMultimap() : new Byte2LongListMultimap();
         source.forEach(copy::put);
         return new ImmutableByte2LongMultimap(copy);
     }
@@ -48,7 +46,12 @@ public final class ImmutableByte2LongMultimap implements Byte2LongMultimap, Immu
         if (target instanceof ImmutableByte2LongMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableByte2LongMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableByte2LongMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

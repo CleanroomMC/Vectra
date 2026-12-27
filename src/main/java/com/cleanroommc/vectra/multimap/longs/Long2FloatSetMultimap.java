@@ -47,6 +47,11 @@ public final class Long2FloatSetMultimap implements Long2FloatMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

@@ -47,6 +47,11 @@ public final class Char2IntSetMultimap implements Char2IntMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

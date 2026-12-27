@@ -33,12 +33,10 @@ public final class ImmutableInt2IntMultimap implements Int2IntMultimap, Immutabl
         if (source instanceof ImmutableInt2IntMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Int2IntMultimap copy = source instanceof Int2IntSetMultimap
-                ? new Int2IntSetMultimap()
-                : new Int2IntListMultimap();
+        Int2IntMultimap copy = source.hasDistinctValues() ? new Int2IntSetMultimap() : new Int2IntListMultimap();
         source.forEach(copy::put);
         return new ImmutableInt2IntMultimap(copy);
     }
@@ -47,7 +45,12 @@ public final class ImmutableInt2IntMultimap implements Int2IntMultimap, Immutabl
         if (target instanceof ImmutableInt2IntMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableInt2IntMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableInt2IntMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

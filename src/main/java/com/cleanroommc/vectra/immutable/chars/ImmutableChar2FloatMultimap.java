@@ -34,10 +34,10 @@ public final class ImmutableChar2FloatMultimap implements Char2FloatMultimap, Im
         if (source instanceof ImmutableChar2FloatMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Char2FloatMultimap copy = source instanceof Char2FloatSetMultimap
+        Char2FloatMultimap copy = source.hasDistinctValues()
                 ? new Char2FloatSetMultimap()
                 : new Char2FloatListMultimap();
         source.forEach(copy::put);
@@ -48,7 +48,12 @@ public final class ImmutableChar2FloatMultimap implements Char2FloatMultimap, Im
         if (target instanceof ImmutableChar2FloatMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableChar2FloatMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableChar2FloatMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

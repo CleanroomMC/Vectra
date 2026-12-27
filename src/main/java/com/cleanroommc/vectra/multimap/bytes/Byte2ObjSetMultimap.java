@@ -50,6 +50,11 @@ public final class Byte2ObjSetMultimap<V> implements Byte2ObjMultimap<V> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

@@ -47,6 +47,11 @@ public final class Double2ShortSetMultimap implements Double2ShortMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

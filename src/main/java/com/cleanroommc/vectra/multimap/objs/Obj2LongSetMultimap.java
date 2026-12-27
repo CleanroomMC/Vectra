@@ -50,6 +50,11 @@ public final class Obj2LongSetMultimap<K> implements Obj2LongMultimap<K> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

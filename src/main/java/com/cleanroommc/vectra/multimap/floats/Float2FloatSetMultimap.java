@@ -47,6 +47,11 @@ public final class Float2FloatSetMultimap implements Float2FloatMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

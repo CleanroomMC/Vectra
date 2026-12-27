@@ -47,6 +47,11 @@ public final class Double2DoubleSetMultimap implements Double2DoubleMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

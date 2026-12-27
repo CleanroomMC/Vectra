@@ -11,7 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.ShortObjConsumer;
 import com.cleanroommc.vectra.api.function.ShortObjPredicate;
-import com.cleanroommc.vectra.api.trait.Sized;
+import com.cleanroommc.vectra.api.trait.Multimap;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ObjMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2ObjListMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2ObjSetMultimap;
@@ -35,7 +35,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = short.class,
         valueType = Object.class)
-public interface Short2ObjMultimap<V> extends Vectra, Sized {
+public interface Short2ObjMultimap<V> extends Vectra, Multimap {
 
     /**
      * Returns an empty unmodifiable multimap.

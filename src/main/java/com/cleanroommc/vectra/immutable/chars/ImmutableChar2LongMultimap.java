@@ -34,12 +34,10 @@ public final class ImmutableChar2LongMultimap implements Char2LongMultimap, Immu
         if (source instanceof ImmutableChar2LongMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Char2LongMultimap copy = source instanceof Char2LongSetMultimap
-                ? new Char2LongSetMultimap()
-                : new Char2LongListMultimap();
+        Char2LongMultimap copy = source.hasDistinctValues() ? new Char2LongSetMultimap() : new Char2LongListMultimap();
         source.forEach(copy::put);
         return new ImmutableChar2LongMultimap(copy);
     }
@@ -48,7 +46,12 @@ public final class ImmutableChar2LongMultimap implements Char2LongMultimap, Immu
         if (target instanceof ImmutableChar2LongMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableChar2LongMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableChar2LongMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

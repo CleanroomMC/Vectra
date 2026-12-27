@@ -34,12 +34,10 @@ public final class ImmutableChar2ByteMultimap implements Char2ByteMultimap, Immu
         if (source instanceof ImmutableChar2ByteMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Char2ByteMultimap copy = source instanceof Char2ByteSetMultimap
-                ? new Char2ByteSetMultimap()
-                : new Char2ByteListMultimap();
+        Char2ByteMultimap copy = source.hasDistinctValues() ? new Char2ByteSetMultimap() : new Char2ByteListMultimap();
         source.forEach(copy::put);
         return new ImmutableChar2ByteMultimap(copy);
     }
@@ -48,7 +46,12 @@ public final class ImmutableChar2ByteMultimap implements Char2ByteMultimap, Immu
         if (target instanceof ImmutableChar2ByteMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableChar2ByteMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableChar2ByteMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

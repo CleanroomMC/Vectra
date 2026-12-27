@@ -34,12 +34,10 @@ public final class ImmutableFloat2IntMultimap implements Float2IntMultimap, Immu
         if (source instanceof ImmutableFloat2IntMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Float2IntMultimap copy = source instanceof Float2IntSetMultimap
-                ? new Float2IntSetMultimap()
-                : new Float2IntListMultimap();
+        Float2IntMultimap copy = source.hasDistinctValues() ? new Float2IntSetMultimap() : new Float2IntListMultimap();
         source.forEach(copy::put);
         return new ImmutableFloat2IntMultimap(copy);
     }
@@ -48,7 +46,12 @@ public final class ImmutableFloat2IntMultimap implements Float2IntMultimap, Immu
         if (target instanceof ImmutableFloat2IntMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableFloat2IntMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableFloat2IntMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

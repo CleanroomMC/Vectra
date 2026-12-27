@@ -47,6 +47,11 @@ public final class Float2ByteSetMultimap implements Float2ByteMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

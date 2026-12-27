@@ -50,6 +50,11 @@ public final class Obj2ShortSetMultimap<K> implements Obj2ShortMultimap<K> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

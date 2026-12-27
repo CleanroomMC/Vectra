@@ -11,7 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.ByteBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ByteBooleanPredicate;
-import com.cleanroommc.vectra.api.trait.Sized;
+import com.cleanroommc.vectra.api.trait.Multimap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2BooleanMultimap;
 import com.cleanroommc.vectra.multimap.bytes.Byte2BooleanListMultimap;
 
@@ -27,7 +27,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = byte.class,
         valueType = boolean.class)
-public interface Byte2BooleanMultimap extends Vectra, Sized {
+public interface Byte2BooleanMultimap extends Vectra, Multimap {
 
     /**
      * Returns an empty unmodifiable multimap.

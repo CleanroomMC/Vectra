@@ -47,6 +47,11 @@ public final class Byte2CharSetMultimap implements Byte2CharMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

@@ -34,10 +34,10 @@ public final class ImmutableLong2FloatMultimap implements Long2FloatMultimap, Im
         if (source instanceof ImmutableLong2FloatMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Long2FloatMultimap copy = source instanceof Long2FloatSetMultimap
+        Long2FloatMultimap copy = source.hasDistinctValues()
                 ? new Long2FloatSetMultimap()
                 : new Long2FloatListMultimap();
         source.forEach(copy::put);
@@ -48,7 +48,12 @@ public final class ImmutableLong2FloatMultimap implements Long2FloatMultimap, Im
         if (target instanceof ImmutableLong2FloatMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableLong2FloatMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableLong2FloatMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

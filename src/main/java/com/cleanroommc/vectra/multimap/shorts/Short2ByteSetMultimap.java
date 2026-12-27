@@ -47,6 +47,11 @@ public final class Short2ByteSetMultimap implements Short2ByteMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

@@ -11,7 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.ByteDoubleConsumer;
 import com.cleanroommc.vectra.api.function.ByteDoublePredicate;
-import com.cleanroommc.vectra.api.trait.Sized;
+import com.cleanroommc.vectra.api.trait.Multimap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2DoubleMultimap;
 import com.cleanroommc.vectra.multimap.bytes.Byte2DoubleListMultimap;
 import com.cleanroommc.vectra.multimap.bytes.Byte2DoubleSetMultimap;
@@ -31,7 +31,7 @@ import java.util.stream.IntStream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class, keyType = byte.class,
         valueType = double.class)
-public interface Byte2DoubleMultimap extends Vectra, Sized {
+public interface Byte2DoubleMultimap extends Vectra, Multimap {
 
     /**
      * Returns an empty unmodifiable multimap.

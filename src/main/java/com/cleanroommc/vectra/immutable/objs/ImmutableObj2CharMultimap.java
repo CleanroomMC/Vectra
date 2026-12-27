@@ -36,10 +36,10 @@ public final class ImmutableObj2CharMultimap<K> implements Obj2CharMultimap<K>, 
         if (source instanceof ImmutableObj2CharMultimap<?> immutable) {
             return (Obj2CharMultimap<K>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Obj2CharMultimap<K> copy = source instanceof Obj2CharSetMultimap<?>
+        Obj2CharMultimap<K> copy = source.hasDistinctValues()
                 ? new Obj2CharSetMultimap<>()
                 : new Obj2CharListMultimap<>();
         source.forEach(copy::put);
@@ -50,7 +50,12 @@ public final class ImmutableObj2CharMultimap<K> implements Obj2CharMultimap<K>, 
         if (target instanceof ImmutableObj2CharMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableObj2CharMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableObj2CharMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

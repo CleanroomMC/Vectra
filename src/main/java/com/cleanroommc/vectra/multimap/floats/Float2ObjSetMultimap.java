@@ -50,6 +50,11 @@ public final class Float2ObjSetMultimap<V> implements Float2ObjMultimap<V> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

@@ -36,10 +36,10 @@ public final class ImmutableObj2ShortMultimap<K> implements Obj2ShortMultimap<K>
         if (source instanceof ImmutableObj2ShortMultimap<?> immutable) {
             return (Obj2ShortMultimap<K>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Obj2ShortMultimap<K> copy = source instanceof Obj2ShortSetMultimap<?>
+        Obj2ShortMultimap<K> copy = source.hasDistinctValues()
                 ? new Obj2ShortSetMultimap<>()
                 : new Obj2ShortListMultimap<>();
         source.forEach(copy::put);
@@ -50,7 +50,12 @@ public final class ImmutableObj2ShortMultimap<K> implements Obj2ShortMultimap<K>
         if (target instanceof ImmutableObj2ShortMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableObj2ShortMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableObj2ShortMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

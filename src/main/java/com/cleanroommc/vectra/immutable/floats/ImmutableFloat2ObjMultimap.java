@@ -36,10 +36,10 @@ public final class ImmutableFloat2ObjMultimap<V> implements Float2ObjMultimap<V>
         if (source instanceof ImmutableFloat2ObjMultimap<?> immutable) {
             return (Float2ObjMultimap<V>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Float2ObjMultimap<V> copy = source instanceof Float2ObjSetMultimap<?>
+        Float2ObjMultimap<V> copy = source.hasDistinctValues()
                 ? new Float2ObjSetMultimap<>()
                 : new Float2ObjListMultimap<>();
         source.forEach(copy::put);
@@ -50,7 +50,12 @@ public final class ImmutableFloat2ObjMultimap<V> implements Float2ObjMultimap<V>
         if (target instanceof ImmutableFloat2ObjMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableFloat2ObjMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableFloat2ObjMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

@@ -50,6 +50,11 @@ public final class Char2ObjSetMultimap<V> implements Char2ObjMultimap<V> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

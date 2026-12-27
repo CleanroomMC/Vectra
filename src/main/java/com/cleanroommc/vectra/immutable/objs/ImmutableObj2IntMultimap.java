@@ -36,12 +36,10 @@ public final class ImmutableObj2IntMultimap<K> implements Obj2IntMultimap<K>, Im
         if (source instanceof ImmutableObj2IntMultimap<?> immutable) {
             return (Obj2IntMultimap<K>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Obj2IntMultimap<K> copy = source instanceof Obj2IntSetMultimap<?>
-                ? new Obj2IntSetMultimap<>()
-                : new Obj2IntListMultimap<>();
+        Obj2IntMultimap<K> copy = source.hasDistinctValues() ? new Obj2IntSetMultimap<>() : new Obj2IntListMultimap<>();
         source.forEach(copy::put);
         return new ImmutableObj2IntMultimap<>(copy);
     }
@@ -50,7 +48,12 @@ public final class ImmutableObj2IntMultimap<K> implements Obj2IntMultimap<K>, Im
         if (target instanceof ImmutableObj2IntMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableObj2IntMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableObj2IntMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

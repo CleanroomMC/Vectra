@@ -50,6 +50,11 @@ public final class Obj2FloatSetMultimap<K> implements Obj2FloatMultimap<K> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

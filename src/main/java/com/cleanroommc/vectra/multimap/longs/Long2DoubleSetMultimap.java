@@ -47,6 +47,11 @@ public final class Long2DoubleSetMultimap implements Long2DoubleMultimap {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

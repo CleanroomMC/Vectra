@@ -34,10 +34,10 @@ public final class ImmutableShort2ByteMultimap implements Short2ByteMultimap, Im
         if (source instanceof ImmutableShort2ByteMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Short2ByteMultimap copy = source instanceof Short2ByteSetMultimap
+        Short2ByteMultimap copy = source.hasDistinctValues()
                 ? new Short2ByteSetMultimap()
                 : new Short2ByteListMultimap();
         source.forEach(copy::put);
@@ -48,7 +48,12 @@ public final class ImmutableShort2ByteMultimap implements Short2ByteMultimap, Im
         if (target instanceof ImmutableShort2ByteMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableShort2ByteMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableShort2ByteMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

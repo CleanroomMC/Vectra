@@ -34,10 +34,10 @@ public final class ImmutableShort2CharMultimap implements Short2CharMultimap, Im
         if (source instanceof ImmutableShort2CharMultimap immutable) {
             return immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Short2CharMultimap copy = source instanceof Short2CharSetMultimap
+        Short2CharMultimap copy = source.hasDistinctValues()
                 ? new Short2CharSetMultimap()
                 : new Short2CharListMultimap();
         source.forEach(copy::put);
@@ -48,7 +48,12 @@ public final class ImmutableShort2CharMultimap implements Short2CharMultimap, Im
         if (target instanceof ImmutableShort2CharMultimap) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableShort2CharMultimap(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableShort2CharMultimap(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

@@ -36,10 +36,10 @@ public final class ImmutableObj2LongMultimap<K> implements Obj2LongMultimap<K>, 
         if (source instanceof ImmutableObj2LongMultimap<?> immutable) {
             return (Obj2LongMultimap<K>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Obj2LongMultimap<K> copy = source instanceof Obj2LongSetMultimap<?>
+        Obj2LongMultimap<K> copy = source.hasDistinctValues()
                 ? new Obj2LongSetMultimap<>()
                 : new Obj2LongListMultimap<>();
         source.forEach(copy::put);
@@ -50,7 +50,12 @@ public final class ImmutableObj2LongMultimap<K> implements Obj2LongMultimap<K>, 
         if (target instanceof ImmutableObj2LongMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableObj2LongMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableObj2LongMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

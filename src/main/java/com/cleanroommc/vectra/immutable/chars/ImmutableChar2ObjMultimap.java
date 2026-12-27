@@ -36,10 +36,10 @@ public final class ImmutableChar2ObjMultimap<V> implements Char2ObjMultimap<V>, 
         if (source instanceof ImmutableChar2ObjMultimap<?> immutable) {
             return (Char2ObjMultimap<V>) immutable;
         }
-        if (source.isEmpty()) {
+        if (source.isEmpty() && !source.hasDistinctValues()) {
             return of();
         }
-        Char2ObjMultimap<V> copy = source instanceof Char2ObjSetMultimap<?>
+        Char2ObjMultimap<V> copy = source.hasDistinctValues()
                 ? new Char2ObjSetMultimap<>()
                 : new Char2ObjListMultimap<>();
         source.forEach(copy::put);
@@ -50,7 +50,12 @@ public final class ImmutableChar2ObjMultimap<V> implements Char2ObjMultimap<V>, 
         if (target instanceof ImmutableChar2ObjMultimap<?>) {
             return target;
         }
-        return target.isEmpty() ? of() : new ImmutableChar2ObjMultimap<>(target);
+        return target.isEmpty() && !target.hasDistinctValues() ? of() : new ImmutableChar2ObjMultimap<>(target);
+    }
+
+    @Override
+    public boolean hasDistinctValues() {
+        return delegate.hasDistinctValues();
     }
 
     @Override

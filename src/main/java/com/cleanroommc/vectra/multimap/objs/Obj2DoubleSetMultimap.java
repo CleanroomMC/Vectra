@@ -50,6 +50,11 @@ public final class Obj2DoubleSetMultimap<K> implements Obj2DoubleMultimap<K> {
     }
 
     @Override
+    public boolean hasDistinctValues() {
+        return true;
+    }
+
+    @Override
     public int size() {
         return size;
     }

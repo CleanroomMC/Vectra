@@ -11,7 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.ObjFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatPredicate;
-import com.cleanroommc.vectra.api.trait.Sized;
+import com.cleanroommc.vectra.api.trait.Multimap;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2FloatMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2FloatListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2FloatSetMultimap;
@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  */
 @VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class, keyType = Object.class,
         valueType = float.class)
-public interface Obj2FloatMultimap<K> extends Vectra, Sized {
+public interface Obj2FloatMultimap<K> extends Vectra, Multimap {
 
     /**
      * Returns an empty unmodifiable multimap.
