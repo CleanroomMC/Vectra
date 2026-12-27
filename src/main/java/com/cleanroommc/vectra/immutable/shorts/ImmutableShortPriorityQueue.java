@@ -11,11 +11,12 @@ import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.api.queue.shorts.ShortPriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.shorts.ShortHeapPriorityQueue;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableShortPriorityQueue implements ShortPriorityQueue {
+public final class ImmutableShortPriorityQueue implements ShortPriorityQueue, Immutable {
 
     private final ShortPriorityQueue delegate;
 

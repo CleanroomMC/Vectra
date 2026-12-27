@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.IntShortIntConsumer;
 import com.cleanroommc.vectra.api.function.IntShortToIntFunction;
 import com.cleanroommc.vectra.api.table.ints.IntShort2IntTable;
 import com.cleanroommc.vectra.api.table.ints.IntShort2IntTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.ints.IntShort2IntHashTable;
 
-public final class ImmutableIntShort2IntTable implements IntShort2IntTable {
+public final class ImmutableIntShort2IntTable implements IntShort2IntTable, Immutable {
 
     private static final IntShort2IntTable EMPTY = new ImmutableIntShort2IntTable(new IntShort2IntHashTable());
 

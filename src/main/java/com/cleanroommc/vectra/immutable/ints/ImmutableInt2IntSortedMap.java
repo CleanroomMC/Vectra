@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.IntIntPredicate;
 import com.cleanroommc.vectra.api.map.ints.Int2IntCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2IntMap;
 import com.cleanroommc.vectra.api.map.ints.Int2IntSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.ints.Int2IntTreeMap;
 
 import java.util.Collections;
@@ -20,7 +21,7 @@ import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
-public final class ImmutableInt2IntSortedMap implements Int2IntSortedMap {
+public final class ImmutableInt2IntSortedMap implements Int2IntSortedMap, Immutable {
 
     private final Int2IntSortedMap delegate;
 

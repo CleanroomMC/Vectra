@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.DoubleCharToCharFunction;
 import com.cleanroommc.vectra.api.function.DoubleToCharFunction;
 import com.cleanroommc.vectra.api.map.doubles.Double2CharCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -28,7 +29,7 @@ import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableDouble2CharMap implements Double2CharMap {
+public final class ImmutableDouble2CharMap implements Double2CharMap, Immutable {
 
     private static final Double2CharMap EMPTY = new ImmutableDouble2CharMap(new Double2CharHashMap());
 

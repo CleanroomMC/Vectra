@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.ByteObjPredicate;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjMap;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.bytes.Byte2ObjLinkedMap;
 
 import java.util.Collections;
@@ -20,7 +21,7 @@ import java.util.function.BiFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableByte2ObjOrderedMap<V> implements Byte2ObjOrderedMap<V> {
+public final class ImmutableByte2ObjOrderedMap<V> implements Byte2ObjOrderedMap<V>, Immutable {
 
     private static final Byte2ObjOrderedMap<?> EMPTY = new ImmutableByte2ObjOrderedMap<>(new Byte2ObjLinkedMap<>());
 

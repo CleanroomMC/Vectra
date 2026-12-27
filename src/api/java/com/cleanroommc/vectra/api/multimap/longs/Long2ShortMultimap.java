@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.longs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.LongShortConsumer;
 import com.cleanroommc.vectra.api.function.LongShortPredicate;
@@ -228,6 +229,11 @@ public interface Long2ShortMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

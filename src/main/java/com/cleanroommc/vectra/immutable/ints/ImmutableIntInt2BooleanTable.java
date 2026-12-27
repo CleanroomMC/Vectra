@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntBooleanConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToBooleanFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2BooleanTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2BooleanHashTable;
@@ -16,7 +17,7 @@ import com.cleanroommc.vectra.table.ints.IntInt2BooleanHashTable;
 import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 
-public final class ImmutableIntInt2BooleanTable implements IntInt2BooleanTable {
+public final class ImmutableIntInt2BooleanTable implements IntInt2BooleanTable, Immutable {
 
     private static final IntInt2BooleanTable EMPTY = new ImmutableIntInt2BooleanTable(new IntInt2BooleanHashTable());
 

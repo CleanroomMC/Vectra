@@ -11,13 +11,14 @@ import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.api.set.chars.CharSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.chars.CharTreeSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-public final class ImmutableCharSortedSet implements CharSortedSet {
+public final class ImmutableCharSortedSet implements CharSortedSet, Immutable {
 
     private final CharSortedSet delegate;
 

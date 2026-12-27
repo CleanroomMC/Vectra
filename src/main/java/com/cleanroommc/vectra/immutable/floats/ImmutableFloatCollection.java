@@ -9,11 +9,12 @@ import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.collection.floats.FloatIterator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.floats.FloatArrayList;
 
 import java.util.stream.DoubleStream;
 
-public final class ImmutableFloatCollection implements FloatCollection {
+public final class ImmutableFloatCollection implements FloatCollection, Immutable {
 
     private static final FloatCollection EMPTY = new ImmutableFloatCollection(new FloatArrayList());
 

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.IntDoubleLongConsumer;
 import com.cleanroommc.vectra.api.function.IntDoubleToLongFunction;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntDouble2LongTable;
@@ -187,6 +188,11 @@ public interface IntDouble2LongTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

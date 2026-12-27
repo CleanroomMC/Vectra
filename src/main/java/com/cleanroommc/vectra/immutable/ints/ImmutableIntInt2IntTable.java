@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.ints;
 import com.cleanroommc.vectra.api.function.IntIntIntConsumer;
 import com.cleanroommc.vectra.api.table.ints.IntInt2IntTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2IntTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2IntHashTable;
 
@@ -15,7 +16,7 @@ import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 import java.util.function.IntBinaryOperator;
 
-public final class ImmutableIntInt2IntTable implements IntInt2IntTable {
+public final class ImmutableIntInt2IntTable implements IntInt2IntTable, Immutable {
 
     private static final IntInt2IntTable EMPTY = new ImmutableIntInt2IntTable(new IntInt2IntHashTable());
 

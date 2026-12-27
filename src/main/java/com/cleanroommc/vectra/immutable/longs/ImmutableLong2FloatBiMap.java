@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.LongFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.LongToFloatFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2FloatCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.longs.Long2FloatHashBiMap;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2LongBiMap;
 
@@ -24,7 +25,7 @@ import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2FloatBiMap implements Long2FloatBiMap {
+public final class ImmutableLong2FloatBiMap implements Long2FloatBiMap, Immutable {
 
     private static final Long2FloatBiMap EMPTY = new ImmutableLong2FloatBiMap(new Long2FloatHashBiMap());
 

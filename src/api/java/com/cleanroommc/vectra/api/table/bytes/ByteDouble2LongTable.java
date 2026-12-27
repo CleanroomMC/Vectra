@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ByteDoubleLongConsumer;
 import com.cleanroommc.vectra.api.function.ByteDoubleToLongFunction;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteDouble2LongTable;
@@ -187,6 +188,11 @@ public interface ByteDouble2LongTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

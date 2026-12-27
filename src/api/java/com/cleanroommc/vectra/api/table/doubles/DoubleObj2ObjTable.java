@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleObjFunction;
 import com.cleanroommc.vectra.api.function.DoubleObjObjConsumer;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleObj2ObjTable;
@@ -197,6 +198,11 @@ public interface DoubleObj2ObjTable<C, V> extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2DoubleMultimap;
@@ -240,6 +241,11 @@ public interface Obj2DoubleMultimap<K> extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

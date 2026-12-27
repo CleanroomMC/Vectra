@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.CharBooleanConsumer;
@@ -521,6 +522,11 @@ public interface Char2BooleanMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Character, Boolean> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.ByteObjConsumer;
 import com.cleanroommc.vectra.api.function.ByteObjPredicate;
@@ -240,6 +241,11 @@ public interface Byte2ObjMultimap<V> extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

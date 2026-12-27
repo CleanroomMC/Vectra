@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.LongBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.LongToBooleanFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2BooleanCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2BooleanMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -29,7 +30,7 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableLong2BooleanMap implements Long2BooleanMap {
+public final class ImmutableLong2BooleanMap implements Long2BooleanMap, Immutable {
 
     private static final Long2BooleanMap EMPTY = new ImmutableLong2BooleanMap(new Long2BooleanHashMap());
 

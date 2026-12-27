@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.CharBinaryOperator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
 import com.cleanroommc.vectra.api.map.bytes.Byte2CharCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -31,7 +32,7 @@ import java.util.stream.StreamSupport;
 /**
  * Values sit densely in key order, and a 256-bit set of present keys ranks a key to its value.
  */
-public final class ImmutableByte2CharMap implements Byte2CharMap {
+public final class ImmutableByte2CharMap implements Byte2CharMap, Immutable {
 
     private static final Byte2CharMap EMPTY = new ImmutableByte2CharMap(new Byte2CharHashMap());
 

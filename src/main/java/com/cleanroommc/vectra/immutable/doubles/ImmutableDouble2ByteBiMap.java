@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.DoubleByteToByteFunction;
 import com.cleanroommc.vectra.api.function.DoubleToByteFunction;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.doubles.Double2ByteHashBiMap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2DoubleBiMap;
 
@@ -24,7 +25,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableDouble2ByteBiMap implements Double2ByteBiMap {
+public final class ImmutableDouble2ByteBiMap implements Double2ByteBiMap, Immutable {
 
     private static final Double2ByteBiMap EMPTY = new ImmutableDouble2ByteBiMap(new Double2ByteHashBiMap());
 

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.queue.objs.ObjPriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.objs.ObjHeapPriorityQueue;
 
 import java.util.Comparator;
@@ -15,7 +16,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class ImmutableObjPriorityQueue<E> implements ObjPriorityQueue<E> {
+public final class ImmutableObjPriorityQueue<E> implements ObjPriorityQueue<E>, Immutable {
 
     private final ObjPriorityQueue<E> delegate;
 

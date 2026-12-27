@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.booleans;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.BooleanConsumer;
 import com.cleanroommc.vectra.api.function.BooleanPredicate;
 import com.cleanroommc.vectra.immutable.booleans.ImmutableBooleanCollection;
@@ -276,6 +277,11 @@ public interface BooleanCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     boolean[] toBooleanArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.queue.objs.ObjSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.objs.ObjArrayDeque;
 
 import java.util.Iterator;
@@ -14,7 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class ImmutableObjSequence<E> implements ObjSequence<E> {
+public final class ImmutableObjSequence<E> implements ObjSequence<E>, Immutable {
 
     private static final ObjSequence<?> EMPTY = new ImmutableObjSequence<>(new ObjArrayDeque<>());
 

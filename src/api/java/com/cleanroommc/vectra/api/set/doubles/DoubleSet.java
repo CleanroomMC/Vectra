@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.concurrent.doubles.ConcurrentDoubleHashSet;
@@ -157,6 +158,11 @@ public interface DoubleSet extends DoubleCollection {
      * @return a boxing view of this set
      */
     Set<Double> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

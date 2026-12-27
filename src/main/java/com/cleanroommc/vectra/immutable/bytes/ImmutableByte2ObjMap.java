@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ByteObjFunction;
 import com.cleanroommc.vectra.api.function.ByteObjPredicate;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -33,7 +34,7 @@ import java.util.stream.StreamSupport;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ImmutableByte2ObjMap<V> implements Byte2ObjMap<V> {
+public final class ImmutableByte2ObjMap<V> implements Byte2ObjMap<V>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableByte2ObjMap EMPTY = new ImmutableByte2ObjMap(new Byte2ObjHashMap<>());

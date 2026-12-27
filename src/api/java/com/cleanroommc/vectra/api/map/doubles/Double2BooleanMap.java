@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.DoubleBooleanConsumer;
@@ -523,6 +524,11 @@ public interface Double2BooleanMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Double, Boolean> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

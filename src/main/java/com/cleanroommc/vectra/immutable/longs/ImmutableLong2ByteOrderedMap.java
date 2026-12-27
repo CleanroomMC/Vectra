@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.LongToByteFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2ByteCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2ByteMap;
 import com.cleanroommc.vectra.api.map.longs.Long2ByteOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.longs.Long2ByteLinkedMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2ByteOrderedMap implements Long2ByteOrderedMap {
+public final class ImmutableLong2ByteOrderedMap implements Long2ByteOrderedMap, Immutable {
 
     private static final Long2ByteOrderedMap EMPTY = new ImmutableLong2ByteOrderedMap(new Long2ByteLinkedMap());
 

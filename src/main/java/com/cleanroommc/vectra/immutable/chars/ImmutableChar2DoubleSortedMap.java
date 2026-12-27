@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.CharToDoubleFunction;
 import com.cleanroommc.vectra.api.map.chars.Char2DoubleCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2DoubleMap;
 import com.cleanroommc.vectra.api.map.chars.Char2DoubleSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.chars.Char2DoubleTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableChar2DoubleSortedMap implements Char2DoubleSortedMap {
+public final class ImmutableChar2DoubleSortedMap implements Char2DoubleSortedMap, Immutable {
 
     private final Char2DoubleSortedMap delegate;
 

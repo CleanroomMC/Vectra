@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ByteMap;
 import com.cleanroommc.vectra.bimap.bytes.Byte2ByteHashBiMap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2ByteBiMap;
@@ -106,6 +107,11 @@ public interface Byte2ByteBiMap extends Byte2ByteMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     byte forcePut(byte key, byte value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

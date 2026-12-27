@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.DoubleObjConsumer;
 import com.cleanroommc.vectra.api.function.DoubleObjPredicate;
 import com.cleanroommc.vectra.api.multimap.doubles.Double2ObjMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjCollection;
 import com.cleanroommc.vectra.multimap.doubles.Double2ObjListMultimap;
 import com.cleanroommc.vectra.multimap.doubles.Double2ObjSetMultimap;
 
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDouble2ObjMultimap<V> implements Double2ObjMultimap<V> {
+public final class ImmutableDouble2ObjMultimap<V> implements Double2ObjMultimap<V>, Immutable {
 
     private static final Double2ObjMultimap<?> EMPTY = new ImmutableDouble2ObjMultimap<>(new Double2ObjListMultimap<>());
 

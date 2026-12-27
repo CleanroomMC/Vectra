@@ -9,12 +9,13 @@ import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.ByteBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ByteBooleanPredicate;
 import com.cleanroommc.vectra.api.multimap.bytes.Byte2BooleanMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.booleans.ImmutableBooleanCollection;
 import com.cleanroommc.vectra.multimap.bytes.Byte2BooleanListMultimap;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableByte2BooleanMultimap implements Byte2BooleanMultimap {
+public final class ImmutableByte2BooleanMultimap implements Byte2BooleanMultimap, Immutable {
 
     private static final Byte2BooleanMultimap EMPTY = new ImmutableByte2BooleanMultimap(new Byte2BooleanListMultimap());
 

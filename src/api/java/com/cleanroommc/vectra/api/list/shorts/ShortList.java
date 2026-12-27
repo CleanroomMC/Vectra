@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.list.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortBinaryOperator;
 import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
@@ -15,6 +16,7 @@ import com.cleanroommc.vectra.list.shorts.StampedShortList;
 import com.cleanroommc.vectra.view.shorts.ReversedShortList;
 
 import java.util.List;
+import java.util.RandomAccess;
 
 /**
  * Ordered, index-addressed {@link ShortCollection}.
@@ -26,7 +28,7 @@ import java.util.List;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-public interface ShortList extends ShortCollection, Reversible<ShortList> {
+public interface ShortList extends ShortCollection, Reversible<ShortList>, RandomAccess {
 
     /**
      * Returns an unmodifiable list of {@code values}, as {@link List#of(Object[])} does.
@@ -367,6 +369,11 @@ public interface ShortList extends ShortCollection, Reversible<ShortList> {
     @Override
     default ShortList reversed() {
         return new ReversedShortList(this);
+    }
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.LIST;
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.api.text.Prefix2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Prefix2DoubleArrayMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefix2DoubleMap implements Prefix2DoubleMap {
+public final class ImmutablePrefix2DoubleMap implements Prefix2DoubleMap, Immutable {
 
     private static final Prefix2DoubleMap EMPTY = new ImmutablePrefix2DoubleMap(new Prefix2DoubleArrayMap());
 

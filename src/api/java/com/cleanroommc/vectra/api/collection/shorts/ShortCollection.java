@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortCollection;
@@ -273,6 +274,11 @@ public interface ShortCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     short[] toShortArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

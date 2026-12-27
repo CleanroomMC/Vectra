@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ShortBinaryOperator;
 import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ShortCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ShortMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -31,7 +32,7 @@ import java.util.stream.StreamSupport;
 /**
  * Values sit densely in key order, and a 256-bit set of present keys ranks a key to its value.
  */
-public final class ImmutableByte2ShortMap implements Byte2ShortMap {
+public final class ImmutableByte2ShortMap implements Byte2ShortMap, Immutable {
 
     private static final Byte2ShortMap EMPTY = new ImmutableByte2ShortMap(new Byte2ShortHashMap());
 

@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.FloatToByteFunction;
 import com.cleanroommc.vectra.api.map.floats.Float2ByteCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2ByteMap;
 import com.cleanroommc.vectra.api.map.floats.Float2ByteOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.floats.Float2ByteLinkedMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableFloat2ByteOrderedMap implements Float2ByteOrderedMap {
+public final class ImmutableFloat2ByteOrderedMap implements Float2ByteOrderedMap, Immutable {
 
     private static final Float2ByteOrderedMap EMPTY = new ImmutableFloat2ByteOrderedMap(new Float2ByteLinkedMap());
 

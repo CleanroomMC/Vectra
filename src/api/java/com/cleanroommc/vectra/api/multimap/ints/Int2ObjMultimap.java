@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.IntObjConsumer;
 import com.cleanroommc.vectra.api.function.IntObjPredicate;
@@ -240,6 +241,11 @@ public interface Int2ObjMultimap<V> extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.text;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.text.PrefixSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.PrefixArraySet;
 
 import java.util.Collections;
@@ -16,7 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefixSet implements PrefixSet {
+public final class ImmutablePrefixSet implements PrefixSet, Immutable {
 
     private static final PrefixSet EMPTY = new ImmutablePrefixSet(new PrefixArraySet());
 

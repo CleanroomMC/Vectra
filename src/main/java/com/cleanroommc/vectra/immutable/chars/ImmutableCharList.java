@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.chars.CharIterator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.api.list.chars.CharList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.chars.CharListView;
@@ -22,7 +23,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableCharList implements CharList {
+public final class ImmutableCharList implements CharList, Immutable {
 
     public static final CharList EMPTY = new ImmutableCharList(SharedArrays.CHARS_0);
 

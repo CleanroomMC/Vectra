@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.IntToBooleanFunction;
 import com.cleanroommc.vectra.api.map.ints.Int2BooleanCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2BooleanMap;
 import com.cleanroommc.vectra.api.map.ints.Int2BooleanOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.ints.Int2BooleanLinkedMap;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
-public final class ImmutableInt2BooleanOrderedMap implements Int2BooleanOrderedMap {
+public final class ImmutableInt2BooleanOrderedMap implements Int2BooleanOrderedMap, Immutable {
 
     private static final Int2BooleanOrderedMap EMPTY = new ImmutableInt2BooleanOrderedMap(new Int2BooleanLinkedMap());
 

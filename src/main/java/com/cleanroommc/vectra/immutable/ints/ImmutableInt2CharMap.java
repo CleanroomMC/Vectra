@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.IntCharToCharFunction;
 import com.cleanroommc.vectra.api.function.IntToCharFunction;
 import com.cleanroommc.vectra.api.map.ints.Int2CharCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -27,7 +28,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableInt2CharMap implements Int2CharMap {
+public final class ImmutableInt2CharMap implements Int2CharMap, Immutable {
 
     private static final Int2CharMap EMPTY = new ImmutableInt2CharMap(new Int2CharHashMap());
 

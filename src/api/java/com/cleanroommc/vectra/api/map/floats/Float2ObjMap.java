@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.floats;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatFunction;
 import com.cleanroommc.vectra.api.function.FloatObjConsumer;
@@ -479,6 +480,11 @@ public interface Float2ObjMap<V> extends Vectra {
      * @return a boxing view of this map
      */
     Map<Float, V> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

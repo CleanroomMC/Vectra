@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.objs.Obj2IntLinkedMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2IntOrderedMap<K> implements Obj2IntOrderedMap<K> {
+public final class ImmutableObj2IntOrderedMap<K> implements Obj2IntOrderedMap<K>, Immutable {
 
     private static final Obj2IntOrderedMap<?> EMPTY = new ImmutableObj2IntOrderedMap<>(new Obj2IntLinkedMap<>());
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.floats;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatSequence;
 import com.cleanroommc.vectra.queue.floats.FloatArrayDeque;
@@ -131,6 +132,11 @@ public interface FloatSequence extends FloatCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     float removeLastFloat();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

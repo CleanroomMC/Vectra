@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ObjObjObjConsumer;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjObj2ObjTable;
 import com.cleanroommc.vectra.table.objs.ObjObj2ObjHashTable;
@@ -204,6 +205,11 @@ public interface ObjObj2ObjTable<R, C, V> extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

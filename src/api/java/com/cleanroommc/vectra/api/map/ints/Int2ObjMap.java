@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.function.IntObjConsumer;
 import com.cleanroommc.vectra.api.function.IntObjFunction;
@@ -479,6 +480,11 @@ public interface Int2ObjMap<V> extends Vectra {
      * @return a boxing view of this map
      */
     Map<Integer, V> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

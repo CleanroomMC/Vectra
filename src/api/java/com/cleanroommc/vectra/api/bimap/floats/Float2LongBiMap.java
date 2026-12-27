@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.floats;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.longs.Long2FloatBiMap;
 import com.cleanroommc.vectra.api.map.floats.Float2LongMap;
 import com.cleanroommc.vectra.bimap.floats.Float2LongHashBiMap;
@@ -179,6 +180,11 @@ public interface Float2LongBiMap extends Float2LongMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     long forcePut(float key, long value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

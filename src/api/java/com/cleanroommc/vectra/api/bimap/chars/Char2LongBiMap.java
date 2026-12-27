@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.longs.Long2CharBiMap;
 import com.cleanroommc.vectra.api.map.chars.Char2LongMap;
 import com.cleanroommc.vectra.bimap.chars.Char2LongHashBiMap;
@@ -178,6 +179,11 @@ public interface Char2LongBiMap extends Char2LongMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     long forcePut(char key, long value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

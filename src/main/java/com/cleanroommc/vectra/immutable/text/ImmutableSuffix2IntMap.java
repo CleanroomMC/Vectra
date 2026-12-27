@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.api.text.Suffix2IntMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2IntGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2IntMap implements Suffix2IntMap {
+public final class ImmutableSuffix2IntMap implements Suffix2IntMap, Immutable {
 
     private static final Suffix2IntMap EMPTY = new ImmutableSuffix2IntMap(new Suffix2IntGramMap());
 

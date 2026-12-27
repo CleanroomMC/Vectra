@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ByteIntFloatConsumer;
 import com.cleanroommc.vectra.api.function.ByteIntToFloatFunction;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteInt2FloatTable;
@@ -187,6 +188,11 @@ public interface ByteInt2FloatTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

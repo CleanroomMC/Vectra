@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.objs.Obj2ObjTreeMap;
 
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2ObjSortedMap<K, V> implements Obj2ObjSortedMap<K, V> {
+public final class ImmutableObj2ObjSortedMap<K, V> implements Obj2ObjSortedMap<K, V>, Immutable {
 
     private final Obj2ObjSortedMap<K, V> delegate;
 

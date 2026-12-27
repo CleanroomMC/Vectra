@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ShortShortBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ShortShortToBooleanFunction;
 import com.cleanroommc.vectra.api.table.shorts.ShortShort2BooleanTable;
 import com.cleanroommc.vectra.api.table.shorts.ShortShort2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.shorts.ShortShort2BooleanHashTable;
 
-public final class ImmutableShortShort2BooleanTable implements ShortShort2BooleanTable {
+public final class ImmutableShortShort2BooleanTable implements ShortShort2BooleanTable, Immutable {
 
     private static final ShortShort2BooleanTable EMPTY = new ImmutableShortShort2BooleanTable(new ShortShort2BooleanHashTable());
 

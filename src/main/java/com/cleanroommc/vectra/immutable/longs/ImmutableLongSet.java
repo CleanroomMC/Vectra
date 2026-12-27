@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.longs;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
 import com.cleanroommc.vectra.api.set.longs.LongSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -23,7 +24,7 @@ import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableLongSet implements LongSet {
+public final class ImmutableLongSet implements LongSet, Immutable {
 
     public static final LongSet EMPTY = new ImmutableLongSet(new LongHashSet());
 

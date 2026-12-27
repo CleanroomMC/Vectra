@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleIntByteConsumer;
 import com.cleanroommc.vectra.api.function.DoubleIntToByteFunction;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleInt2ByteTable;
@@ -187,6 +188,11 @@ public interface DoubleInt2ByteTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

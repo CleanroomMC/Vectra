@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.DoubleToBooleanFunction;
 import com.cleanroommc.vectra.api.map.doubles.Double2BooleanCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2BooleanMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2BooleanSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.doubles.Double2BooleanTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableDouble2BooleanSortedMap implements Double2BooleanSortedMap {
+public final class ImmutableDouble2BooleanSortedMap implements Double2BooleanSortedMap, Immutable {
 
     private final Double2BooleanSortedMap delegate;
 

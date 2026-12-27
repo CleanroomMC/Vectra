@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjCollection;
 import com.cleanroommc.vectra.list.objs.ObjArrayList;
 
@@ -228,6 +229,11 @@ public interface ObjCollection<E> extends Iterable<E>, Vectra {
      */
     default Object[] toArray() {
         return stream().toArray();
+    }
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
     }
 
     @Override

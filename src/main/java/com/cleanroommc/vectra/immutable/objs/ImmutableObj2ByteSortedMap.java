@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.objs.Obj2ByteTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2ByteSortedMap<K> implements Obj2ByteSortedMap<K> {
+public final class ImmutableObj2ByteSortedMap<K> implements Obj2ByteSortedMap<K>, Immutable {
 
     private final Obj2ByteSortedMap<K> delegate;
 

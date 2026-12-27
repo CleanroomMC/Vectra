@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2CharBiMap;
 import com.cleanroommc.vectra.api.map.chars.Char2ObjMap;
 import com.cleanroommc.vectra.bimap.chars.Char2ObjHashBiMap;
@@ -191,6 +192,11 @@ public interface Char2ObjBiMap<V> extends Char2ObjMap<V> {
      * @return the previous value of {@code key}, or {@code null} if there was none
      */
     V forcePut(char key, V value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

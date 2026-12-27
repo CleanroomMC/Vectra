@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteByteByteConsumer;
 import com.cleanroommc.vectra.api.table.bytes.ByteByte2ByteTable;
 import com.cleanroommc.vectra.api.table.bytes.ByteByte2ByteTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.bytes.ByteByte2ByteHashTable;
 
-public final class ImmutableByteByte2ByteTable implements ByteByte2ByteTable {
+public final class ImmutableByteByte2ByteTable implements ByteByte2ByteTable, Immutable {
 
     private static final ByteByte2ByteTable EMPTY = new ImmutableByteByte2ByteTable(new ByteByte2ByteHashTable());
 

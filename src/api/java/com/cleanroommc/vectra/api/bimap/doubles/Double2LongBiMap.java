@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.longs.Long2DoubleBiMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2LongMap;
 import com.cleanroommc.vectra.bimap.doubles.Double2LongHashBiMap;
@@ -179,6 +180,11 @@ public interface Double2LongBiMap extends Double2LongMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     long forcePut(double key, long value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

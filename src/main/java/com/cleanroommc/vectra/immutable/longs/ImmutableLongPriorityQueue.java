@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.api.queue.longs.LongPriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.longs.LongHeapPriorityQueue;
 
 import java.util.function.LongConsumer;
 import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 
-public final class ImmutableLongPriorityQueue implements LongPriorityQueue {
+public final class ImmutableLongPriorityQueue implements LongPriorityQueue, Immutable {
 
     private final LongPriorityQueue delegate;
 

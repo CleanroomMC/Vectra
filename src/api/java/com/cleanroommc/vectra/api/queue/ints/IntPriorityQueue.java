@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntPriorityQueue;
@@ -102,6 +103,11 @@ public interface IntPriorityQueue extends IntCollection {
      * @return the comparator, or {@code null}
      */
     IntComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ShortToCharFunction;
 import com.cleanroommc.vectra.api.map.shorts.Short2CharCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2CharMap;
 import com.cleanroommc.vectra.api.map.shorts.Short2CharSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.shorts.Short2CharTreeMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
-public final class ImmutableShort2CharSortedMap implements Short2CharSortedMap {
+public final class ImmutableShort2CharSortedMap implements Short2CharSortedMap, Immutable {
 
     private final Short2CharSortedMap delegate;
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2DoubleBiMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2ObjMap;
 import com.cleanroommc.vectra.bimap.doubles.Double2ObjHashBiMap;
@@ -192,6 +193,11 @@ public interface Double2ObjBiMap<V> extends Double2ObjMap<V> {
      * @return the previous value of {@code key}, or {@code null} if there was none
      */
     V forcePut(double key, V value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.ShortDoubleConsumer;
 import com.cleanroommc.vectra.api.function.ShortDoublePredicate;
@@ -228,6 +229,11 @@ public interface Short2DoubleMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

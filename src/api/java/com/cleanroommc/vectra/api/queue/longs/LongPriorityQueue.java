@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongPriorityQueue;
@@ -102,6 +103,11 @@ public interface LongPriorityQueue extends LongCollection {
      * @return the comparator, or {@code null}
      */
     LongComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

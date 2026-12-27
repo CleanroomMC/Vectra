@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.DoubleObjPredicate;
 import com.cleanroommc.vectra.api.map.doubles.Double2ObjCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2ObjMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2ObjOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.doubles.Double2ObjLinkedMap;
 
 import java.util.Collections;
@@ -20,7 +21,7 @@ import java.util.function.DoubleFunction;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutableDouble2ObjOrderedMap<V> implements Double2ObjOrderedMap<V> {
+public final class ImmutableDouble2ObjOrderedMap<V> implements Double2ObjOrderedMap<V>, Immutable {
 
     private static final Double2ObjOrderedMap<?> EMPTY = new ImmutableDouble2ObjOrderedMap<>(new Double2ObjLinkedMap<>());
 

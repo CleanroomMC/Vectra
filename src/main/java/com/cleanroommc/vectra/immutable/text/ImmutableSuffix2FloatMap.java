@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToFloatFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.api.text.Suffix2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2FloatGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2FloatMap implements Suffix2FloatMap {
+public final class ImmutableSuffix2FloatMap implements Suffix2FloatMap, Immutable {
 
     private static final Suffix2FloatMap EMPTY = new ImmutableSuffix2FloatMap(new Suffix2FloatGramMap());
 

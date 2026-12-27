@@ -10,11 +10,12 @@ import com.cleanroommc.vectra.api.collection.chars.CharIterator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.api.queue.chars.CharSeq;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.chars.CharArrayDeque;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableCharSeq implements CharSeq {
+public final class ImmutableCharSeq implements CharSeq, Immutable {
 
     private static final CharSeq EMPTY = new ImmutableCharSeq(new CharArrayDeque());
 

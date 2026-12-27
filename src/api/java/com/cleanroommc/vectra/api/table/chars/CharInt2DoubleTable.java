@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.CharIntDoubleConsumer;
 import com.cleanroommc.vectra.api.function.CharIntToDoubleFunction;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharInt2DoubleTable;
@@ -187,6 +188,11 @@ public interface CharInt2DoubleTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

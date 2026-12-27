@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.IntIntBooleanConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToBooleanFunction;
 import com.cleanroommc.vectra.concurrent.ints.ConcurrentIntInt2BooleanHashTable;
@@ -214,6 +215,11 @@ public interface IntInt2BooleanTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

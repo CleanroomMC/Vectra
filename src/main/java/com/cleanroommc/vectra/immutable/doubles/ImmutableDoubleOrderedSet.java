@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.doubles;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
 import com.cleanroommc.vectra.api.set.doubles.DoubleOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.doubles.DoubleLinkedSet;
 
 import java.util.Collections;
@@ -16,7 +17,7 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDoubleOrderedSet implements DoubleOrderedSet {
+public final class ImmutableDoubleOrderedSet implements DoubleOrderedSet, Immutable {
 
     private static final DoubleOrderedSet EMPTY = new ImmutableDoubleOrderedSet(new DoubleLinkedSet());
 

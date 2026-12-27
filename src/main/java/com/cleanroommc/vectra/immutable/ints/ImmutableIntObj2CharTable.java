@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.IntObjCharConsumer;
 import com.cleanroommc.vectra.api.function.IntObjToCharFunction;
 import com.cleanroommc.vectra.api.table.ints.IntObj2CharTable;
 import com.cleanroommc.vectra.api.table.ints.IntObj2CharTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.ints.IntObj2CharHashTable;
 
-public final class ImmutableIntObj2CharTable<C> implements IntObj2CharTable<C> {
+public final class ImmutableIntObj2CharTable<C> implements IntObj2CharTable<C>, Immutable {
 
     private static final IntObj2CharTable<?> EMPTY = new ImmutableIntObj2CharTable<>(new IntObj2CharHashTable<>());
 

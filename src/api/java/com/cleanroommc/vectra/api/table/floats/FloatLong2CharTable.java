@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.floats;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.FloatLongCharConsumer;
 import com.cleanroommc.vectra.api.function.FloatLongToCharFunction;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatLong2CharTable;
@@ -187,6 +188,11 @@ public interface FloatLong2CharTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

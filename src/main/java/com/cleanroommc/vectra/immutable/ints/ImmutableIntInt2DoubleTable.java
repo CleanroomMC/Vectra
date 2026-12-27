@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.function.IntIntDoubleConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToDoubleFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2DoubleTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2DoubleTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2DoubleHashTable;
 
 import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 
-public final class ImmutableIntInt2DoubleTable implements IntInt2DoubleTable {
+public final class ImmutableIntInt2DoubleTable implements IntInt2DoubleTable, Immutable {
 
     private static final IntInt2DoubleTable EMPTY = new ImmutableIntInt2DoubleTable(new IntInt2DoubleHashTable());
 

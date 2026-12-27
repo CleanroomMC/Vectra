@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.api.function.ByteFloatConsumer;
 import com.cleanroommc.vectra.api.function.ByteFloatPredicate;
@@ -591,6 +592,11 @@ public interface Byte2FloatMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Byte, Float> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

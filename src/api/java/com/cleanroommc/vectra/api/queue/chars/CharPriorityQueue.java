@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharPriorityQueue;
@@ -102,6 +103,11 @@ public interface CharPriorityQueue extends CharCollection {
      * @return the comparator, or {@code null}
      */
     CharComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ObjShortBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjShortToBooleanFunction;
 import com.cleanroommc.vectra.api.table.objs.ObjShort2BooleanTable;
 import com.cleanroommc.vectra.api.table.objs.ObjShort2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.objs.ObjShort2BooleanHashTable;
 
-public final class ImmutableObjShort2BooleanTable<R> implements ObjShort2BooleanTable<R> {
+public final class ImmutableObjShort2BooleanTable<R> implements ObjShort2BooleanTable<R>, Immutable {
 
     private static final ObjShort2BooleanTable<?> EMPTY = new ImmutableObjShort2BooleanTable<>(new ObjShort2BooleanHashTable<>());
 

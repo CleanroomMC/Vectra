@@ -10,11 +10,12 @@ import com.cleanroommc.vectra.api.collection.floats.FloatIterator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.queue.floats.FloatSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.floats.FloatArrayDeque;
 
 import java.util.stream.DoubleStream;
 
-public final class ImmutableFloatSequence implements FloatSequence {
+public final class ImmutableFloatSequence implements FloatSequence, Immutable {
 
     private static final FloatSequence EMPTY = new ImmutableFloatSequence(new FloatArrayDeque());
 

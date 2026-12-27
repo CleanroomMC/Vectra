@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.bytes.ByteIterator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.set.bytes.ByteSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -23,7 +24,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableByteSet implements ByteSet {
+public final class ImmutableByteSet implements ByteSet, Immutable {
 
     public static final ByteSet EMPTY = new ImmutableByteSet(new ByteHashSet());
 

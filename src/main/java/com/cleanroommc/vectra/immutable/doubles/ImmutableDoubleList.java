@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.doubles;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
 import com.cleanroommc.vectra.api.list.doubles.DoubleList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.doubles.DoubleListView;
 
@@ -22,7 +23,7 @@ import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableDoubleList implements DoubleList {
+public final class ImmutableDoubleList implements DoubleList, Immutable {
 
     public static final DoubleList EMPTY = new ImmutableDoubleList(SharedArrays.DOUBLES_0);
 

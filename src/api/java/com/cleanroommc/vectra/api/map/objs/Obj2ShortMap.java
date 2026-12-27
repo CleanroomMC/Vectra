@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjShortConsumer;
 import com.cleanroommc.vectra.api.function.ObjShortPredicate;
@@ -823,6 +824,11 @@ public interface Obj2ShortMap<K> extends Vectra {
      * @return a boxing view of this map
      */
     Map<K, Short> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

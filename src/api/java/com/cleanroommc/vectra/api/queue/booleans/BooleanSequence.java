@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.booleans;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.immutable.booleans.ImmutableBooleanSequence;
 import com.cleanroommc.vectra.queue.booleans.BooleanArrayDeque;
@@ -131,6 +132,11 @@ public interface BooleanSequence extends BooleanCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     boolean removeLastBoolean();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

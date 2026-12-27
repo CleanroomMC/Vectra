@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleFloatFloatConsumer;
 import com.cleanroommc.vectra.api.function.DoubleFloatToFloatFunction;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleFloat2FloatTable;
@@ -187,6 +188,11 @@ public interface DoubleFloat2FloatTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

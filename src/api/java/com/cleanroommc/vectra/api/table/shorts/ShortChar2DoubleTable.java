@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ShortCharDoubleConsumer;
 import com.cleanroommc.vectra.api.function.ShortCharToDoubleFunction;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortChar2DoubleTable;
@@ -187,6 +188,11 @@ public interface ShortChar2DoubleTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

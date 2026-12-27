@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.IntObjFunction;
 import com.cleanroommc.vectra.api.function.IntObjPredicate;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.ints.Int2ObjHashBiMap;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2IntBiMap;
 
@@ -22,7 +23,7 @@ import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableInt2ObjBiMap<V> implements Int2ObjBiMap<V> {
+public final class ImmutableInt2ObjBiMap<V> implements Int2ObjBiMap<V>, Immutable {
 
     private static final Int2ObjBiMap<?> EMPTY = new ImmutableInt2ObjBiMap<>(new Int2ObjHashBiMap<>());
 

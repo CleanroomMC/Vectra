@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.floats;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatPriorityQueue;
@@ -102,6 +103,11 @@ public interface FloatPriorityQueue extends FloatCollection {
      * @return the comparator, or {@code null}
      */
     FloatComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

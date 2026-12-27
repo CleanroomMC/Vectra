@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.floats;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatIntConsumer;
 import com.cleanroommc.vectra.api.function.FloatIntPredicate;
@@ -590,6 +591,11 @@ public interface Float2IntMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Float, Integer> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

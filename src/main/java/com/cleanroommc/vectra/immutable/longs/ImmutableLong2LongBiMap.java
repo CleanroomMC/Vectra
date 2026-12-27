@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.LongLongConsumer;
 import com.cleanroommc.vectra.api.function.LongLongPredicate;
 import com.cleanroommc.vectra.api.map.longs.Long2LongCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.longs.Long2LongHashBiMap;
 
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.function.LongBinaryOperator;
 import java.util.function.LongUnaryOperator;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2LongBiMap implements Long2LongBiMap {
+public final class ImmutableLong2LongBiMap implements Long2LongBiMap, Immutable {
 
     private static final Long2LongBiMap EMPTY = new ImmutableLong2LongBiMap(new Long2LongHashBiMap());
 

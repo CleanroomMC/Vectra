@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.concurrent.ints.ConcurrentIntHashSet;
@@ -179,6 +180,11 @@ public interface IntSet extends IntCollection {
      * @return a boxing view of this set
      */
     Set<Integer> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

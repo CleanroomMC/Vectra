@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.CharBooleanConsumer;
 import com.cleanroommc.vectra.api.function.CharBooleanPredicate;
@@ -203,6 +204,11 @@ public interface Char2BooleanMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

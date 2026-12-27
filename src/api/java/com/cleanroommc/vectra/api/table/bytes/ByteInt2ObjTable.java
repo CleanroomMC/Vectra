@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ByteIntFunction;
 import com.cleanroommc.vectra.api.function.ByteIntObjConsumer;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteInt2ObjTable;
@@ -188,6 +189,11 @@ public interface ByteInt2ObjTable<V> extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

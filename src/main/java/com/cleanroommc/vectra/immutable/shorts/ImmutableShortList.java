@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.shorts.ShortIterator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.api.list.shorts.ShortList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.shorts.ShortListView;
@@ -22,7 +23,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableShortList implements ShortList {
+public final class ImmutableShortList implements ShortList, Immutable {
 
     public static final ShortList EMPTY = new ImmutableShortList(SharedArrays.SHORTS_0);
 

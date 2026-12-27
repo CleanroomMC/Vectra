@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.DoubleToByteFunction;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.doubles.Double2ByteLinkedMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableDouble2ByteOrderedMap implements Double2ByteOrderedMap {
+public final class ImmutableDouble2ByteOrderedMap implements Double2ByteOrderedMap, Immutable {
 
     private static final Double2ByteOrderedMap EMPTY = new ImmutableDouble2ByteOrderedMap(new Double2ByteLinkedMap());
 

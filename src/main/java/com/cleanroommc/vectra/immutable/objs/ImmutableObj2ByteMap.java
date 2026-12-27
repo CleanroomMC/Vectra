@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ObjByteToByteFunction;
 import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2ByteMap<K> implements Obj2ByteMap<K> {
+public final class ImmutableObj2ByteMap<K> implements Obj2ByteMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2ByteMap EMPTY = new ImmutableObj2ByteMap(new Obj2ByteHashMap<>());

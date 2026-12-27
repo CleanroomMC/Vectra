@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.CharCharPredicate;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
 import com.cleanroommc.vectra.api.map.chars.Char2CharCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.chars.Char2CharHashBiMap;
 
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
-public final class ImmutableChar2CharBiMap implements Char2CharBiMap {
+public final class ImmutableChar2CharBiMap implements Char2CharBiMap, Immutable {
 
     private static final Char2CharBiMap EMPTY = new ImmutableChar2CharBiMap(new Char2CharHashBiMap());
 

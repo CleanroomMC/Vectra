@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortSequence;
 import com.cleanroommc.vectra.queue.shorts.ShortArrayDeque;
@@ -131,6 +132,11 @@ public interface ShortSequence extends ShortCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     short removeLastShort();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

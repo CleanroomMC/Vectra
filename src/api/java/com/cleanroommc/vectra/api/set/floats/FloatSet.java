@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.floats;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.concurrent.floats.ConcurrentFloatHashSet;
@@ -157,6 +158,11 @@ public interface FloatSet extends FloatCollection {
      * @return a boxing view of this set
      */
     Set<Float> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

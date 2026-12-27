@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjSequence;
 import com.cleanroommc.vectra.queue.objs.ObjArrayDeque;
@@ -237,6 +238,11 @@ public interface ObjSequence<E> extends ObjCollection<E> {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     E removeLast();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

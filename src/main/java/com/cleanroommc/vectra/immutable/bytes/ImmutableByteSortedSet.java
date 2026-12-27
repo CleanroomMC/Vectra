@@ -11,13 +11,14 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.set.bytes.ByteSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.bytes.ByteTreeSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-public final class ImmutableByteSortedSet implements ByteSortedSet {
+public final class ImmutableByteSortedSet implements ByteSortedSet, Immutable {
 
     private final ByteSortedSet delegate;
 

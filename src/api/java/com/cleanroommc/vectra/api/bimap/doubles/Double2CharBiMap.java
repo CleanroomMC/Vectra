@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.chars.Char2DoubleBiMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2CharMap;
 import com.cleanroommc.vectra.bimap.doubles.Double2CharHashBiMap;
@@ -179,6 +180,11 @@ public interface Double2CharBiMap extends Double2CharMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     char forcePut(double key, char value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

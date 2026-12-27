@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.api.text.Suffix2BooleanMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2BooleanGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2BooleanMap implements Suffix2BooleanMap {
+public final class ImmutableSuffix2BooleanMap implements Suffix2BooleanMap, Immutable {
 
     private static final Suffix2BooleanMap EMPTY = new ImmutableSuffix2BooleanMap(new Suffix2BooleanGramMap());
 

@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ShortObjFunction;
 import com.cleanroommc.vectra.api.function.ShortObjPredicate;
 import com.cleanroommc.vectra.api.map.shorts.Short2ObjCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2ObjMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -27,7 +28,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableShort2ObjMap<V> implements Short2ObjMap<V> {
+public final class ImmutableShort2ObjMap<V> implements Short2ObjMap<V>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableShort2ObjMap EMPTY = new ImmutableShort2ObjMap(new Short2ObjHashMap<>());

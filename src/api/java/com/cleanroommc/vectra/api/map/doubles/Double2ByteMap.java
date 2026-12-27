@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
 import com.cleanroommc.vectra.api.function.DoubleByteConsumer;
@@ -591,6 +592,11 @@ public interface Double2ByteMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Double, Byte> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

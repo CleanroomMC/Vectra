@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.IntIntConsumer;
 import com.cleanroommc.vectra.api.function.IntIntPredicate;
 import com.cleanroommc.vectra.api.map.ints.Int2IntCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2IntMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.ints.Int2IntHashBiMap;
 
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
-public final class ImmutableInt2IntBiMap implements Int2IntBiMap {
+public final class ImmutableInt2IntBiMap implements Int2IntBiMap, Immutable {
 
     private static final Int2IntBiMap EMPTY = new ImmutableInt2IntBiMap(new Int2IntHashBiMap());
 

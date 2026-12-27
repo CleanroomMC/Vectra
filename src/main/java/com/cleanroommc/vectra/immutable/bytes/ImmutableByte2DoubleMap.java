@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ByteDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.function.ByteToDoubleFunction;
 import com.cleanroommc.vectra.api.map.bytes.Byte2DoubleCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -32,7 +33,7 @@ import java.util.stream.StreamSupport;
 /**
  * Values sit densely in key order, and a 256-bit set of present keys ranks a key to its value.
  */
-public final class ImmutableByte2DoubleMap implements Byte2DoubleMap {
+public final class ImmutableByte2DoubleMap implements Byte2DoubleMap, Immutable {
 
     private static final Byte2DoubleMap EMPTY = new ImmutableByte2DoubleMap(new Byte2DoubleHashMap());
 

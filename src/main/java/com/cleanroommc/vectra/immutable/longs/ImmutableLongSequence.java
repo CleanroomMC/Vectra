@@ -8,13 +8,14 @@ package com.cleanroommc.vectra.immutable.longs;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
 import com.cleanroommc.vectra.api.queue.longs.LongSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.longs.LongArrayDeque;
 
 import java.util.function.LongConsumer;
 import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 
-public final class ImmutableLongSequence implements LongSequence {
+public final class ImmutableLongSequence implements LongSequence, Immutable {
 
     private static final LongSequence EMPTY = new ImmutableLongSequence(new LongArrayDeque());
 

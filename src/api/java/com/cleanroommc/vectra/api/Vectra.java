@@ -8,6 +8,11 @@ package com.cleanroommc.vectra.api;
 public interface Vectra {
 
     /**
+     * Returns the sort of structure that this is.
+     */
+    VectraKind kind();
+
+    /**
      * Returns the closest JDK type to this structure, and the types it holds.
      * Multimaps and tables report {@link java.util.Map}, as the JDK has nothing closer.
      */

@@ -9,11 +9,12 @@ import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.collection.bytes.ByteIterator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.bytes.ByteArrayList;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableByteCollection implements ByteCollection {
+public final class ImmutableByteCollection implements ByteCollection, Immutable {
 
     private static final ByteCollection EMPTY = new ImmutableByteCollection(new ByteArrayList());
 

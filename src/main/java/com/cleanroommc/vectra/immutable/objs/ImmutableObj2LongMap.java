@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2LongMap<K> implements Obj2LongMap<K> {
+public final class ImmutableObj2LongMap<K> implements Obj2LongMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2LongMap EMPTY = new ImmutableObj2LongMap(new Obj2LongHashMap<>());

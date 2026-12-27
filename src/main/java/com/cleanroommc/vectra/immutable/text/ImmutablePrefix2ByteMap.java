@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
 import com.cleanroommc.vectra.api.text.Prefix2ByteMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Prefix2ByteArrayMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefix2ByteMap implements Prefix2ByteMap {
+public final class ImmutablePrefix2ByteMap implements Prefix2ByteMap, Immutable {
 
     private static final Prefix2ByteMap EMPTY = new ImmutablePrefix2ByteMap(new Prefix2ByteArrayMap());
 

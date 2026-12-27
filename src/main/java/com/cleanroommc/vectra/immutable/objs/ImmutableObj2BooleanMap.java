@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ObjBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -30,7 +31,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2BooleanMap<K> implements Obj2BooleanMap<K> {
+public final class ImmutableObj2BooleanMap<K> implements Obj2BooleanMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2BooleanMap EMPTY = new ImmutableObj2BooleanMap(new Obj2BooleanHashMap<>());

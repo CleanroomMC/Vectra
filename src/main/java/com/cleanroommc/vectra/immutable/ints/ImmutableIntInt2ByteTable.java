@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.function.IntIntByteConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToByteFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ByteTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ByteTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2ByteHashTable;
 
 import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 
-public final class ImmutableIntInt2ByteTable implements IntInt2ByteTable {
+public final class ImmutableIntInt2ByteTable implements IntInt2ByteTable, Immutable {
 
     private static final IntInt2ByteTable EMPTY = new ImmutableIntInt2ByteTable(new IntInt2ByteHashTable());
 

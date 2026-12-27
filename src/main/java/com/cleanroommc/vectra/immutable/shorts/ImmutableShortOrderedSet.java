@@ -10,13 +10,14 @@ import com.cleanroommc.vectra.api.collection.shorts.ShortIterator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.api.set.shorts.ShortOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.shorts.ShortLinkedSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-public final class ImmutableShortOrderedSet implements ShortOrderedSet {
+public final class ImmutableShortOrderedSet implements ShortOrderedSet, Immutable {
 
     private static final ShortOrderedSet EMPTY = new ImmutableShortOrderedSet(new ShortLinkedSet());
 

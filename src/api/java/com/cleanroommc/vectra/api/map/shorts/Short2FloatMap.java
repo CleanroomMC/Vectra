@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
 import com.cleanroommc.vectra.api.function.ShortComparator;
@@ -591,6 +592,11 @@ public interface Short2FloatMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Short, Float> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.IntFloatIntConsumer;
 import com.cleanroommc.vectra.api.function.IntFloatToIntFunction;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntFloat2IntTable;
@@ -187,6 +188,11 @@ public interface IntFloat2IntTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

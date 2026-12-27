@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ShortByteByteConsumer;
 import com.cleanroommc.vectra.api.function.ShortByteToByteFunction;
 import com.cleanroommc.vectra.api.table.shorts.ShortByte2ByteTable;
 import com.cleanroommc.vectra.api.table.shorts.ShortByte2ByteTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.shorts.ShortByte2ByteHashTable;
 
-public final class ImmutableShortByte2ByteTable implements ShortByte2ByteTable {
+public final class ImmutableShortByte2ByteTable implements ShortByte2ByteTable, Immutable {
 
     private static final ShortByte2ByteTable EMPTY = new ImmutableShortByte2ByteTable(new ShortByte2ByteHashTable());
 

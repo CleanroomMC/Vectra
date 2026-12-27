@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntConsumer;
 import com.cleanroommc.vectra.api.function.IntIntPredicate;
 import com.cleanroommc.vectra.api.map.ints.Int2IntCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2IntMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -25,7 +26,7 @@ import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableInt2IntMap implements Int2IntMap {
+public final class ImmutableInt2IntMap implements Int2IntMap, Immutable {
 
     private static final Int2IntMap EMPTY = new ImmutableInt2IntMap(new Int2IntHashMap());
 

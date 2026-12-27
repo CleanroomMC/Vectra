@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.bytes.ByteIterator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.list.bytes.ByteList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.bytes.ByteListView;
@@ -22,7 +23,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableByteList implements ByteList {
+public final class ImmutableByteList implements ByteList, Immutable {
 
     public static final ByteList EMPTY = new ImmutableByteList(SharedArrays.BYTES_0);
 

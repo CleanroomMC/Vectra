@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToCharFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.objs.Obj2CharTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2CharSortedMap<K> implements Obj2CharSortedMap<K> {
+public final class ImmutableObj2CharSortedMap<K> implements Obj2CharSortedMap<K>, Immutable {
 
     private final Obj2CharSortedMap<K> delegate;
 

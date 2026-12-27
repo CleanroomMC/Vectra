@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.list.objs.ObjList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.objs.ObjListView;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObjList<E> implements ObjList<E> {
+public final class ImmutableObjList<E> implements ObjList<E>, Immutable {
 
     private static final ObjList<?> EMPTY = new ImmutableObjList<>(SharedArrays.OBJS_0);
 

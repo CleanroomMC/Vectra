@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.objs.Obj2LongTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.function.ToLongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2LongSortedMap<K> implements Obj2LongSortedMap<K> {
+public final class ImmutableObj2LongSortedMap<K> implements Obj2LongSortedMap<K>, Immutable {
 
     private final Obj2LongSortedMap<K> delegate;
 

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.ByteLongConsumer;
 import com.cleanroommc.vectra.api.function.ByteLongPredicate;
@@ -228,6 +229,11 @@ public interface Byte2LongMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

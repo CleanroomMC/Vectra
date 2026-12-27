@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.multimap.objs.Obj2DoubleMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleCollection;
 import com.cleanroommc.vectra.multimap.objs.Obj2DoubleListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2DoubleSetMultimap;
@@ -15,7 +16,7 @@ import com.cleanroommc.vectra.multimap.objs.Obj2DoubleSetMultimap;
 import java.util.function.ObjDoubleConsumer;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2DoubleMultimap<K> implements Obj2DoubleMultimap<K> {
+public final class ImmutableObj2DoubleMultimap<K> implements Obj2DoubleMultimap<K>, Immutable {
 
     private static final Obj2DoubleMultimap<?> EMPTY = new ImmutableObj2DoubleMultimap<>(new Obj2DoubleListMultimap<>());
 

@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.longs;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
 import com.cleanroommc.vectra.api.list.longs.LongList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.longs.LongListView;
 
@@ -22,7 +23,7 @@ import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableLongList implements LongList {
+public final class ImmutableLongList implements LongList, Immutable {
 
     public static final LongList EMPTY = new ImmutableLongList(SharedArrays.LONGS_0);
 

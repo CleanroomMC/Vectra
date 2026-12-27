@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2IntMap<K> implements Obj2IntMap<K> {
+public final class ImmutableObj2IntMap<K> implements Obj2IntMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2IntMap EMPTY = new ImmutableObj2IntMap(new Obj2IntHashMap<>());

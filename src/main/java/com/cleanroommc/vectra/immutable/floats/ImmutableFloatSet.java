@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.floats.FloatIterator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.set.floats.FloatSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -23,7 +24,7 @@ import java.util.Spliterator;
 import java.util.stream.DoubleStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableFloatSet implements FloatSet {
+public final class ImmutableFloatSet implements FloatSet, Immutable {
 
     public static final FloatSet EMPTY = new ImmutableFloatSet(new FloatHashSet());
 

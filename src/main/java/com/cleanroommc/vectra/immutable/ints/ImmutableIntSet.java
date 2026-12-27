@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.ints;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.set.ints.IntSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -23,7 +24,7 @@ import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableIntSet implements IntSet {
+public final class ImmutableIntSet implements IntSet, Immutable {
 
     public static final IntSet EMPTY = new ImmutableIntSet(new IntHashSet());
 

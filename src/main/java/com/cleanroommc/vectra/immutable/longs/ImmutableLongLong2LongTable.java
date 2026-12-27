@@ -8,11 +8,12 @@ package com.cleanroommc.vectra.immutable.longs;
 import com.cleanroommc.vectra.api.function.LongLongLongConsumer;
 import com.cleanroommc.vectra.api.table.longs.LongLong2LongTable;
 import com.cleanroommc.vectra.api.table.longs.LongLong2LongTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.longs.LongLong2LongHashTable;
 
 import java.util.function.LongBinaryOperator;
 
-public final class ImmutableLongLong2LongTable implements LongLong2LongTable {
+public final class ImmutableLongLong2LongTable implements LongLong2LongTable, Immutable {
 
     private static final LongLong2LongTable EMPTY = new ImmutableLongLong2LongTable(new LongLong2LongHashTable());
 

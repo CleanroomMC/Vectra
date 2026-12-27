@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharSeq;
 import com.cleanroommc.vectra.queue.chars.CharArrayDeque;
@@ -131,6 +132,11 @@ public interface CharSeq extends CharCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     char removeLastChar();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

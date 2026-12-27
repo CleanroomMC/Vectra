@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.queue.ints.IntPriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.ints.IntHeapPriorityQueue;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-public final class ImmutableIntPriorityQueue implements IntPriorityQueue {
+public final class ImmutableIntPriorityQueue implements IntPriorityQueue, Immutable {
 
     private final IntPriorityQueue delegate;
 

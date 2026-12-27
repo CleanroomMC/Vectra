@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.queue.doubles.DoublePriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.doubles.DoubleHeapPriorityQueue;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDoublePriorityQueue implements DoublePriorityQueue {
+public final class ImmutableDoublePriorityQueue implements DoublePriorityQueue, Immutable {
 
     private final DoublePriorityQueue delegate;
 

@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.DoubleToByteFunction;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2ByteSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.doubles.Double2ByteTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableDouble2ByteSortedMap implements Double2ByteSortedMap {
+public final class ImmutableDouble2ByteSortedMap implements Double2ByteSortedMap, Immutable {
 
     private final Double2ByteSortedMap delegate;
 

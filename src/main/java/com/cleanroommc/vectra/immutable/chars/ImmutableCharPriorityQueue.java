@@ -11,11 +11,12 @@ import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.api.queue.chars.CharPriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.chars.CharHeapPriorityQueue;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableCharPriorityQueue implements CharPriorityQueue {
+public final class ImmutableCharPriorityQueue implements CharPriorityQueue, Immutable {
 
     private final CharPriorityQueue delegate;
 

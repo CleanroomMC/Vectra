@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.longs;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
 import com.cleanroommc.vectra.api.set.longs.LongOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.longs.LongLinkedSet;
 
 import java.util.Collections;
@@ -16,7 +17,7 @@ import java.util.function.LongConsumer;
 import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 
-public final class ImmutableLongOrderedSet implements LongOrderedSet {
+public final class ImmutableLongOrderedSet implements LongOrderedSet, Immutable {
 
     private static final LongOrderedSet EMPTY = new ImmutableLongOrderedSet(new LongLinkedSet());
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortPriorityQueue;
@@ -102,6 +103,11 @@ public interface ShortPriorityQueue extends ShortCollection {
      * @return the comparator, or {@code null}
      */
     ShortComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

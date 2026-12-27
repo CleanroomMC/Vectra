@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.ints;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.list.ints.IntList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.ints.IntListView;
 
@@ -22,7 +23,7 @@ import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableIntList implements IntList {
+public final class ImmutableIntList implements IntList, Immutable {
 
     public static final IntList EMPTY = new ImmutableIntList(SharedArrays.INTS_0);
 

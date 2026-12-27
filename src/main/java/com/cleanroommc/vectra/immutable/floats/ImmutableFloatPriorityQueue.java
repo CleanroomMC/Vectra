@@ -11,11 +11,12 @@ import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.queue.floats.FloatPriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.floats.FloatHeapPriorityQueue;
 
 import java.util.stream.DoubleStream;
 
-public final class ImmutableFloatPriorityQueue implements FloatPriorityQueue {
+public final class ImmutableFloatPriorityQueue implements FloatPriorityQueue, Immutable {
 
     private final FloatPriorityQueue delegate;
 

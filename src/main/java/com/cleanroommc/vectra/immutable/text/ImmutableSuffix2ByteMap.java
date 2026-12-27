@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
 import com.cleanroommc.vectra.api.text.Suffix2ByteMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2ByteGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2ByteMap implements Suffix2ByteMap {
+public final class ImmutableSuffix2ByteMap implements Suffix2ByteMap, Immutable {
 
     private static final Suffix2ByteMap EMPTY = new ImmutableSuffix2ByteMap(new Suffix2ByteGramMap());
 

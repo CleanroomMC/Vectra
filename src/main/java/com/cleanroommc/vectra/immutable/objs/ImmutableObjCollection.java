@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.objs.ObjArrayList;
 
 import java.util.Iterator;
@@ -13,7 +14,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class ImmutableObjCollection<E> implements ObjCollection<E> {
+public final class ImmutableObjCollection<E> implements ObjCollection<E>, Immutable {
 
     private static final ObjCollection<?> EMPTY = new ImmutableObjCollection<>(new ObjArrayList<>());
 

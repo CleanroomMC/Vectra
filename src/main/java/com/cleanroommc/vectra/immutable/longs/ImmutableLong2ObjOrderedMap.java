@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.LongObjPredicate;
 import com.cleanroommc.vectra.api.map.longs.Long2ObjCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2ObjMap;
 import com.cleanroommc.vectra.api.map.longs.Long2ObjOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.longs.Long2ObjLinkedMap;
 
 import java.util.Collections;
@@ -20,7 +21,7 @@ import java.util.function.LongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-public final class ImmutableLong2ObjOrderedMap<V> implements Long2ObjOrderedMap<V> {
+public final class ImmutableLong2ObjOrderedMap<V> implements Long2ObjOrderedMap<V>, Immutable {
 
     private static final Long2ObjOrderedMap<?> EMPTY = new ImmutableLong2ObjOrderedMap<>(new Long2ObjLinkedMap<>());
 

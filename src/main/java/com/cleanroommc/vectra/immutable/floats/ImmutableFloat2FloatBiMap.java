@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.FloatFloatPredicate;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
 import com.cleanroommc.vectra.api.map.floats.Float2FloatCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.floats.Float2FloatHashBiMap;
 
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableFloat2FloatBiMap implements Float2FloatBiMap {
+public final class ImmutableFloat2FloatBiMap implements Float2FloatBiMap, Immutable {
 
     private static final Float2FloatBiMap EMPTY = new ImmutableFloat2FloatBiMap(new Float2FloatHashBiMap());
 

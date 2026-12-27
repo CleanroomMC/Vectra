@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ObjFloatByteConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatToByteFunction;
 import com.cleanroommc.vectra.api.table.objs.ObjFloat2ByteTable;
 import com.cleanroommc.vectra.api.table.objs.ObjFloat2ByteTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.objs.ObjFloat2ByteHashTable;
 
-public final class ImmutableObjFloat2ByteTable<R> implements ObjFloat2ByteTable<R> {
+public final class ImmutableObjFloat2ByteTable<R> implements ObjFloat2ByteTable<R>, Immutable {
 
     private static final ObjFloat2ByteTable<?> EMPTY = new ImmutableObjFloat2ByteTable<>(new ObjFloat2ByteHashTable<>());
 

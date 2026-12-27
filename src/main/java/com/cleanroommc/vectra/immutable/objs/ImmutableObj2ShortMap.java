@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.function.ToShortFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2ShortMap<K> implements Obj2ShortMap<K> {
+public final class ImmutableObj2ShortMap<K> implements Obj2ShortMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2ShortMap EMPTY = new ImmutableObj2ShortMap(new Obj2ShortHashMap<>());

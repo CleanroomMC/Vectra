@@ -11,13 +11,14 @@ import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.set.floats.FloatSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.floats.FloatTreeSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableFloatSortedSet implements FloatSortedSet {
+public final class ImmutableFloatSortedSet implements FloatSortedSet, Immutable {
 
     private final FloatSortedSet delegate;
 

@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.CharDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.function.CharToDoubleFunction;
 import com.cleanroommc.vectra.api.map.chars.Char2DoubleCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.chars.Char2DoubleHashBiMap;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2CharBiMap;
 
@@ -24,7 +25,7 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableChar2DoubleBiMap implements Char2DoubleBiMap {
+public final class ImmutableChar2DoubleBiMap implements Char2DoubleBiMap, Immutable {
 
     private static final Char2DoubleBiMap EMPTY = new ImmutableChar2DoubleBiMap(new Char2DoubleHashBiMap());
 

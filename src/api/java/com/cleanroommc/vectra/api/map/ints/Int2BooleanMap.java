@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.IntBooleanConsumer;
@@ -521,6 +522,11 @@ public interface Int2BooleanMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Integer, Boolean> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

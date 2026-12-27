@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.booleans.BooleanIterator;
 import com.cleanroommc.vectra.api.function.BooleanConsumer;
 import com.cleanroommc.vectra.api.function.BooleanPredicate;
 import com.cleanroommc.vectra.api.list.booleans.BooleanList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -23,7 +24,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableBooleanList implements BooleanList {
+public final class ImmutableBooleanList implements BooleanList, Immutable {
 
     public static final BooleanList EMPTY = new ImmutableBooleanList(SharedArrays.BOOLEANS_0);
 

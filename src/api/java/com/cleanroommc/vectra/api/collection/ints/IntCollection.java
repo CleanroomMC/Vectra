@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntCollection;
 import com.cleanroommc.vectra.list.ints.IntArrayList;
 import com.cleanroommc.vectra.set.ints.IntHashSet;
@@ -273,6 +274,11 @@ public interface IntCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     int[] toIntArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

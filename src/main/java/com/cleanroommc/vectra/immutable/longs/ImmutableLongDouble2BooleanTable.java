@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.LongDoubleBooleanConsumer;
 import com.cleanroommc.vectra.api.function.LongDoubleToBooleanFunction;
 import com.cleanroommc.vectra.api.table.longs.LongDouble2BooleanTable;
 import com.cleanroommc.vectra.api.table.longs.LongDouble2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.longs.LongDouble2BooleanHashTable;
 
-public final class ImmutableLongDouble2BooleanTable implements LongDouble2BooleanTable {
+public final class ImmutableLongDouble2BooleanTable implements LongDouble2BooleanTable, Immutable {
 
     private static final LongDouble2BooleanTable EMPTY = new ImmutableLongDouble2BooleanTable(new LongDouble2BooleanHashTable());
 

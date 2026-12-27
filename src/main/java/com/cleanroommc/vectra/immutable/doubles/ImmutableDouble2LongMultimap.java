@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.DoubleLongConsumer;
 import com.cleanroommc.vectra.api.function.DoubleLongPredicate;
 import com.cleanroommc.vectra.api.multimap.doubles.Double2LongMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongCollection;
 import com.cleanroommc.vectra.multimap.doubles.Double2LongListMultimap;
 import com.cleanroommc.vectra.multimap.doubles.Double2LongSetMultimap;
 
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDouble2LongMultimap implements Double2LongMultimap {
+public final class ImmutableDouble2LongMultimap implements Double2LongMultimap, Immutable {
 
     private static final Double2LongMultimap EMPTY = new ImmutableDouble2LongMultimap(new Double2LongListMultimap());
 

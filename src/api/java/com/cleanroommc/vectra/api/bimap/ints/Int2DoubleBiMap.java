@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.doubles.Double2IntBiMap;
 import com.cleanroommc.vectra.api.map.ints.Int2DoubleMap;
 import com.cleanroommc.vectra.bimap.ints.Int2DoubleHashBiMap;
@@ -179,6 +180,11 @@ public interface Int2DoubleBiMap extends Int2DoubleMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     double forcePut(int key, double value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

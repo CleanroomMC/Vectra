@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.api.text.Prefix2BooleanMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Prefix2BooleanArrayMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefix2BooleanMap implements Prefix2BooleanMap {
+public final class ImmutablePrefix2BooleanMap implements Prefix2BooleanMap, Immutable {
 
     private static final Prefix2BooleanMap EMPTY = new ImmutablePrefix2BooleanMap(new Prefix2BooleanArrayMap());
 

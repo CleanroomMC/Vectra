@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.chars.Char2IntBiMap;
 import com.cleanroommc.vectra.api.map.ints.Int2CharMap;
 import com.cleanroommc.vectra.bimap.ints.Int2CharHashBiMap;
@@ -178,6 +179,11 @@ public interface Int2CharBiMap extends Int2CharMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     char forcePut(int key, char value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

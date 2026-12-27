@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.LongCharToCharFunction;
 import com.cleanroommc.vectra.api.function.LongToCharFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2CharCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -28,7 +29,7 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableLong2CharMap implements Long2CharMap {
+public final class ImmutableLong2CharMap implements Long2CharMap, Immutable {
 
     private static final Long2CharMap EMPTY = new ImmutableLong2CharMap(new Long2CharHashMap());
 

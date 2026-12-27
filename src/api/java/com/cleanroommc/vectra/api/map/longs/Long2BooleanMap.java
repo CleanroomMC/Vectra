@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.longs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.LongBooleanConsumer;
@@ -522,6 +523,11 @@ public interface Long2BooleanMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Long, Boolean> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

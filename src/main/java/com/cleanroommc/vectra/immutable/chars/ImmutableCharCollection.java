@@ -9,11 +9,12 @@ import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.collection.chars.CharIterator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.chars.CharArrayList;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableCharCollection implements CharCollection {
+public final class ImmutableCharCollection implements CharCollection, Immutable {
 
     private static final CharCollection EMPTY = new ImmutableCharCollection(new CharArrayList());
 

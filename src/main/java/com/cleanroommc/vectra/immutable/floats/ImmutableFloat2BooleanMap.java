@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.FloatBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.FloatToBooleanFunction;
 import com.cleanroommc.vectra.api.map.floats.Float2BooleanCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2BooleanMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -29,7 +30,7 @@ import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableFloat2BooleanMap implements Float2BooleanMap {
+public final class ImmutableFloat2BooleanMap implements Float2BooleanMap, Immutable {
 
     private static final Float2BooleanMap EMPTY = new ImmutableFloat2BooleanMap(new Float2BooleanHashMap());
 

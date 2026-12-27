@@ -8,11 +8,12 @@ package com.cleanroommc.vectra.immutable.doubles;
 import com.cleanroommc.vectra.api.function.DoubleDoubleDoubleConsumer;
 import com.cleanroommc.vectra.api.table.doubles.DoubleDouble2DoubleTable;
 import com.cleanroommc.vectra.api.table.doubles.DoubleDouble2DoubleTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.doubles.DoubleDouble2DoubleHashTable;
 
 import java.util.function.DoubleBinaryOperator;
 
-public final class ImmutableDoubleDouble2DoubleTable implements DoubleDouble2DoubleTable {
+public final class ImmutableDoubleDouble2DoubleTable implements DoubleDouble2DoubleTable, Immutable {
 
     private static final DoubleDouble2DoubleTable EMPTY = new ImmutableDoubleDouble2DoubleTable(new DoubleDouble2DoubleHashTable());
 

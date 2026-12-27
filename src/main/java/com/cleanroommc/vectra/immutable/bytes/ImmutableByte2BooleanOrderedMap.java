@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ByteToBooleanFunction;
 import com.cleanroommc.vectra.api.map.bytes.Byte2BooleanCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2BooleanMap;
 import com.cleanroommc.vectra.api.map.bytes.Byte2BooleanOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.bytes.Byte2BooleanLinkedMap;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
-public final class ImmutableByte2BooleanOrderedMap implements Byte2BooleanOrderedMap {
+public final class ImmutableByte2BooleanOrderedMap implements Byte2BooleanOrderedMap, Immutable {
 
     private static final Byte2BooleanOrderedMap EMPTY = new ImmutableByte2BooleanOrderedMap(new Byte2BooleanLinkedMap());
 

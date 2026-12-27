@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.function.DoubleLongConsumer;
 import com.cleanroommc.vectra.api.function.DoubleLongPredicate;
@@ -591,6 +592,11 @@ public interface Double2LongMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Double, Long> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

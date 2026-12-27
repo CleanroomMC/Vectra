@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.floats.FloatIterator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.list.floats.FloatList;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.view.floats.FloatListView;
@@ -22,7 +23,7 @@ import java.util.Spliterator;
 import java.util.stream.DoubleStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableFloatList implements FloatList {
+public final class ImmutableFloatList implements FloatList, Immutable {
 
     public static final FloatList EMPTY = new ImmutableFloatList(SharedArrays.FLOATS_0);
 

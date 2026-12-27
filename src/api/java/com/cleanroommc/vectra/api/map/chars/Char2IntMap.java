@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharIntConsumer;
 import com.cleanroommc.vectra.api.function.CharIntPredicate;
@@ -589,6 +590,11 @@ public interface Char2IntMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Character, Integer> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

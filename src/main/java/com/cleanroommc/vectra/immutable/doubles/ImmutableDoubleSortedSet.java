@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.set.doubles.DoubleSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.doubles.DoubleTreeSet;
 
 import java.util.Collections;
@@ -17,7 +18,7 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDoubleSortedSet implements DoubleSortedSet {
+public final class ImmutableDoubleSortedSet implements DoubleSortedSet, Immutable {
 
     private final DoubleSortedSet delegate;
 

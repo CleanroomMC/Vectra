@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.text.Suffix2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2LongGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToLongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2LongMap implements Suffix2LongMap {
+public final class ImmutableSuffix2LongMap implements Suffix2LongMap, Immutable {
 
     private static final Suffix2LongMap EMPTY = new ImmutableSuffix2LongMap(new Suffix2LongGramMap());
 

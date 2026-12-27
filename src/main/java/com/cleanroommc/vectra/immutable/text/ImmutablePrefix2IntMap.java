@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.api.text.Prefix2IntMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Prefix2IntArrayMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefix2IntMap implements Prefix2IntMap {
+public final class ImmutablePrefix2IntMap implements Prefix2IntMap, Immutable {
 
     private static final Prefix2IntMap EMPTY = new ImmutablePrefix2IntMap(new Prefix2IntArrayMap());
 

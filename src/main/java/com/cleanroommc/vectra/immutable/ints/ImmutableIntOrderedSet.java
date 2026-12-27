@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.ints;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.set.ints.IntOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.ints.IntLinkedSet;
 
 import java.util.Collections;
@@ -16,7 +17,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-public final class ImmutableIntOrderedSet implements IntOrderedSet {
+public final class ImmutableIntOrderedSet implements IntOrderedSet, Immutable {
 
     private static final IntOrderedSet EMPTY = new ImmutableIntOrderedSet(new IntLinkedSet());
 

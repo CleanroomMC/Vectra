@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharShortConsumer;
 import com.cleanroommc.vectra.api.function.CharShortPredicate;
@@ -590,6 +591,11 @@ public interface Char2ShortMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Character, Short> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

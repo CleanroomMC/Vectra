@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ObjObjLongConsumer;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjObj2LongTable;
 import com.cleanroommc.vectra.table.objs.ObjObj2LongHashTable;
@@ -204,6 +205,11 @@ public interface ObjObj2LongTable<R, C> extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

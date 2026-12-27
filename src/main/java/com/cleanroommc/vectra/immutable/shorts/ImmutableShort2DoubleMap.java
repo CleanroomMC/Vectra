@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ShortDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.function.ShortToDoubleFunction;
 import com.cleanroommc.vectra.api.map.shorts.Short2DoubleCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -28,7 +29,7 @@ import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableShort2DoubleMap implements Short2DoubleMap {
+public final class ImmutableShort2DoubleMap implements Short2DoubleMap, Immutable {
 
     private static final Short2DoubleMap EMPTY = new ImmutableShort2DoubleMap(new Short2DoubleHashMap());
 

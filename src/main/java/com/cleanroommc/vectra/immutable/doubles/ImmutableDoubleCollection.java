@@ -7,13 +7,14 @@ package com.cleanroommc.vectra.immutable.doubles;
 
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.doubles.DoubleArrayList;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDoubleCollection implements DoubleCollection {
+public final class ImmutableDoubleCollection implements DoubleCollection, Immutable {
 
     private static final DoubleCollection EMPTY = new ImmutableDoubleCollection(new DoubleArrayList());
 

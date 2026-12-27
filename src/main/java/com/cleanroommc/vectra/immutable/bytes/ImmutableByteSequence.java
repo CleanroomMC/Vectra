@@ -10,11 +10,12 @@ import com.cleanroommc.vectra.api.collection.bytes.ByteIterator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.queue.bytes.ByteSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.bytes.ByteArrayDeque;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableByteSequence implements ByteSequence {
+public final class ImmutableByteSequence implements ByteSequence, Immutable {
 
     private static final ByteSequence EMPTY = new ImmutableByteSequence(new ByteArrayDeque());
 

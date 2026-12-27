@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.text.Prefix2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Prefix2LongArrayMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToLongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefix2LongMap implements Prefix2LongMap {
+public final class ImmutablePrefix2LongMap implements Prefix2LongMap, Immutable {
 
     private static final Prefix2LongMap EMPTY = new ImmutablePrefix2LongMap(new Prefix2LongArrayMap());
 

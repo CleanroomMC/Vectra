@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.list.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharBinaryOperator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
@@ -15,6 +16,7 @@ import com.cleanroommc.vectra.list.chars.StampedCharList;
 import com.cleanroommc.vectra.view.chars.ReversedCharList;
 
 import java.util.List;
+import java.util.RandomAccess;
 
 /**
  * Ordered, index-addressed {@link CharCollection}.
@@ -26,7 +28,7 @@ import java.util.List;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-public interface CharList extends CharCollection, Reversible<CharList> {
+public interface CharList extends CharCollection, Reversible<CharList>, RandomAccess {
 
     /**
      * Returns an unmodifiable list of {@code values}, as {@link List#of(Object[])} does.
@@ -367,6 +369,11 @@ public interface CharList extends CharCollection, Reversible<CharList> {
     @Override
     default CharList reversed() {
         return new ReversedCharList(this);
+    }
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.LIST;
     }
 
     @Override

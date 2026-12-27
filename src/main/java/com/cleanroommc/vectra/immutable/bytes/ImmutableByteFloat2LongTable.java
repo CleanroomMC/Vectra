@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ByteFloatLongConsumer;
 import com.cleanroommc.vectra.api.function.ByteFloatToLongFunction;
 import com.cleanroommc.vectra.api.table.bytes.ByteFloat2LongTable;
 import com.cleanroommc.vectra.api.table.bytes.ByteFloat2LongTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.bytes.ByteFloat2LongHashTable;
 
-public final class ImmutableByteFloat2LongTable implements ByteFloat2LongTable {
+public final class ImmutableByteFloat2LongTable implements ByteFloat2LongTable, Immutable {
 
     private static final ByteFloat2LongTable EMPTY = new ImmutableByteFloat2LongTable(new ByteFloat2LongHashTable());
 

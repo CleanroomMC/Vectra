@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.function.IntShortConsumer;
 import com.cleanroommc.vectra.api.function.IntShortPredicate;
@@ -589,6 +590,11 @@ public interface Int2ShortMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Integer, Short> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

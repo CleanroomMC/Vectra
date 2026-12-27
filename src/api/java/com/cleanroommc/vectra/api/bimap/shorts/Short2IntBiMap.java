@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.ints.Int2ShortBiMap;
 import com.cleanroommc.vectra.api.map.shorts.Short2IntMap;
 import com.cleanroommc.vectra.bimap.shorts.Short2IntHashBiMap;
@@ -178,6 +179,11 @@ public interface Short2IntBiMap extends Short2IntMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     int forcePut(short key, int value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

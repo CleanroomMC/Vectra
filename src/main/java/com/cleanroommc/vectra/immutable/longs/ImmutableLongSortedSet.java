@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.api.set.longs.LongSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.longs.LongTreeSet;
 
 import java.util.Collections;
@@ -17,7 +18,7 @@ import java.util.function.LongConsumer;
 import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 
-public final class ImmutableLongSortedSet implements LongSortedSet {
+public final class ImmutableLongSortedSet implements LongSortedSet, Immutable {
 
     private final LongSortedSet delegate;
 

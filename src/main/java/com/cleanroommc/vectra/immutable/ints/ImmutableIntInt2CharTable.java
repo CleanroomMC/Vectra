@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.function.IntIntCharConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToCharFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2CharTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2CharTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2CharHashTable;
 
 import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 
-public final class ImmutableIntInt2CharTable implements IntInt2CharTable {
+public final class ImmutableIntInt2CharTable implements IntInt2CharTable, Immutable {
 
     private static final IntInt2CharTable EMPTY = new ImmutableIntInt2CharTable(new IntInt2CharHashTable());
 

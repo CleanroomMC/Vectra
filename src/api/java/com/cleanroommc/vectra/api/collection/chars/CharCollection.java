@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharCollection;
@@ -273,6 +274,11 @@ public interface CharCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     char[] toCharArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

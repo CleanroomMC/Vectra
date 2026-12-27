@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ShortFloatCharConsumer;
 import com.cleanroommc.vectra.api.function.ShortFloatToCharFunction;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortFloat2CharTable;
@@ -187,6 +188,11 @@ public interface ShortFloat2CharTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

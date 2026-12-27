@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ByteLongToLongFunction;
 import com.cleanroommc.vectra.api.function.ByteToLongFunction;
 import com.cleanroommc.vectra.api.map.bytes.Byte2LongCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -32,7 +33,7 @@ import java.util.stream.StreamSupport;
 /**
  * Values sit densely in key order, and a 256-bit set of present keys ranks a key to its value.
  */
-public final class ImmutableByte2LongMap implements Byte2LongMap {
+public final class ImmutableByte2LongMap implements Byte2LongMap, Immutable {
 
     private static final Byte2LongMap EMPTY = new ImmutableByte2LongMap(new Byte2LongHashMap());
 

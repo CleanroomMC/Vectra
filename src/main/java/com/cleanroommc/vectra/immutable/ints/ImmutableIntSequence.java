@@ -8,13 +8,14 @@ package com.cleanroommc.vectra.immutable.ints;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.queue.ints.IntSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.ints.IntArrayDeque;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-public final class ImmutableIntSequence implements IntSequence {
+public final class ImmutableIntSequence implements IntSequence, Immutable {
 
     private static final IntSequence EMPTY = new ImmutableIntSequence(new IntArrayDeque());
 

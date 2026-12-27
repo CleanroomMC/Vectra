@@ -7,13 +7,14 @@ package com.cleanroommc.vectra.immutable.longs;
 
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.collection.longs.LongIterator;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.longs.LongArrayList;
 
 import java.util.function.LongConsumer;
 import java.util.function.LongPredicate;
 import java.util.stream.LongStream;
 
-public final class ImmutableLongCollection implements LongCollection {
+public final class ImmutableLongCollection implements LongCollection, Immutable {
 
     private static final LongCollection EMPTY = new ImmutableLongCollection(new LongArrayList());
 

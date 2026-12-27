@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ByteLongToLongFunction;
 import com.cleanroommc.vectra.api.function.ByteToLongFunction;
 import com.cleanroommc.vectra.api.map.bytes.Byte2LongCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.bytes.Byte2LongHashBiMap;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2ByteBiMap;
 
@@ -24,7 +25,7 @@ import java.util.function.LongUnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableByte2LongBiMap implements Byte2LongBiMap {
+public final class ImmutableByte2LongBiMap implements Byte2LongBiMap, Immutable {
 
     private static final Byte2LongBiMap EMPTY = new ImmutableByte2LongBiMap(new Byte2LongHashBiMap());
 

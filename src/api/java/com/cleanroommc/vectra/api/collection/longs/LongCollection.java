@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.longs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongCollection;
 import com.cleanroommc.vectra.list.longs.LongArrayList;
 import com.cleanroommc.vectra.set.longs.LongHashSet;
@@ -273,6 +274,11 @@ public interface LongCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     long[] toLongArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

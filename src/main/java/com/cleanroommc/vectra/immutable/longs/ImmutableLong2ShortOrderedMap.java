@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.map.longs.Long2ShortCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2ShortMap;
 import com.cleanroommc.vectra.api.map.longs.Long2ShortOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.longs.Long2ShortLinkedMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2ShortOrderedMap implements Long2ShortOrderedMap {
+public final class ImmutableLong2ShortOrderedMap implements Long2ShortOrderedMap, Immutable {
 
     private static final Long2ShortOrderedMap EMPTY = new ImmutableLong2ShortOrderedMap(new Long2ShortLinkedMap());
 

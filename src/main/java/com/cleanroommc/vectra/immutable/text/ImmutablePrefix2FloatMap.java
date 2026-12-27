@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToFloatFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.api.text.Prefix2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Prefix2FloatArrayMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutablePrefix2FloatMap implements Prefix2FloatMap {
+public final class ImmutablePrefix2FloatMap implements Prefix2FloatMap, Immutable {
 
     private static final Prefix2FloatMap EMPTY = new ImmutablePrefix2FloatMap(new Prefix2FloatArrayMap());
 

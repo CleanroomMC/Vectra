@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.shorts.Short2ByteBiMap;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ShortMap;
 import com.cleanroommc.vectra.bimap.bytes.Byte2ShortHashBiMap;
@@ -179,6 +180,11 @@ public interface Byte2ShortBiMap extends Byte2ShortMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     short forcePut(byte key, short value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

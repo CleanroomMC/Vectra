@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ShortObjPredicate;
 import com.cleanroommc.vectra.api.map.shorts.Short2ObjCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2ObjMap;
 import com.cleanroommc.vectra.api.map.shorts.Short2ObjSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.shorts.Short2ObjTreeMap;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.function.BiFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableShort2ObjSortedMap<V> implements Short2ObjSortedMap<V> {
+public final class ImmutableShort2ObjSortedMap<V> implements Short2ObjSortedMap<V>, Immutable {
 
     private final Short2ObjSortedMap<V> delegate;
 

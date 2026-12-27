@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ObjFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.ToFloatFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2FloatHashBiMap;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2ObjBiMap;
 
@@ -24,7 +25,7 @@ import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2FloatBiMap<K> implements Obj2FloatBiMap<K> {
+public final class ImmutableObj2FloatBiMap<K> implements Obj2FloatBiMap<K>, Immutable {
 
     private static final Obj2FloatBiMap<?> EMPTY = new ImmutableObj2FloatBiMap<>(new Obj2FloatHashBiMap<>());
 

@@ -9,11 +9,12 @@ import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.collection.shorts.ShortIterator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.shorts.ShortArrayList;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableShortCollection implements ShortCollection {
+public final class ImmutableShortCollection implements ShortCollection, Immutable {
 
     private static final ShortCollection EMPTY = new ImmutableShortCollection(new ShortArrayList());
 

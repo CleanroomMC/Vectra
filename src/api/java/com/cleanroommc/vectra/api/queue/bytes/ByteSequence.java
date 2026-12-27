@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteSequence;
 import com.cleanroommc.vectra.queue.bytes.ByteArrayDeque;
@@ -131,6 +132,11 @@ public interface ByteSequence extends ByteCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     byte removeLastByte();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

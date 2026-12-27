@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.FloatObjPredicate;
 import com.cleanroommc.vectra.api.map.floats.Float2ObjCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2ObjMap;
 import com.cleanroommc.vectra.api.map.floats.Float2ObjSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.floats.Float2ObjTreeMap;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.function.BiFunction;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutableFloat2ObjSortedMap<V> implements Float2ObjSortedMap<V> {
+public final class ImmutableFloat2ObjSortedMap<V> implements Float2ObjSortedMap<V>, Immutable {
 
     private final Float2ObjSortedMap<V> delegate;
 

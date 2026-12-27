@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
 import com.cleanroommc.vectra.api.map.doubles.Double2FloatCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -27,7 +28,7 @@ import java.util.Spliterator;
 import java.util.stream.DoubleStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableDouble2FloatMap implements Double2FloatMap {
+public final class ImmutableDouble2FloatMap implements Double2FloatMap, Immutable {
 
     private static final Double2FloatMap EMPTY = new ImmutableDouble2FloatMap(new Double2FloatHashMap());
 

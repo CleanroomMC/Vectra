@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.LongToBooleanFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2BooleanCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2BooleanMap;
 import com.cleanroommc.vectra.api.map.longs.Long2BooleanSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.longs.Long2BooleanTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2BooleanSortedMap implements Long2BooleanSortedMap {
+public final class ImmutableLong2BooleanSortedMap implements Long2BooleanSortedMap, Immutable {
 
     private final Long2BooleanSortedMap delegate;
 

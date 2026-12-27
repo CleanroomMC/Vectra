@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToCharFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.api.text.Suffix2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2CharGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2CharMap implements Suffix2CharMap {
+public final class ImmutableSuffix2CharMap implements Suffix2CharMap, Immutable {
 
     private static final Suffix2CharMap EMPTY = new ImmutableSuffix2CharMap(new Suffix2CharGramMap());
 

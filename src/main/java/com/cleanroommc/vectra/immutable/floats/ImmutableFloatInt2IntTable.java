@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.FloatIntIntConsumer;
 import com.cleanroommc.vectra.api.function.FloatIntToIntFunction;
 import com.cleanroommc.vectra.api.table.floats.FloatInt2IntTable;
 import com.cleanroommc.vectra.api.table.floats.FloatInt2IntTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.floats.FloatInt2IntHashTable;
 
-public final class ImmutableFloatInt2IntTable implements FloatInt2IntTable {
+public final class ImmutableFloatInt2IntTable implements FloatInt2IntTable, Immutable {
 
     private static final FloatInt2IntTable EMPTY = new ImmutableFloatInt2IntTable(new FloatInt2IntHashTable());
 

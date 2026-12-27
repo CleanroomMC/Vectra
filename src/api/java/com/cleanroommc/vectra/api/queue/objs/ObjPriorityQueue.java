@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjPriorityQueue;
 import com.cleanroommc.vectra.queue.objs.ObjHeapPriorityQueue;
@@ -114,6 +115,11 @@ public interface ObjPriorityQueue<E> extends ObjCollection<E> {
      * @return the comparator, or {@code null}
      */
     Comparator<? super E> comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

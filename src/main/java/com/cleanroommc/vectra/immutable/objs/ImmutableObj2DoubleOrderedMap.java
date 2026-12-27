@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.objs.Obj2DoubleLinkedMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2DoubleOrderedMap<K> implements Obj2DoubleOrderedMap<K> {
+public final class ImmutableObj2DoubleOrderedMap<K> implements Obj2DoubleOrderedMap<K>, Immutable {
 
     private static final Obj2DoubleOrderedMap<?> EMPTY = new ImmutableObj2DoubleOrderedMap<>(new Obj2DoubleLinkedMap<>());
 

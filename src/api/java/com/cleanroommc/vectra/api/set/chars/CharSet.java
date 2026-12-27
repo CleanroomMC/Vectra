@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.concurrent.chars.ConcurrentCharHashSet;
@@ -157,6 +158,11 @@ public interface CharSet extends CharCollection {
      * @return a boxing view of this set
      */
     Set<Character> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

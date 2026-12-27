@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.IntDoublePredicate;
 import com.cleanroommc.vectra.api.function.IntDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.ints.Int2DoubleCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.ints.Int2DoubleHashBiMap;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2IntBiMap;
 
@@ -24,7 +25,7 @@ import java.util.function.IntToDoubleFunction;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableInt2DoubleBiMap implements Int2DoubleBiMap {
+public final class ImmutableInt2DoubleBiMap implements Int2DoubleBiMap, Immutable {
 
     private static final Int2DoubleBiMap EMPTY = new ImmutableInt2DoubleBiMap(new Int2DoubleHashBiMap());
 

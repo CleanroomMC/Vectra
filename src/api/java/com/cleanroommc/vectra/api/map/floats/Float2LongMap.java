@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.floats;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatLongConsumer;
 import com.cleanroommc.vectra.api.function.FloatLongPredicate;
@@ -591,6 +592,11 @@ public interface Float2LongMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Float, Long> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.multimap.objs.Obj2IntMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntCollection;
 import com.cleanroommc.vectra.multimap.objs.Obj2IntListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2IntSetMultimap;
@@ -15,7 +16,7 @@ import com.cleanroommc.vectra.multimap.objs.Obj2IntSetMultimap;
 import java.util.function.ObjIntConsumer;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2IntMultimap<K> implements Obj2IntMultimap<K> {
+public final class ImmutableObj2IntMultimap<K> implements Obj2IntMultimap<K>, Immutable {
 
     private static final Obj2IntMultimap<?> EMPTY = new ImmutableObj2IntMultimap<>(new Obj2IntListMultimap<>());
 

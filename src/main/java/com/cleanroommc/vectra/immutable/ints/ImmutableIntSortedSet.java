@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.set.ints.IntSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.ints.IntTreeSet;
 
 import java.util.Collections;
@@ -17,7 +18,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-public final class ImmutableIntSortedSet implements IntSortedSet {
+public final class ImmutableIntSortedSet implements IntSortedSet, Immutable {
 
     private final IntSortedSet delegate;
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.ints.Int2ObjBiMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.bimap.objs.Obj2IntHashBiMap;
@@ -191,6 +192,11 @@ public interface Obj2IntBiMap<K> extends Obj2IntMap<K> {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     int forcePut(K key, int value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

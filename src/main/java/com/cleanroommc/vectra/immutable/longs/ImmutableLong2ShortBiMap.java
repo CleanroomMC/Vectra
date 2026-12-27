@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ShortBinaryOperator;
 import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.map.longs.Long2ShortCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2ShortMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.longs.Long2ShortHashBiMap;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2LongBiMap;
 
@@ -24,7 +25,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2ShortBiMap implements Long2ShortBiMap {
+public final class ImmutableLong2ShortBiMap implements Long2ShortBiMap, Immutable {
 
     private static final Long2ShortBiMap EMPTY = new ImmutableLong2ShortBiMap(new Long2ShortHashBiMap());
 

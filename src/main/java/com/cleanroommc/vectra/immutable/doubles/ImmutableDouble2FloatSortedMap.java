@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
 import com.cleanroommc.vectra.api.map.doubles.Double2FloatCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2FloatMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2FloatSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.doubles.Double2FloatTreeMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDouble2FloatSortedMap implements Double2FloatSortedMap {
+public final class ImmutableDouble2FloatSortedMap implements Double2FloatSortedMap, Immutable {
 
     private final Double2FloatSortedMap delegate;
 

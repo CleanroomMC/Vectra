@@ -10,13 +10,14 @@ import com.cleanroommc.vectra.api.collection.chars.CharIterator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.api.set.chars.CharOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.chars.CharLinkedSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-public final class ImmutableCharOrderedSet implements CharOrderedSet {
+public final class ImmutableCharOrderedSet implements CharOrderedSet, Immutable {
 
     private static final CharOrderedSet EMPTY = new ImmutableCharOrderedSet(new CharLinkedSet());
 

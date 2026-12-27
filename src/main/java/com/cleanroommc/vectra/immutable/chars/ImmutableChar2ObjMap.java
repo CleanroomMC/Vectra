@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.CharObjFunction;
 import com.cleanroommc.vectra.api.function.CharObjPredicate;
 import com.cleanroommc.vectra.api.map.chars.Char2ObjCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2ObjMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -27,7 +28,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableChar2ObjMap<V> implements Char2ObjMap<V> {
+public final class ImmutableChar2ObjMap<V> implements Char2ObjMap<V>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableChar2ObjMap EMPTY = new ImmutableChar2ObjMap(new Char2ObjHashMap<>());

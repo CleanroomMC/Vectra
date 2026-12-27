@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.text;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.text.SuffixSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.SuffixGramSet;
 
 import java.util.Collections;
@@ -16,7 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffixSet implements SuffixSet {
+public final class ImmutableSuffixSet implements SuffixSet, Immutable {
 
     private static final SuffixSet EMPTY = new ImmutableSuffixSet(new SuffixGramSet());
 

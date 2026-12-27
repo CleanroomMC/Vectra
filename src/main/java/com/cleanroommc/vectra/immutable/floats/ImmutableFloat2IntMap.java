@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.FloatIntToIntFunction;
 import com.cleanroommc.vectra.api.function.FloatToIntFunction;
 import com.cleanroommc.vectra.api.map.floats.Float2IntCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2IntMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -28,7 +29,7 @@ import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableFloat2IntMap implements Float2IntMap {
+public final class ImmutableFloat2IntMap implements Float2IntMap, Immutable {
 
     private static final Float2IntMap EMPTY = new ImmutableFloat2IntMap(new Float2IntHashMap());
 

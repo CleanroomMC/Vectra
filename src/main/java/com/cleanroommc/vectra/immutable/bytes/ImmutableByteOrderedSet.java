@@ -10,13 +10,14 @@ import com.cleanroommc.vectra.api.collection.bytes.ByteIterator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.set.bytes.ByteOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.bytes.ByteLinkedSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-public final class ImmutableByteOrderedSet implements ByteOrderedSet {
+public final class ImmutableByteOrderedSet implements ByteOrderedSet, Immutable {
 
     private static final ByteOrderedSet EMPTY = new ImmutableByteOrderedSet(new ByteLinkedSet());
 

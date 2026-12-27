@@ -10,11 +10,12 @@ import com.cleanroommc.vectra.api.collection.shorts.ShortIterator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.api.queue.shorts.ShortSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.shorts.ShortArrayDeque;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableShortSequence implements ShortSequence {
+public final class ImmutableShortSequence implements ShortSequence, Immutable {
 
     private static final ShortSequence EMPTY = new ImmutableShortSequence(new ShortArrayDeque());
 

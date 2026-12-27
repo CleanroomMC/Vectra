@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.list.booleans;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
@@ -15,6 +16,7 @@ import com.cleanroommc.vectra.list.booleans.StampedBooleanList;
 import com.cleanroommc.vectra.view.booleans.ReversedBooleanList;
 
 import java.util.List;
+import java.util.RandomAccess;
 
 /**
  * Ordered, index-addressed {@link BooleanCollection}.
@@ -26,7 +28,7 @@ import java.util.List;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-public interface BooleanList extends BooleanCollection, Reversible<BooleanList> {
+public interface BooleanList extends BooleanCollection, Reversible<BooleanList>, RandomAccess {
 
     /**
      * Returns an unmodifiable list of {@code values}, as {@link List#of(Object[])} does.
@@ -291,6 +293,11 @@ public interface BooleanList extends BooleanCollection, Reversible<BooleanList> 
     @Override
     default BooleanList reversed() {
         return new ReversedBooleanList(this);
+    }
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.LIST;
     }
 
     @Override

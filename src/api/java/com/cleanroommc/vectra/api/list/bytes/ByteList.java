@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.list.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
@@ -15,6 +16,7 @@ import com.cleanroommc.vectra.list.bytes.StampedByteList;
 import com.cleanroommc.vectra.view.bytes.ReversedByteList;
 
 import java.util.List;
+import java.util.RandomAccess;
 
 /**
  * Ordered, index-addressed {@link ByteCollection}.
@@ -26,7 +28,7 @@ import java.util.List;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
-public interface ByteList extends ByteCollection, Reversible<ByteList> {
+public interface ByteList extends ByteCollection, Reversible<ByteList>, RandomAccess {
 
     /**
      * Returns an unmodifiable list of {@code values}, as {@link List#of(Object[])} does.
@@ -367,6 +369,11 @@ public interface ByteList extends ByteCollection, Reversible<ByteList> {
     @Override
     default ByteList reversed() {
         return new ReversedByteList(this);
+    }
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.LIST;
     }
 
     @Override

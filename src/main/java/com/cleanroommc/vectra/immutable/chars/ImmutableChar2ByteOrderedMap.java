@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.CharToByteFunction;
 import com.cleanroommc.vectra.api.map.chars.Char2ByteCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2ByteMap;
 import com.cleanroommc.vectra.api.map.chars.Char2ByteOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.chars.Char2ByteLinkedMap;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
-public final class ImmutableChar2ByteOrderedMap implements Char2ByteOrderedMap {
+public final class ImmutableChar2ByteOrderedMap implements Char2ByteOrderedMap, Immutable {
 
     private static final Char2ByteOrderedMap EMPTY = new ImmutableChar2ByteOrderedMap(new Char2ByteLinkedMap());
 

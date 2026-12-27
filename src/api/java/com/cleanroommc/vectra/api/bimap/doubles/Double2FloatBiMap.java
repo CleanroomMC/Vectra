@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.floats.Float2DoubleBiMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2FloatMap;
 import com.cleanroommc.vectra.bimap.doubles.Double2FloatHashBiMap;
@@ -179,6 +180,11 @@ public interface Double2FloatBiMap extends Double2FloatMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     float forcePut(double key, float value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

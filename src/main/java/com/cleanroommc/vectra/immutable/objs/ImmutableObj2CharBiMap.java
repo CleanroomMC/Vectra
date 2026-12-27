@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ObjCharToCharFunction;
 import com.cleanroommc.vectra.api.function.ToCharFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2CharHashBiMap;
 import com.cleanroommc.vectra.immutable.chars.ImmutableChar2ObjBiMap;
 
@@ -24,7 +25,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2CharBiMap<K> implements Obj2CharBiMap<K> {
+public final class ImmutableObj2CharBiMap<K> implements Obj2CharBiMap<K>, Immutable {
 
     private static final Obj2CharBiMap<?> EMPTY = new ImmutableObj2CharBiMap<>(new Obj2CharHashBiMap<>());
 

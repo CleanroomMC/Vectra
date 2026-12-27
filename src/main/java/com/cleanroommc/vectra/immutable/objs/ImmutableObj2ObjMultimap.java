@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.multimap.objs.Obj2ObjMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.multimap.objs.Obj2ObjListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2ObjSetMultimap;
 
@@ -14,7 +15,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2ObjMultimap<K, V> implements Obj2ObjMultimap<K, V> {
+public final class ImmutableObj2ObjMultimap<K, V> implements Obj2ObjMultimap<K, V>, Immutable {
 
     private static final Obj2ObjMultimap<?, ?> EMPTY = new ImmutableObj2ObjMultimap<>(new Obj2ObjListMultimap<>());
 

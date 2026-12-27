@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.FloatFloatCharConsumer;
 import com.cleanroommc.vectra.api.function.FloatFloatToCharFunction;
 import com.cleanroommc.vectra.api.table.floats.FloatFloat2CharTable;
 import com.cleanroommc.vectra.api.table.floats.FloatFloat2CharTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.floats.FloatFloat2CharHashTable;
 
-public final class ImmutableFloatFloat2CharTable implements FloatFloat2CharTable {
+public final class ImmutableFloatFloat2CharTable implements FloatFloat2CharTable, Immutable {
 
     private static final FloatFloat2CharTable EMPTY = new ImmutableFloatFloat2CharTable(new FloatFloat2CharHashTable());
 

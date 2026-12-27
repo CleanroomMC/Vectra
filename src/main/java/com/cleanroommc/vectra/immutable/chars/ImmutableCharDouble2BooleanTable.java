@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.CharDoubleBooleanConsumer;
 import com.cleanroommc.vectra.api.function.CharDoubleToBooleanFunction;
 import com.cleanroommc.vectra.api.table.chars.CharDouble2BooleanTable;
 import com.cleanroommc.vectra.api.table.chars.CharDouble2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.chars.CharDouble2BooleanHashTable;
 
-public final class ImmutableCharDouble2BooleanTable implements CharDouble2BooleanTable {
+public final class ImmutableCharDouble2BooleanTable implements CharDouble2BooleanTable, Immutable {
 
     private static final CharDouble2BooleanTable EMPTY = new ImmutableCharDouble2BooleanTable(new CharDouble2BooleanHashTable());
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoublePriorityQueue;
@@ -102,6 +103,11 @@ public interface DoublePriorityQueue extends DoubleCollection {
      * @return the comparator, or {@code null}
      */
     DoubleComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.ShortToIntFunction;
 import com.cleanroommc.vectra.api.map.shorts.Short2IntCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2IntMap;
 import com.cleanroommc.vectra.api.map.shorts.Short2IntOrderedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.shorts.Short2IntLinkedMap;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
-public final class ImmutableShort2IntOrderedMap implements Short2IntOrderedMap {
+public final class ImmutableShort2IntOrderedMap implements Short2IntOrderedMap, Immutable {
 
     private static final Short2IntOrderedMap EMPTY = new ImmutableShort2IntOrderedMap(new Short2IntLinkedMap());
 

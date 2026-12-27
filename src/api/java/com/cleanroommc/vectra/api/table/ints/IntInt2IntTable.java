@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.ints;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.IntIntIntConsumer;
 import com.cleanroommc.vectra.concurrent.ints.ConcurrentIntInt2IntHashTable;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntInt2IntTable;
@@ -209,6 +210,11 @@ public interface IntInt2IntTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

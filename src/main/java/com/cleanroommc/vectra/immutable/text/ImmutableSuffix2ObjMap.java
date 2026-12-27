@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.text;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.text.Suffix2ObjMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2ObjGramMap;
 
 import java.util.Collections;
@@ -18,7 +19,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2ObjMap<V> implements Suffix2ObjMap<V> {
+public final class ImmutableSuffix2ObjMap<V> implements Suffix2ObjMap<V>, Immutable {
 
     private static final Suffix2ObjMap<?> EMPTY = new ImmutableSuffix2ObjMap<>(new Suffix2ObjGramMap<>());
 

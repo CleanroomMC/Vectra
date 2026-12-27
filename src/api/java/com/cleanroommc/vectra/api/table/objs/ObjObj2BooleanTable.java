@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ObjObjBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ToBooleanBiFunction;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjObj2BooleanTable;
@@ -209,6 +210,11 @@ public interface ObjObj2BooleanTable<R, C> extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

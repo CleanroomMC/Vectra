@@ -10,11 +10,12 @@ import com.cleanroommc.vectra.api.collection.booleans.BooleanIterator;
 import com.cleanroommc.vectra.api.function.BooleanConsumer;
 import com.cleanroommc.vectra.api.function.BooleanPredicate;
 import com.cleanroommc.vectra.api.queue.booleans.BooleanSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.booleans.BooleanArrayDeque;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableBooleanSequence implements BooleanSequence {
+public final class ImmutableBooleanSequence implements BooleanSequence, Immutable {
 
     private static final BooleanSequence EMPTY = new ImmutableBooleanSequence(new BooleanArrayDeque());
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2LongBiMap;
 import com.cleanroommc.vectra.api.map.longs.Long2ObjMap;
 import com.cleanroommc.vectra.bimap.longs.Long2ObjHashBiMap;
@@ -191,6 +192,11 @@ public interface Long2ObjBiMap<V> extends Long2ObjMap<V> {
      * @return the previous value of {@code key}, or {@code null} if there was none
      */
     V forcePut(long key, V value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

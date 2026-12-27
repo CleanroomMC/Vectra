@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.shorts.ShortIterator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.api.set.shorts.ShortSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -23,7 +24,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableShortSet implements ShortSet {
+public final class ImmutableShortSet implements ShortSet, Immutable {
 
     public static final ShortSet EMPTY = new ImmutableShortSet(new ShortHashSet());
 

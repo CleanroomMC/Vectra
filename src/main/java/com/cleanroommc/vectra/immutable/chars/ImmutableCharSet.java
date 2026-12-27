@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.collection.chars.CharIterator;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.api.set.chars.CharSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -23,7 +24,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableCharSet implements CharSet {
+public final class ImmutableCharSet implements CharSet, Immutable {
 
     public static final CharSet EMPTY = new ImmutableCharSet(new CharHashSet());
 

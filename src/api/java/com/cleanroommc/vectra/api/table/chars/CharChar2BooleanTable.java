@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.CharCharBooleanConsumer;
 import com.cleanroommc.vectra.api.function.CharCharToBooleanFunction;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharChar2BooleanTable;
@@ -192,6 +193,11 @@ public interface CharChar2BooleanTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

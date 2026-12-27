@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableBytePriorityQueue;
@@ -102,6 +103,11 @@ public interface BytePriorityQueue extends ByteCollection {
      * @return the comparator, or {@code null}
      */
     ByteComparator comparator();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.PRIORITY_QUEUE;
+    }
 
     @Override
     default Type jdkEquivalent() {

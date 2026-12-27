@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.CharIntByteConsumer;
 import com.cleanroommc.vectra.api.function.CharIntToByteFunction;
 import com.cleanroommc.vectra.api.table.chars.CharInt2ByteTable;
 import com.cleanroommc.vectra.api.table.chars.CharInt2ByteTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.chars.CharInt2ByteHashTable;
 
-public final class ImmutableCharInt2ByteTable implements CharInt2ByteTable {
+public final class ImmutableCharInt2ByteTable implements CharInt2ByteTable, Immutable {
 
     private static final CharInt2ByteTable EMPTY = new ImmutableCharInt2ByteTable(new CharInt2ByteHashTable());
 

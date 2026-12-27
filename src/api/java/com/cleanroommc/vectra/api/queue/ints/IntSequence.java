@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntSequence;
 import com.cleanroommc.vectra.queue.ints.IntArrayDeque;
@@ -131,6 +132,11 @@ public interface IntSequence extends IntCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     int removeLastInt();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

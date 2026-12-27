@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ByteCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ByteMap;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ByteSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.bytes.Byte2ByteTreeMap;
 
 import java.util.Collections;
@@ -20,7 +21,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
-public final class ImmutableByte2ByteSortedMap implements Byte2ByteSortedMap {
+public final class ImmutableByte2ByteSortedMap implements Byte2ByteSortedMap, Immutable {
 
     private final Byte2ByteSortedMap delegate;
 

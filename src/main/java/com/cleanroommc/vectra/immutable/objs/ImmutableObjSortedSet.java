@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.objs.ObjTreeSet;
 
 import java.util.Collections;
@@ -17,7 +18,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class ImmutableObjSortedSet<E> implements ObjSortedSet<E> {
+public final class ImmutableObjSortedSet<E> implements ObjSortedSet<E>, Immutable {
 
     private final ObjSortedSet<E> delegate;
 

@@ -9,12 +9,13 @@ import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.IntIntConsumer;
 import com.cleanroommc.vectra.api.function.IntIntPredicate;
 import com.cleanroommc.vectra.api.multimap.ints.Int2IntMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.multimap.ints.Int2IntListMultimap;
 import com.cleanroommc.vectra.multimap.ints.Int2IntSetMultimap;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableInt2IntMultimap implements Int2IntMultimap {
+public final class ImmutableInt2IntMultimap implements Int2IntMultimap, Immutable {
 
     private static final Int2IntMultimap EMPTY = new ImmutableInt2IntMultimap(new Int2IntListMultimap());
 

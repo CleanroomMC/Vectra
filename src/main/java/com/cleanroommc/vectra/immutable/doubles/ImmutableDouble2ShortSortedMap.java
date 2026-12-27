@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.map.doubles.Double2ShortCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2ShortMap;
 import com.cleanroommc.vectra.api.map.doubles.Double2ShortSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.doubles.Double2ShortTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableDouble2ShortSortedMap implements Double2ShortSortedMap {
+public final class ImmutableDouble2ShortSortedMap implements Double2ShortSortedMap, Immutable {
 
     private final Double2ShortSortedMap delegate;
 

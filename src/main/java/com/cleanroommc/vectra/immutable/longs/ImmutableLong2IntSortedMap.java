@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.LongIntToIntFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2IntCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2IntMap;
 import com.cleanroommc.vectra.api.map.longs.Long2IntSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.longs.Long2IntTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.function.LongToIntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2IntSortedMap implements Long2IntSortedMap {
+public final class ImmutableLong2IntSortedMap implements Long2IntSortedMap, Immutable {
 
     private final Long2IntSortedMap delegate;
 

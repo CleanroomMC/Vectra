@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.multimap.objs.Obj2LongMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongCollection;
 import com.cleanroommc.vectra.multimap.objs.Obj2LongListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2LongSetMultimap;
@@ -15,7 +16,7 @@ import com.cleanroommc.vectra.multimap.objs.Obj2LongSetMultimap;
 import java.util.function.ObjLongConsumer;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2LongMultimap<K> implements Obj2LongMultimap<K> {
+public final class ImmutableObj2LongMultimap<K> implements Obj2LongMultimap<K>, Immutable {
 
     private static final Obj2LongMultimap<?> EMPTY = new ImmutableObj2LongMultimap<>(new Obj2LongListMultimap<>());
 

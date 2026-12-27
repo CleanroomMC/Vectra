@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.LongObjLongConsumer;
 import com.cleanroommc.vectra.api.function.LongObjToLongFunction;
 import com.cleanroommc.vectra.api.table.longs.LongObj2LongTable;
 import com.cleanroommc.vectra.api.table.longs.LongObj2LongTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.longs.LongObj2LongHashTable;
 
-public final class ImmutableLongObj2LongTable<C> implements LongObj2LongTable<C> {
+public final class ImmutableLongObj2LongTable<C> implements LongObj2LongTable<C>, Immutable {
 
     private static final LongObj2LongTable<?> EMPTY = new ImmutableLongObj2LongTable<>(new LongObj2LongHashTable<>());
 

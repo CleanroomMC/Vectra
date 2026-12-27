@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.concurrent.shorts.ConcurrentShortHashSet;
@@ -157,6 +158,11 @@ public interface ShortSet extends ShortCollection {
      * @return a boxing view of this set
      */
     Set<Short> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

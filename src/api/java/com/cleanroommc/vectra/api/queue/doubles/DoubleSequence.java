@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleSequence;
 import com.cleanroommc.vectra.queue.doubles.DoubleArrayDeque;
@@ -131,6 +132,11 @@ public interface DoubleSequence extends DoubleCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     double removeLastDouble();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

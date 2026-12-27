@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.function.ObjCharPredicate;
 import com.cleanroommc.vectra.api.multimap.objs.Obj2CharMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharCollection;
 import com.cleanroommc.vectra.multimap.objs.Obj2CharListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2CharSetMultimap;
 
 import java.util.stream.Stream;
 
-public final class ImmutableObj2CharMultimap<K> implements Obj2CharMultimap<K> {
+public final class ImmutableObj2CharMultimap<K> implements Obj2CharMultimap<K>, Immutable {
 
     private static final Obj2CharMultimap<?> EMPTY = new ImmutableObj2CharMultimap<>(new Obj2CharListMultimap<>());
 

@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.DoubleDoubleConsumer;
 import com.cleanroommc.vectra.api.function.DoubleDoublePredicate;
 import com.cleanroommc.vectra.api.map.doubles.Double2DoubleCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.doubles.Double2DoubleHashBiMap;
 
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.function.DoubleBinaryOperator;
 import java.util.function.DoubleUnaryOperator;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDouble2DoubleBiMap implements Double2DoubleBiMap {
+public final class ImmutableDouble2DoubleBiMap implements Double2DoubleBiMap, Immutable {
 
     private static final Double2DoubleBiMap EMPTY = new ImmutableDouble2DoubleBiMap(new Double2DoubleHashBiMap());
 

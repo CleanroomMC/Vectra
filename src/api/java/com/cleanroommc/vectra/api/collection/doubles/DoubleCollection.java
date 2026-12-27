@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleCollection;
 import com.cleanroommc.vectra.list.doubles.DoubleArrayList;
 import com.cleanroommc.vectra.set.doubles.DoubleHashSet;
@@ -273,6 +274,11 @@ public interface DoubleCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     double[] toDoubleArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

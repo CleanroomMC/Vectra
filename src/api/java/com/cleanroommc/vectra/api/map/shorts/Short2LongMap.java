@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.api.function.ShortLongConsumer;
 import com.cleanroommc.vectra.api.function.ShortLongPredicate;
@@ -591,6 +592,11 @@ public interface Short2LongMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Short, Long> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

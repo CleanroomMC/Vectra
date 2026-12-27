@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.ByteFloatBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ByteFloatToBooleanFunction;
 import com.cleanroommc.vectra.api.table.bytes.ByteFloat2BooleanTable;
 import com.cleanroommc.vectra.api.table.bytes.ByteFloat2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.bytes.ByteFloat2BooleanHashTable;
 
-public final class ImmutableByteFloat2BooleanTable implements ByteFloat2BooleanTable {
+public final class ImmutableByteFloat2BooleanTable implements ByteFloat2BooleanTable, Immutable {
 
     private static final ByteFloat2BooleanTable EMPTY = new ImmutableByteFloat2BooleanTable(new ByteFloat2BooleanHashTable());
 

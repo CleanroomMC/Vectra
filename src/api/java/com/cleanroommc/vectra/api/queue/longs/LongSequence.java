@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.queue.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongSequence;
 import com.cleanroommc.vectra.queue.longs.LongArrayDeque;
@@ -131,6 +132,11 @@ public interface LongSequence extends LongCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     long removeLastLong();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SEQUENCE;
+    }
 
     @Override
     default Type jdkEquivalent() {

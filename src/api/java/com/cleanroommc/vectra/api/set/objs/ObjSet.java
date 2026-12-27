@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentObjHashSet;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentWeakObjHashSet;
@@ -349,6 +350,11 @@ public interface ObjSet<E> extends ObjCollection<E> {
      * @return a view of this set
      */
     Set<E> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

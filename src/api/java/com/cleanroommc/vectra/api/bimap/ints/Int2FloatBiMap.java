@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.floats.Float2IntBiMap;
 import com.cleanroommc.vectra.api.map.ints.Int2FloatMap;
 import com.cleanroommc.vectra.bimap.ints.Int2FloatHashBiMap;
@@ -178,6 +179,11 @@ public interface Int2FloatBiMap extends Int2FloatMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     float forcePut(int key, float value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

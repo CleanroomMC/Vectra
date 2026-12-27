@@ -11,11 +11,12 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.queue.bytes.BytePriorityQueue;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.bytes.ByteHeapPriorityQueue;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableBytePriorityQueue implements BytePriorityQueue {
+public final class ImmutableBytePriorityQueue implements BytePriorityQueue, Immutable {
 
     private final BytePriorityQueue delegate;
 

@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.function.IntIntShortConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToShortFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ShortTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ShortTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2ShortHashTable;
 
 import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 
-public final class ImmutableIntInt2ShortTable implements IntInt2ShortTable {
+public final class ImmutableIntInt2ShortTable implements IntInt2ShortTable, Immutable {
 
     private static final IntInt2ShortTable EMPTY = new ImmutableIntInt2ShortTable(new IntInt2ShortHashTable());
 

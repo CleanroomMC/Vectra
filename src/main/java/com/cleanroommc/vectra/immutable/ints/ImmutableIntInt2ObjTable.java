@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntFunction;
 import com.cleanroommc.vectra.api.function.IntIntObjConsumer;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ObjTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ObjTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.table.ints.IntInt2ObjHashTable;
 
@@ -16,7 +17,7 @@ import java.util.IntSummaryStatistics;
 import java.util.NoSuchElementException;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableIntInt2ObjTable<V> implements IntInt2ObjTable<V> {
+public final class ImmutableIntInt2ObjTable<V> implements IntInt2ObjTable<V>, Immutable {
 
     private static final IntInt2ObjTable<?> EMPTY = new ImmutableIntInt2ObjTable<>(new IntInt2ObjHashTable<>());
 

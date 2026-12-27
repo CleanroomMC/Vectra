@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.ObjByteToByteFunction;
 import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2ByteHashBiMap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2ObjBiMap;
 
@@ -24,7 +25,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2ByteBiMap<K> implements Obj2ByteBiMap<K> {
+public final class ImmutableObj2ByteBiMap<K> implements Obj2ByteBiMap<K>, Immutable {
 
     private static final Obj2ByteBiMap<?> EMPTY = new ImmutableObj2ByteBiMap<>(new Obj2ByteHashBiMap<>());
 

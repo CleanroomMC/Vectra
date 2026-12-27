@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.DoubleObjCharConsumer;
 import com.cleanroommc.vectra.api.function.DoubleObjToCharFunction;
 import com.cleanroommc.vectra.api.table.doubles.DoubleObj2CharTable;
 import com.cleanroommc.vectra.api.table.doubles.DoubleObj2CharTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.doubles.DoubleObj2CharHashTable;
 
-public final class ImmutableDoubleObj2CharTable<C> implements DoubleObj2CharTable<C> {
+public final class ImmutableDoubleObj2CharTable<C> implements DoubleObj2CharTable<C>, Immutable {
 
     private static final DoubleObj2CharTable<?> EMPTY = new ImmutableDoubleObj2CharTable<>(new DoubleObj2CharHashTable<>());
 

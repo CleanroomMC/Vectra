@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.immutable.doubles;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
 import com.cleanroommc.vectra.api.set.doubles.DoubleSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -23,7 +24,7 @@ import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableDoubleSet implements DoubleSet {
+public final class ImmutableDoubleSet implements DoubleSet, Immutable {
 
     public static final DoubleSet EMPTY = new ImmutableDoubleSet(new DoubleHashSet());
 

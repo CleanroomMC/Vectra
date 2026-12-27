@@ -15,6 +15,7 @@ import com.cleanroommc.vectra.api.function.FloatToBooleanFunction;
 import com.cleanroommc.vectra.api.map.floats.Float2BooleanCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2BooleanMap;
 import com.cleanroommc.vectra.api.map.floats.Float2BooleanSortedMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.map.floats.Float2BooleanTreeMap;
 
 import java.util.Collections;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
-public final class ImmutableFloat2BooleanSortedMap implements Float2BooleanSortedMap {
+public final class ImmutableFloat2BooleanSortedMap implements Float2BooleanSortedMap, Immutable {
 
     private final Float2BooleanSortedMap delegate;
 

@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.LongFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.LongToFloatFunction;
 import com.cleanroommc.vectra.api.map.longs.Long2FloatCursor;
 import com.cleanroommc.vectra.api.map.longs.Long2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -28,7 +29,7 @@ import java.util.stream.DoubleStream;
 import java.util.stream.LongStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableLong2FloatMap implements Long2FloatMap {
+public final class ImmutableLong2FloatMap implements Long2FloatMap, Immutable {
 
     private static final Long2FloatMap EMPTY = new ImmutableLong2FloatMap(new Long2FloatHashMap());
 

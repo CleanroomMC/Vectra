@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -25,7 +26,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V> {
+public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2ObjMap EMPTY = new ImmutableObj2ObjMap(new Obj2ObjHashMap<>());

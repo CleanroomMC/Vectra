@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.DoubleLongPredicate;
 import com.cleanroommc.vectra.api.function.DoubleLongToLongFunction;
 import com.cleanroommc.vectra.api.map.doubles.Double2LongCursor;
 import com.cleanroommc.vectra.api.map.doubles.Double2LongMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.doubles.Double2LongHashBiMap;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2DoubleBiMap;
 
@@ -24,7 +25,7 @@ import java.util.function.LongUnaryOperator;
 import java.util.stream.DoubleStream;
 import java.util.stream.LongStream;
 
-public final class ImmutableDouble2LongBiMap implements Double2LongBiMap {
+public final class ImmutableDouble2LongBiMap implements Double2LongBiMap, Immutable {
 
     private static final Double2LongBiMap EMPTY = new ImmutableDouble2LongBiMap(new Double2LongHashBiMap());
 

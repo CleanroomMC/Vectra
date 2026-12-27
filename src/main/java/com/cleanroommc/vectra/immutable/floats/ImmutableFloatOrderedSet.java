@@ -10,13 +10,14 @@ import com.cleanroommc.vectra.api.collection.floats.FloatIterator;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.set.floats.FloatOrderedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.floats.FloatLinkedSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableFloatOrderedSet implements FloatOrderedSet {
+public final class ImmutableFloatOrderedSet implements FloatOrderedSet, Immutable {
 
     private static final FloatOrderedSet EMPTY = new ImmutableFloatOrderedSet(new FloatLinkedSet());
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.concurrent.bytes.ConcurrentByteHashSet;
@@ -157,6 +158,11 @@ public interface ByteSet extends ByteCollection {
      * @return a boxing view of this set
      */
     Set<Byte> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

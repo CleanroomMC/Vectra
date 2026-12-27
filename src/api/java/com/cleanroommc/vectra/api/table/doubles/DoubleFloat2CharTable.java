@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleFloatCharConsumer;
 import com.cleanroommc.vectra.api.function.DoubleFloatToCharFunction;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleFloat2CharTable;
@@ -187,6 +188,11 @@ public interface DoubleFloat2CharTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

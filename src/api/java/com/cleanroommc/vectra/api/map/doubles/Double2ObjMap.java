@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.map.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.function.DoubleObjConsumer;
 import com.cleanroommc.vectra.api.function.DoubleObjFunction;
@@ -480,6 +481,11 @@ public interface Double2ObjMap<V> extends Vectra {
      * @return a boxing view of this map
      */
     Map<Double, V> asMap();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MAP;
+    }
 
     @Override
     default Type jdkEquivalent() {

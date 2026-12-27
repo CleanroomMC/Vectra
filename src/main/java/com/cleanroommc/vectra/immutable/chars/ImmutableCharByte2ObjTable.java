@@ -9,9 +9,10 @@ import com.cleanroommc.vectra.api.function.CharByteFunction;
 import com.cleanroommc.vectra.api.function.CharByteObjConsumer;
 import com.cleanroommc.vectra.api.table.chars.CharByte2ObjTable;
 import com.cleanroommc.vectra.api.table.chars.CharByte2ObjTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.chars.CharByte2ObjHashTable;
 
-public final class ImmutableCharByte2ObjTable<V> implements CharByte2ObjTable<V> {
+public final class ImmutableCharByte2ObjTable<V> implements CharByte2ObjTable<V>, Immutable {
 
     private static final CharByte2ObjTable<?> EMPTY = new ImmutableCharByte2ObjTable<>(new CharByte2ObjHashTable<>());
 

@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ToShortFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
 import com.cleanroommc.vectra.api.text.Suffix2ShortMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.text.Suffix2ShortGramMap;
 
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class ImmutableSuffix2ShortMap implements Suffix2ShortMap {
+public final class ImmutableSuffix2ShortMap implements Suffix2ShortMap, Immutable {
 
     private static final Suffix2ShortMap EMPTY = new ImmutableSuffix2ShortMap(new Suffix2ShortGramMap());
 

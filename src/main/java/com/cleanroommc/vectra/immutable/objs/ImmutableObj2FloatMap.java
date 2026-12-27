@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ObjFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.ToFloatFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2FloatMap<K> implements Obj2FloatMap<K> {
+public final class ImmutableObj2FloatMap<K> implements Obj2FloatMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2FloatMap EMPTY = new ImmutableObj2FloatMap(new Obj2FloatHashMap<>());

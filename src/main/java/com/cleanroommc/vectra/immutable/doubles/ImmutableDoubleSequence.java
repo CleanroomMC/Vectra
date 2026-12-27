@@ -8,13 +8,14 @@ package com.cleanroommc.vectra.immutable.doubles;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleIterator;
 import com.cleanroommc.vectra.api.queue.doubles.DoubleSequence;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.queue.doubles.DoubleArrayDeque;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
 
-public final class ImmutableDoubleSequence implements DoubleSequence {
+public final class ImmutableDoubleSequence implements DoubleSequence, Immutable {
 
     private static final DoubleSequence EMPTY = new ImmutableDoubleSequence(new DoubleArrayDeque());
 

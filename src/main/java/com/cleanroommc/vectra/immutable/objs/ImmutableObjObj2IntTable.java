@@ -8,11 +8,12 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.function.ObjObjIntConsumer;
 import com.cleanroommc.vectra.api.table.objs.ObjObj2IntTable;
 import com.cleanroommc.vectra.api.table.objs.ObjObj2IntTableCursor;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.table.objs.ObjObj2IntHashTable;
 
 import java.util.function.ToIntBiFunction;
 
-public final class ImmutableObjObj2IntTable<R, C> implements ObjObj2IntTable<R, C> {
+public final class ImmutableObjObj2IntTable<R, C> implements ObjObj2IntTable<R, C>, Immutable {
 
     private static final ObjObj2IntTable<?, ?> EMPTY = new ImmutableObjObj2IntTable<>(new ObjObj2IntHashTable<>());
 

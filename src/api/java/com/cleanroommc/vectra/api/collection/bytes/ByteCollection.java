@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteCollection;
@@ -273,6 +274,11 @@ public interface ByteCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     byte[] toByteArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

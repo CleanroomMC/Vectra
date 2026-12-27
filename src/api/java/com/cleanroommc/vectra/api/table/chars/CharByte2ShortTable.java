@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.CharByteShortConsumer;
 import com.cleanroommc.vectra.api.function.CharByteToShortFunction;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharByte2ShortTable;
@@ -187,6 +188,11 @@ public interface CharByte2ShortTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

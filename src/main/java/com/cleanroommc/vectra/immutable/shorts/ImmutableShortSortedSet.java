@@ -11,13 +11,14 @@ import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.api.set.shorts.ShortSortedSet;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.set.shorts.ShortTreeSet;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-public final class ImmutableShortSortedSet implements ShortSortedSet {
+public final class ImmutableShortSortedSet implements ShortSortedSet, Immutable {
 
     private final ShortSortedSet delegate;
 

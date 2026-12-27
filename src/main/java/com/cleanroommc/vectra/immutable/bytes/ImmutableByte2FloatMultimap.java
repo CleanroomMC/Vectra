@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.ByteFloatConsumer;
 import com.cleanroommc.vectra.api.function.ByteFloatPredicate;
 import com.cleanroommc.vectra.api.multimap.bytes.Byte2FloatMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatCollection;
 import com.cleanroommc.vectra.multimap.bytes.Byte2FloatListMultimap;
 import com.cleanroommc.vectra.multimap.bytes.Byte2FloatSetMultimap;
 
 import java.util.stream.IntStream;
 
-public final class ImmutableByte2FloatMultimap implements Byte2FloatMultimap {
+public final class ImmutableByte2FloatMultimap implements Byte2FloatMultimap, Immutable {
 
     private static final Byte2FloatMultimap EMPTY = new ImmutableByte2FloatMultimap(new Byte2FloatListMultimap());
 

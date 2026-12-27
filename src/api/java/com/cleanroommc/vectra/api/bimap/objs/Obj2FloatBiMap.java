@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.bimap.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.bimap.floats.Float2ObjBiMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.bimap.objs.Obj2FloatHashBiMap;
@@ -191,6 +192,11 @@ public interface Obj2FloatBiMap<K> extends Obj2FloatMap<K> {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     float forcePut(K key, float value);
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.BIMAP;
+    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

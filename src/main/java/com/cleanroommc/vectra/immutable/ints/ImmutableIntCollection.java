@@ -7,13 +7,14 @@ package com.cleanroommc.vectra.immutable.ints;
 
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.list.ints.IntArrayList;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-public final class ImmutableIntCollection implements IntCollection {
+public final class ImmutableIntCollection implements IntCollection, Immutable {
 
     private static final IntCollection EMPTY = new ImmutableIntCollection(new IntArrayList());
 

@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 @SuppressWarnings("unchecked")
-public final class ImmutableObj2DoubleMap<K> implements Obj2DoubleMap<K> {
+public final class ImmutableObj2DoubleMap<K> implements Obj2DoubleMap<K>, Immutable {
 
     @SuppressWarnings("rawtypes")
     private static final ImmutableObj2DoubleMap EMPTY = new ImmutableObj2DoubleMap(new Obj2DoubleHashMap<>());

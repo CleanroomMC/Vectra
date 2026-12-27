@@ -9,13 +9,14 @@ import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.LongCharConsumer;
 import com.cleanroommc.vectra.api.function.LongCharPredicate;
 import com.cleanroommc.vectra.api.multimap.longs.Long2CharMultimap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharCollection;
 import com.cleanroommc.vectra.multimap.longs.Long2CharListMultimap;
 import com.cleanroommc.vectra.multimap.longs.Long2CharSetMultimap;
 
 import java.util.stream.LongStream;
 
-public final class ImmutableLong2CharMultimap implements Long2CharMultimap {
+public final class ImmutableLong2CharMultimap implements Long2CharMultimap, Immutable {
 
     private static final Long2CharMultimap EMPTY = new ImmutableLong2CharMultimap(new Long2CharListMultimap());
 

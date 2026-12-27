@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2DoubleHashBiMap;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2ObjBiMap;
 
@@ -24,7 +25,7 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
-public final class ImmutableObj2DoubleBiMap<K> implements Obj2DoubleBiMap<K> {
+public final class ImmutableObj2DoubleBiMap<K> implements Obj2DoubleBiMap<K>, Immutable {
 
     private static final Obj2DoubleBiMap<?> EMPTY = new ImmutableObj2DoubleBiMap<>(new Obj2DoubleHashBiMap<>());
 

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.set.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLongHashSet;
@@ -157,6 +158,11 @@ public interface LongSet extends LongCollection {
      * @return a boxing view of this set
      */
     Set<Long> asSet();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.SET;
+    }
 
     @Override
     default Type jdkEquivalent() {

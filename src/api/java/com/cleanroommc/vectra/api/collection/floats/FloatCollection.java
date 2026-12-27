@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.collection.floats;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatCollection;
@@ -273,6 +274,11 @@ public interface FloatCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     float[] toFloatArray();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.COLLECTION;
+    }
 
     @Override
     default Type jdkEquivalent() {

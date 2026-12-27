@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.api.function.ShortBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.ShortToBooleanFunction;
 import com.cleanroommc.vectra.api.map.shorts.Short2BooleanCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2BooleanMap;
+import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -28,7 +29,7 @@ import java.util.Spliterator;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
-public final class ImmutableShort2BooleanMap implements Short2BooleanMap {
+public final class ImmutableShort2BooleanMap implements Short2BooleanMap, Immutable {
 
     private static final Short2BooleanMap EMPTY = new ImmutableShort2BooleanMap(new Short2BooleanHashMap());
 

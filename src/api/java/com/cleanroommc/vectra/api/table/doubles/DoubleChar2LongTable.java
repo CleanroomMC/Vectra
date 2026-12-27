@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.table.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.function.DoubleCharLongConsumer;
 import com.cleanroommc.vectra.api.function.DoubleCharToLongFunction;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleChar2LongTable;
@@ -187,6 +188,11 @@ public interface DoubleChar2LongTable extends Vectra {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.TABLE;
+    }
 
     @Override
     default Type jdkEquivalent() {

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.multimap.chars;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.CharDoubleConsumer;
 import com.cleanroommc.vectra.api.function.CharDoublePredicate;
@@ -228,6 +229,11 @@ public interface Char2DoubleMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default VectraKind kind() {
+        return VectraKind.MULTIMAP;
+    }
 
     @Override
     default Type jdkEquivalent() {
