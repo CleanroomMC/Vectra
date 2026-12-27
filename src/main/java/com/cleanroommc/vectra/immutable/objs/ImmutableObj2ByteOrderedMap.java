@@ -69,7 +69,7 @@ public final class ImmutableObj2ByteOrderedMap<K> implements Obj2ByteOrderedMap<
             Obj2ByteCustomHashMap<K> lookup = new Obj2ByteCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2ByteOrderedMap<>(lookup, source.keyStream().toArray());
+            return new ImmutableKeyedObj2ByteOrderedMap.ByStrategy<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

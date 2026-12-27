@@ -5,10 +5,12 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -248,6 +250,20 @@ class ImmutableKeyedObj2LongMap<K> implements Obj2LongMap<K>, Immutable, KeySema
 
         ByIdentity(Obj2LongMap<K> delegate) {
             super(delegate);
+        }
+
+    }
+
+    static final class ByStrategy<K> extends ImmutableKeyedObj2LongMap<K> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2LongMap<K> delegate) {
+            super(delegate);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
         }
 
     }

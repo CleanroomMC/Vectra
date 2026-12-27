@@ -69,7 +69,7 @@ public final class ImmutableObj2BooleanOrderedMap<K> implements Obj2BooleanOrder
             Obj2BooleanCustomHashMap<K> lookup = new Obj2BooleanCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2BooleanOrderedMap<>(lookup, source.keyStream().toArray());
+            return new ImmutableKeyedObj2BooleanOrderedMap.ByStrategy<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

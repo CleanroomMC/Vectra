@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -50,7 +51,7 @@ import java.util.stream.StreamSupport;
  * @param <K> the key type
  */
 @SuppressWarnings("unchecked")
-public final class Obj2DoubleCustomHashMap<K> implements Obj2DoubleMap<K>, Trimmable, KeySemantics {
+public final class Obj2DoubleCustomHashMap<K> implements Obj2DoubleMap<K>, Trimmable, KeySemantics, CustomKeyed<K> {
 
     private final HashStrategy<? super K> strategy;
 
@@ -318,6 +319,11 @@ public final class Obj2DoubleCustomHashMap<K> implements Obj2DoubleMap<K>, Trimm
 
     @Override
     public Object keySemantics() {
+        return strategy;
+    }
+
+    @Override
+    public HashStrategy<? super K> strategy() {
         return strategy;
     }
 

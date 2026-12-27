@@ -57,7 +57,7 @@ public final class ImmutableObj2IntBiMap<K> implements Obj2IntBiMap<K>, Immutabl
             Obj2IntCustomHashMap<K> lookup = new Obj2IntCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2IntBiMap<>(lookup);
+            return new ImmutableKeyedObj2IntBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

@@ -57,7 +57,7 @@ public final class ImmutableObj2ByteBiMap<K> implements Obj2ByteBiMap<K>, Immuta
             Obj2ByteCustomHashMap<K> lookup = new Obj2ByteCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2ByteBiMap<>(lookup);
+            return new ImmutableKeyedObj2ByteBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

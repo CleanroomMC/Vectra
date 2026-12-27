@@ -79,7 +79,7 @@ public final class ImmutableObj2ByteMap<K> implements Obj2ByteMap<K>, Immutable 
         if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
             Obj2ByteCustomHashMap<K> copy = new Obj2ByteCustomHashMap<>(map.size(), (HashStrategy<? super K>) strategy);
             copy.putAll(map);
-            return new ImmutableKeyedObj2ByteMap<>(copy);
+            return new ImmutableKeyedObj2ByteMap.ByStrategy<>(copy);
         }
         if (map instanceof Enum2ByteMap<?> enums) {
             return new ImmutableKeyedObj2ByteMap<>((Obj2ByteMap<K>) new Enum2ByteMap<>(enums));

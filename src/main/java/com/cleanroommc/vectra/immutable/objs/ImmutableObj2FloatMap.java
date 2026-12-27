@@ -80,7 +80,7 @@ public final class ImmutableObj2FloatMap<K> implements Obj2FloatMap<K>, Immutabl
             Obj2FloatCustomHashMap<K> copy = new Obj2FloatCustomHashMap<>(map.size(),
                     (HashStrategy<? super K>) strategy);
             copy.putAll(map);
-            return new ImmutableKeyedObj2FloatMap<>(copy);
+            return new ImmutableKeyedObj2FloatMap.ByStrategy<>(copy);
         }
         if (map instanceof Enum2FloatMap<?> enums) {
             return new ImmutableKeyedObj2FloatMap<>((Obj2FloatMap<K>) new Enum2FloatMap<>(enums));

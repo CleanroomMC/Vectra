@@ -5,9 +5,11 @@
 
 package com.cleanroommc.vectra;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.set.objs.ObjOrderedSet;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Reversible;
 
@@ -62,7 +64,7 @@ class TraitsTest {
         }
         Object source = objectMap("map", value, "Map").getMethod("create").invoke(null);
         for (Object map : withCopies(source, value)) {
-            assertThat(map).isNotInstanceOf(IdentityKeyed.class);
+            assertThat(map).isNotInstanceOfAny(IdentityKeyed.class, CustomKeyed.class);
         }
     }
 
@@ -76,6 +78,29 @@ class TraitsTest {
 
         assertThat(Obj2ObjMap.copyOf(new IdentityHashMap<>())).isInstanceOf(IdentityKeyed.class);
         assertThat(ObjSet.copyOf(ObjSet.create())).isNotInstanceOf(IdentityKeyed.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "Boolean", "Byte", "Char", "Short", "Int", "Long", "Float", "Double", "Obj" })
+    void customMapsAndTheirCopiesExposeTheStrategy(String value) throws Exception {
+        HashStrategy<Object> strategy = new HashStrategy<>() {
+
+            @Override
+            public int hashCode(Object key) {
+                return 0;
+            }
+
+            @Override
+            public boolean equals(Object a, Object b) {
+                return a == b;
+            }
+
+        };
+        Object source = objectMap("map", value, "Map").getMethod("custom", HashStrategy.class).invoke(null, strategy);
+        for (Object map : withCopies(source, value)) {
+            assertThat(map).isInstanceOfSatisfying(CustomKeyed.class,
+                    custom -> assertThat(custom.strategy()).isSameAs(strategy));
+        }
     }
 
 }

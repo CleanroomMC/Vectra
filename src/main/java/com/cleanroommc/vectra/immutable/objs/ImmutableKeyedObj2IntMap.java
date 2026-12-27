@@ -5,10 +5,12 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -248,6 +250,20 @@ class ImmutableKeyedObj2IntMap<K> implements Obj2IntMap<K>, Immutable, KeySemant
 
         ByIdentity(Obj2IntMap<K> delegate) {
             super(delegate);
+        }
+
+    }
+
+    static final class ByStrategy<K> extends ImmutableKeyedObj2IntMap<K> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2IntMap<K> delegate) {
+            super(delegate);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
         }
 
     }

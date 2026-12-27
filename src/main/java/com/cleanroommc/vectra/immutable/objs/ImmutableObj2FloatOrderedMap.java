@@ -69,7 +69,7 @@ public final class ImmutableObj2FloatOrderedMap<K> implements Obj2FloatOrderedMa
             Obj2FloatCustomHashMap<K> lookup = new Obj2FloatCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2FloatOrderedMap<>(lookup, source.keyStream().toArray());
+            return new ImmutableKeyedObj2FloatOrderedMap.ByStrategy<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

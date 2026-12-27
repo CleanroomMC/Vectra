@@ -57,7 +57,7 @@ public final class ImmutableObj2LongBiMap<K> implements Obj2LongBiMap<K>, Immuta
             Obj2LongCustomHashMap<K> lookup = new Obj2LongCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2LongBiMap<>(lookup);
+            return new ImmutableKeyedObj2LongBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

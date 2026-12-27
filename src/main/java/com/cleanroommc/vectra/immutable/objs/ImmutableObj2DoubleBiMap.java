@@ -57,7 +57,7 @@ public final class ImmutableObj2DoubleBiMap<K> implements Obj2DoubleBiMap<K>, Im
             Obj2DoubleCustomHashMap<K> lookup = new Obj2DoubleCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2DoubleBiMap<>(lookup);
+            return new ImmutableKeyedObj2DoubleBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

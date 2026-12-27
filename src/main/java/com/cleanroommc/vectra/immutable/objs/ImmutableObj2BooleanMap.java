@@ -81,7 +81,7 @@ public final class ImmutableObj2BooleanMap<K> implements Obj2BooleanMap<K>, Immu
             Obj2BooleanCustomHashMap<K> copy = new Obj2BooleanCustomHashMap<>(map.size(),
                     (HashStrategy<? super K>) strategy);
             copy.putAll(map);
-            return new ImmutableKeyedObj2BooleanMap<>(copy);
+            return new ImmutableKeyedObj2BooleanMap.ByStrategy<>(copy);
         }
         if (map instanceof Enum2BooleanMap<?> enums) {
             return new ImmutableKeyedObj2BooleanMap<>((Obj2BooleanMap<K>) new Enum2BooleanMap<>(enums));

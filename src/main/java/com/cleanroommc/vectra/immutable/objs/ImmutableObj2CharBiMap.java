@@ -57,7 +57,7 @@ public final class ImmutableObj2CharBiMap<K> implements Obj2CharBiMap<K>, Immuta
             Obj2CharCustomHashMap<K> lookup = new Obj2CharCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2CharBiMap<>(lookup);
+            return new ImmutableKeyedObj2CharBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

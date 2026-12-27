@@ -80,7 +80,7 @@ public final class ImmutableObj2DoubleMap<K> implements Obj2DoubleMap<K>, Immuta
             Obj2DoubleCustomHashMap<K> copy = new Obj2DoubleCustomHashMap<>(map.size(),
                     (HashStrategy<? super K>) strategy);
             copy.putAll(map);
-            return new ImmutableKeyedObj2DoubleMap<>(copy);
+            return new ImmutableKeyedObj2DoubleMap.ByStrategy<>(copy);
         }
         if (map instanceof Enum2DoubleMap<?> enums) {
             return new ImmutableKeyedObj2DoubleMap<>((Obj2DoubleMap<K>) new Enum2DoubleMap<>(enums));

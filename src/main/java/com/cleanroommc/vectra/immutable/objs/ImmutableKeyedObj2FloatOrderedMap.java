@@ -5,11 +5,13 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatPredicate;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatOrderedMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -147,6 +149,25 @@ class ImmutableKeyedObj2FloatOrderedMap<K> extends ImmutableKeyedObj2FloatMap<K>
         @Override
         Obj2FloatOrderedMap<K> withOrder(Object[] order) {
             return new ByIdentity<>(delegate, order);
+        }
+
+    }
+
+    static final class ByStrategy<K> extends ImmutableKeyedObj2FloatOrderedMap<K> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2FloatMap<K> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
+        }
+
+        @Override
+        Obj2FloatOrderedMap<K> withOrder(Object[] order) {
+            return new ByStrategy<>(delegate, order);
         }
 
     }

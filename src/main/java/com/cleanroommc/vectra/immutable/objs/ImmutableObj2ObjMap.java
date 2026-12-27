@@ -77,7 +77,7 @@ public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immuta
             Obj2ObjCustomHashMap<K, V> copy = new Obj2ObjCustomHashMap<>(map.size(),
                     (HashStrategy<? super K>) strategy);
             copy.putAll(map);
-            return new ImmutableKeyedObj2ObjMap<>(copy);
+            return new ImmutableKeyedObj2ObjMap.ByStrategy<>(copy);
         }
         if (map instanceof Enum2ObjMap<?, ?> enums) {
             return new ImmutableKeyedObj2ObjMap<>((Obj2ObjMap<K, V>) new Enum2ObjMap<>(enums));
@@ -94,7 +94,7 @@ public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immuta
             Obj2ObjCustomHashMap<K, V> copy = new Obj2ObjCustomHashMap<>(map.size(),
                     (HashStrategy<? super K>) strategy);
             map.forEach(copy::put);
-            return new ImmutableKeyedObj2ObjMap<>(copy);
+            return new ImmutableKeyedObj2ObjMap.ByStrategy<>(copy);
         }
         return map.isEmpty() ? empty() : new ImmutableObj2ObjMap<>(new Obj2ObjHashMap<>(map));
     }

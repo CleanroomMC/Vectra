@@ -57,7 +57,7 @@ public final class ImmutableObj2FloatBiMap<K> implements Obj2FloatBiMap<K>, Immu
             Obj2FloatCustomHashMap<K> lookup = new Obj2FloatCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2FloatBiMap<>(lookup);
+            return new ImmutableKeyedObj2FloatBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

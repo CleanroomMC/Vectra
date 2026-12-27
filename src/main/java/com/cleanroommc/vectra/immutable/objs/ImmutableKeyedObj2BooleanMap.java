@@ -7,12 +7,14 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjBooleanPredicate;
 import com.cleanroommc.vectra.api.function.ObjBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -218,6 +220,20 @@ class ImmutableKeyedObj2BooleanMap<K> implements Obj2BooleanMap<K>, Immutable, K
 
         ByIdentity(Obj2BooleanMap<K> delegate) {
             super(delegate);
+        }
+
+    }
+
+    static final class ByStrategy<K> extends ImmutableKeyedObj2BooleanMap<K> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2BooleanMap<K> delegate) {
+            super(delegate);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
         }
 
     }

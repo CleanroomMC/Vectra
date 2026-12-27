@@ -14,6 +14,7 @@ import com.cleanroommc.vectra.api.function.ObjBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -51,7 +52,7 @@ import java.util.stream.StreamSupport;
  * @param <K> the key type
  */
 @SuppressWarnings("unchecked")
-public final class Obj2BooleanCustomHashMap<K> implements Obj2BooleanMap<K>, Trimmable, KeySemantics {
+public final class Obj2BooleanCustomHashMap<K> implements Obj2BooleanMap<K>, Trimmable, KeySemantics, CustomKeyed<K> {
 
     private final HashStrategy<? super K> strategy;
 
@@ -305,6 +306,11 @@ public final class Obj2BooleanCustomHashMap<K> implements Obj2BooleanMap<K>, Tri
 
     @Override
     public Object keySemantics() {
+        return strategy;
+    }
+
+    @Override
+    public HashStrategy<? super K> strategy() {
         return strategy;
     }
 

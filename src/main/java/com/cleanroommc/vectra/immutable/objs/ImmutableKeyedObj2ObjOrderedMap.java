@@ -5,9 +5,11 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjOrderedMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -146,6 +148,25 @@ class ImmutableKeyedObj2ObjOrderedMap<K, V> extends ImmutableKeyedObj2ObjMap<K, 
         @Override
         Obj2ObjOrderedMap<K, V> withOrder(Object[] order) {
             return new ByIdentity<>(delegate, order);
+        }
+
+    }
+
+    static final class ByStrategy<K, V> extends ImmutableKeyedObj2ObjOrderedMap<K, V> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2ObjMap<K, V> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
+        }
+
+        @Override
+        Obj2ObjOrderedMap<K, V> withOrder(Object[] order) {
+            return new ByStrategy<>(delegate, order);
         }
 
     }

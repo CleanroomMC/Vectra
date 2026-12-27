@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -50,7 +51,7 @@ import java.util.stream.StreamSupport;
  * @param <K> the key type
  */
 @SuppressWarnings("unchecked")
-public final class Obj2IntCustomHashMap<K> implements Obj2IntMap<K>, Trimmable, KeySemantics {
+public final class Obj2IntCustomHashMap<K> implements Obj2IntMap<K>, Trimmable, KeySemantics, CustomKeyed<K> {
 
     private final HashStrategy<? super K> strategy;
 
@@ -317,6 +318,11 @@ public final class Obj2IntCustomHashMap<K> implements Obj2IntMap<K>, Trimmable, 
 
     @Override
     public Object keySemantics() {
+        return strategy;
+    }
+
+    @Override
+    public HashStrategy<? super K> strategy() {
         return strategy;
     }
 

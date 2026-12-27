@@ -69,7 +69,7 @@ public final class ImmutableObj2DoubleOrderedMap<K> implements Obj2DoubleOrdered
             Obj2DoubleCustomHashMap<K> lookup = new Obj2DoubleCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2DoubleOrderedMap<>(lookup, source.keyStream().toArray());
+            return new ImmutableKeyedObj2DoubleOrderedMap.ByStrategy<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

@@ -7,8 +7,10 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.bimap.bytes.Byte2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2ByteBiMap;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.map.bytes.Byte2ObjHashMap;
 
@@ -49,6 +51,20 @@ class ImmutableKeyedObj2ByteBiMap<K> extends ImmutableKeyedObj2ByteMap<K> implem
 
         ByIdentity(Obj2ByteMap<K> delegate) {
             super(delegate);
+        }
+
+    }
+
+    static final class ByStrategy<K> extends ImmutableKeyedObj2ByteBiMap<K> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2ByteMap<K> delegate) {
+            super(delegate);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
         }
 
     }

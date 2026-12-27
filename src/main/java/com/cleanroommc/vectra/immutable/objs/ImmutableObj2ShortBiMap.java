@@ -57,7 +57,7 @@ public final class ImmutableObj2ShortBiMap<K> implements Obj2ShortBiMap<K>, Immu
             Obj2ShortCustomHashMap<K> lookup = new Obj2ShortCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2ShortBiMap<>(lookup);
+            return new ImmutableKeyedObj2ShortBiMap.ByStrategy<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

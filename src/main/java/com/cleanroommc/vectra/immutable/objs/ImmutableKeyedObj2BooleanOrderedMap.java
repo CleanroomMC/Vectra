@@ -5,11 +5,13 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjBooleanPredicate;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanOrderedMap;
+import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -148,6 +150,25 @@ class ImmutableKeyedObj2BooleanOrderedMap<K> extends ImmutableKeyedObj2BooleanMa
         @Override
         Obj2BooleanOrderedMap<K> withOrder(Object[] order) {
             return new ByIdentity<>(delegate, order);
+        }
+
+    }
+
+    static final class ByStrategy<K> extends ImmutableKeyedObj2BooleanOrderedMap<K> implements CustomKeyed<K> {
+
+        ByStrategy(Obj2BooleanMap<K> delegate, Object[] order) {
+            super(delegate, order);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public HashStrategy<? super K> strategy() {
+            return ((CustomKeyed<K>) delegate).strategy();
+        }
+
+        @Override
+        Obj2BooleanOrderedMap<K> withOrder(Object[] order) {
+            return new ByStrategy<>(delegate, order);
         }
 
     }

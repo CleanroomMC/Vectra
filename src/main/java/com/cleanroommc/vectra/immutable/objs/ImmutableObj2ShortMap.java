@@ -80,7 +80,7 @@ public final class ImmutableObj2ShortMap<K> implements Obj2ShortMap<K>, Immutabl
             Obj2ShortCustomHashMap<K> copy = new Obj2ShortCustomHashMap<>(map.size(),
                     (HashStrategy<? super K>) strategy);
             copy.putAll(map);
-            return new ImmutableKeyedObj2ShortMap<>(copy);
+            return new ImmutableKeyedObj2ShortMap.ByStrategy<>(copy);
         }
         if (map instanceof Enum2ShortMap<?> enums) {
             return new ImmutableKeyedObj2ShortMap<>((Obj2ShortMap<K>) new Enum2ShortMap<>(enums));

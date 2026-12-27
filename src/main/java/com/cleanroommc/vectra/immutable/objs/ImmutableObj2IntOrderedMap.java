@@ -69,7 +69,7 @@ public final class ImmutableObj2IntOrderedMap<K> implements Obj2IntOrderedMap<K>
             Obj2IntCustomHashMap<K> lookup = new Obj2IntCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2IntOrderedMap<>(lookup, source.keyStream().toArray());
+            return new ImmutableKeyedObj2IntOrderedMap.ByStrategy<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

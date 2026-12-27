@@ -69,7 +69,7 @@ public final class ImmutableObj2ShortOrderedMap<K> implements Obj2ShortOrderedMa
             Obj2ShortCustomHashMap<K> lookup = new Obj2ShortCustomHashMap<>(source.size(),
                     (HashStrategy<? super K>) strategy);
             lookup.putAll(source);
-            return new ImmutableKeyedObj2ShortOrderedMap<>(lookup, source.keyStream().toArray());
+            return new ImmutableKeyedObj2ShortOrderedMap.ByStrategy<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();
