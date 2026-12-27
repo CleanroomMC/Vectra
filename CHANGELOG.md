@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1 - 2026-12-27
+
+### Feature
+
+- Distinguish between set/list multimaps *[commit by [@Rongmario](https://github.com/Rongmario) in [1679415](https://github.com/CleanroomMC/Vectra/commit/16794157790f3f2d1db90997288fb3fa54b5d432)]*
+
+**Full Changelog**: https://github.com/CleanroomMC/Vectra/compare/1.3.0...1.3.1
+
 ## 1.3.0 - 2026-12-27
 
 ### Feature
