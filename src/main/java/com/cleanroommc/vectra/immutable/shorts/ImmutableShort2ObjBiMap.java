@@ -40,7 +40,7 @@ public final class ImmutableShort2ObjBiMap<V> implements Short2ObjBiMap<V>, Immu
 
     @SuppressWarnings("unchecked")
     public static <V> Short2ObjBiMap<V> copyOf(Short2ObjMap<V> source) {
-        if (source instanceof ImmutableShort2ObjBiMap<?> immutable) {
+        if (source instanceof Immutable && source instanceof Short2ObjBiMap<?> immutable) {
             return (Short2ObjBiMap<V>) immutable;
         }
         if (source.isEmpty()) {

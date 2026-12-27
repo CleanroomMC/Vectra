@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.bimap.objs.Obj2ShortBiMap;
 import com.cleanroommc.vectra.api.bimap.shorts.Short2ObjBiMap;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjShortConsumer;
 import com.cleanroommc.vectra.api.function.ObjShortPredicate;
 import com.cleanroommc.vectra.api.function.ObjShortToShortFunction;
@@ -18,6 +19,10 @@ import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2ShortHashBiMap;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ObjBiMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2ShortCustomHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2ShortHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +47,17 @@ public final class ImmutableObj2ShortBiMap<K> implements Obj2ShortBiMap<K>, Immu
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2ShortBiMap<K> copyOf(Obj2ShortMap<K> source) {
-        if (source instanceof ImmutableObj2ShortBiMap<?> immutable) {
-            return (Obj2ShortBiMap<K>) immutable;
+        if (source instanceof ImmutableObj2ShortBiMap || source instanceof ImmutableKeyedObj2ShortBiMap) {
+            return (Obj2ShortBiMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2ShortBiMap<>(new Ref2ShortHashMap<>(source));
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2ShortCustomHashMap<K> lookup = new Obj2ShortCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2ShortBiMap<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

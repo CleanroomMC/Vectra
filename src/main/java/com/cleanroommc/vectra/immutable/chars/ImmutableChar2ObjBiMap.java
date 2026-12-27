@@ -40,7 +40,7 @@ public final class ImmutableChar2ObjBiMap<V> implements Char2ObjBiMap<V>, Immuta
 
     @SuppressWarnings("unchecked")
     public static <V> Char2ObjBiMap<V> copyOf(Char2ObjMap<V> source) {
-        if (source instanceof ImmutableChar2ObjBiMap<?> immutable) {
+        if (source instanceof Immutable && source instanceof Char2ObjBiMap<?> immutable) {
             return (Char2ObjBiMap<V>) immutable;
         }
         if (source.isEmpty()) {

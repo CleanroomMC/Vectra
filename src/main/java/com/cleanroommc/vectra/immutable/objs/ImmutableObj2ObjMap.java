@@ -5,16 +5,22 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2ObjMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2ObjCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2ObjHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2ObjHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2ObjMapView;
 
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Spliterator;
@@ -60,14 +66,36 @@ public final class ImmutableObj2ObjMap<K, V> implements Obj2ObjMap<K, V>, Immuta
         return new ImmutableObj2ObjMap<>(map);
     }
 
-    public static <K, V> Obj2ObjMap<K, V> copyOf(Obj2ObjMap<? extends K, ? extends V> map) {
-        if (map instanceof ImmutableObj2ObjMap) {
+    public static <K, V> Obj2ObjMap<K, V> copyOf(Obj2ObjMap<K, ? extends V> map) {
+        if (map instanceof ImmutableObj2ObjMap || map instanceof ImmutableKeyedObj2ObjMap) {
             return (Obj2ObjMap<K, V>) map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2ObjMap<>(new Ref2ObjHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2ObjCustomHashMap<K, V> copy = new Obj2ObjCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2ObjMap<>(copy);
+        }
+        if (map instanceof Enum2ObjMap<?, ?> enums) {
+            return new ImmutableKeyedObj2ObjMap<>((Obj2ObjMap<K, V>) new Enum2ObjMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2ObjMap<>(new Obj2ObjHashMap<>(map));
     }
 
-    public static <K, V> Obj2ObjMap<K, V> copyOf(Map<? extends K, ? extends V> map) {
+    public static <K, V> Obj2ObjMap<K, V> copyOf(Map<K, ? extends V> map) {
+        Object semantics = Contracts.keySemantics(map);
+        if (map instanceof IdentityHashMap || semantics == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2ObjMap<>(new Ref2ObjHashMap<>(map));
+        }
+        if (semantics instanceof HashStrategy<?> strategy) {
+            Obj2ObjCustomHashMap<K, V> copy = new Obj2ObjCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            map.forEach(copy::put);
+            return new ImmutableKeyedObj2ObjMap<>(copy);
+        }
         return map.isEmpty() ? empty() : new ImmutableObj2ObjMap<>(new Obj2ObjHashMap<>(map));
     }
 

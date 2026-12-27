@@ -160,17 +160,20 @@ public interface Obj2ObjMap<K, V> extends Vectra {
     }
 
     /**
-     * Returns an unmodifiable hash map. An existing {@code ImmutableObj2ObjMap} is reused.
+     * Returns an unmodifiable map. An existing {@code ImmutableObj2ObjMap} is reused.
      *
      * <p>Use this for repeated lookups once updates stop. The copy reserves empty slots to shorten probe
      * sequences, especially for missing keys.
+     *
+     * <p>A copy of an identity or custom strategy map compares keys as {@code map} does. A copy of an
+     * enum map iterates in ordinal order.
      *
      * @param <K> the key type
      * @param <V> the value type
      * @param map the entries to copy
      * @return an unmodifiable map containing the entries of {@code map}
      */
-    static <K, V> Obj2ObjMap<K, V> copyOf(Obj2ObjMap<? extends K, ? extends V> map) {
+    static <K, V> Obj2ObjMap<K, V> copyOf(Obj2ObjMap<K, ? extends V> map) {
         return ImmutableObj2ObjMap.copyOf(map);
     }
 
@@ -178,13 +181,17 @@ public interface Obj2ObjMap<K, V> extends Vectra {
      * Returns an unmodifiable map containing the entries of the JDK {@code map}, as {@link Map#copyOf} does. Later
      * changes to {@code map} do not show in the returned map.
      *
+     * <p>A copy of an {@link java.util.IdentityHashMap}, or of the {@link #asMap()} view of an identity or custom
+     * strategy map, compares keys as that map does. A wrapper such as {@link java.util.Collections#unmodifiableMap}
+     * hides this, so its copy compares keys with {@code equals}.
+     *
      * @param <K> the key type
      * @param <V> the value type
      * @param map the map whose entries to copy
      * @return an unmodifiable copy of {@code map}
      * @throws NullPointerException if {@code map}, or any key or value in it, is {@code null}
      */
-    static <K, V> Obj2ObjMap<K, V> copyOf(Map<? extends K, ? extends V> map) {
+    static <K, V> Obj2ObjMap<K, V> copyOf(Map<K, ? extends V> map) {
         return ImmutableObj2ObjMap.copyOf(map);
     }
 

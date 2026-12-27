@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjShortConsumer;
 import com.cleanroommc.vectra.api.function.ObjShortPredicate;
 import com.cleanroommc.vectra.api.function.ObjShortToShortFunction;
@@ -14,11 +15,15 @@ import com.cleanroommc.vectra.api.function.ToShortFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2ShortMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2ShortCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2ShortHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2ShortHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2ShortMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2ShortMap<K> implements Obj2ShortMap<K>, Immutabl
         return new ImmutableObj2ShortMap<>(map);
     }
 
-    public static <K> Obj2ShortMap<K> copyOf(Obj2ShortMap<? extends K> map) {
-        if (map instanceof ImmutableObj2ShortMap) {
-            return (Obj2ShortMap<K>) map;
+    public static <K> Obj2ShortMap<K> copyOf(Obj2ShortMap<K> map) {
+        if (map instanceof ImmutableObj2ShortMap || map instanceof ImmutableKeyedObj2ShortMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2ShortMap<>(new Ref2ShortHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2ShortCustomHashMap<K> copy = new Obj2ShortCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2ShortMap<>(copy);
+        }
+        if (map instanceof Enum2ShortMap<?> enums) {
+            return new ImmutableKeyedObj2ShortMap<>((Obj2ShortMap<K>) new Enum2ShortMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2ShortMap<>(new Obj2ShortHashMap<>(map));
     }

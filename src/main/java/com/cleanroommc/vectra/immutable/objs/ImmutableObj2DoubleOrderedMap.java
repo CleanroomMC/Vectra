@@ -5,13 +5,20 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2DoubleCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2DoubleLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2DoubleHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2DoubleOrderedMap<K> implements Obj2DoubleOrdered
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2DoubleOrderedMap<K> copyOf(Obj2DoubleMap<K> source) {
-        if (source instanceof ImmutableObj2DoubleOrderedMap<?> immutable) {
-            return (Obj2DoubleOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2DoubleOrderedMap || source instanceof ImmutableKeyedObj2DoubleOrderedMap) {
+            return (Obj2DoubleOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2DoubleHashMap<K> lookup = new Ref2DoubleHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2DoubleOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2DoubleOrderedMap<>(new Ref2DoubleHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2DoubleCustomHashMap<K> lookup = new Obj2DoubleCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2DoubleOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

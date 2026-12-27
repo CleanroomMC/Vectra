@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.bimap.chars.Char2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2CharBiMap;
 import com.cleanroommc.vectra.api.function.CharBinaryOperator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.function.ObjCharPredicate;
 import com.cleanroommc.vectra.api.function.ObjCharToCharFunction;
@@ -18,6 +19,10 @@ import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2CharHashBiMap;
 import com.cleanroommc.vectra.immutable.chars.ImmutableChar2ObjBiMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2CharCustomHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2CharHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +47,17 @@ public final class ImmutableObj2CharBiMap<K> implements Obj2CharBiMap<K>, Immuta
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2CharBiMap<K> copyOf(Obj2CharMap<K> source) {
-        if (source instanceof ImmutableObj2CharBiMap<?> immutable) {
-            return (Obj2CharBiMap<K>) immutable;
+        if (source instanceof ImmutableObj2CharBiMap || source instanceof ImmutableKeyedObj2CharBiMap) {
+            return (Obj2CharBiMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2CharBiMap<>(new Ref2CharHashMap<>(source));
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2CharCustomHashMap<K> lookup = new Obj2CharCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2CharBiMap<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

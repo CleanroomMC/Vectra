@@ -158,16 +158,19 @@ public interface Obj2FloatMap<K> extends Vectra {
     }
 
     /**
-     * Returns an unmodifiable hash map. An existing {@code ImmutableObj2FloatMap} is reused.
+     * Returns an unmodifiable map. An existing {@code ImmutableObj2FloatMap} is reused.
      *
      * <p>Use this for repeated lookups once updates stop. The copy reserves empty slots to shorten probe
      * sequences, especially for missing keys.
+     *
+     * <p>A copy of an identity or custom strategy map compares keys as {@code map} does. A copy of an
+     * enum map iterates in ordinal order.
      *
      * @param <K> the key type
      * @param map the entries to copy
      * @return an unmodifiable map containing the entries of {@code map}
      */
-    static <K> Obj2FloatMap<K> copyOf(Obj2FloatMap<? extends K> map) {
+    static <K> Obj2FloatMap<K> copyOf(Obj2FloatMap<K> map) {
         return ImmutableObj2FloatMap.copyOf(map);
     }
 

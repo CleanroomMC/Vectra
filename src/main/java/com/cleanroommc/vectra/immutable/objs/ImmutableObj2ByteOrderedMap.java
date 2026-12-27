@@ -7,15 +7,22 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjByteConsumer;
 import com.cleanroommc.vectra.api.function.ObjBytePredicate;
 import com.cleanroommc.vectra.api.function.ObjByteToByteFunction;
 import com.cleanroommc.vectra.api.function.ToByteFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2ByteCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2ByteLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2ByteHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2ByteOrderedMap<K> implements Obj2ByteOrderedMap<
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2ByteOrderedMap<K> copyOf(Obj2ByteMap<K> source) {
-        if (source instanceof ImmutableObj2ByteOrderedMap<?> immutable) {
-            return (Obj2ByteOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2ByteOrderedMap || source instanceof ImmutableKeyedObj2ByteOrderedMap) {
+            return (Obj2ByteOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2ByteHashMap<K> lookup = new Ref2ByteHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2ByteOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2ByteOrderedMap<>(new Ref2ByteHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2ByteCustomHashMap<K> lookup = new Obj2ByteCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2ByteOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

@@ -40,7 +40,7 @@ public final class ImmutableFloat2ObjBiMap<V> implements Float2ObjBiMap<V>, Immu
 
     @SuppressWarnings("unchecked")
     public static <V> Float2ObjBiMap<V> copyOf(Float2ObjMap<V> source) {
-        if (source instanceof ImmutableFloat2ObjBiMap<?> immutable) {
+        if (source instanceof Immutable && source instanceof Float2ObjBiMap<?> immutable) {
             return (Float2ObjBiMap<V>) immutable;
         }
         if (source.isEmpty()) {

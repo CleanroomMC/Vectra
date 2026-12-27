@@ -13,6 +13,7 @@ import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.set.ints.IntBitSet;
 import com.cleanroommc.vectra.set.ints.IntHashSet;
 import com.cleanroommc.vectra.view.ints.IntSetView;
 
@@ -53,10 +54,16 @@ public final class ImmutableIntSet implements IntSet, Immutable {
     }
 
     public static IntSet copyOf(IntCollection values) {
-        if (values instanceof ImmutableIntSet) {
+        if (values instanceof ImmutableIntSet || values instanceof ImmutableIntBitSet) {
             return (IntSet) values;
         }
-        return values.isEmpty() ? EMPTY : new ImmutableIntSet(new IntHashSet(values));
+        if (values.isEmpty()) {
+            return EMPTY;
+        }
+        if (values instanceof IntBitSet bits) {
+            return new ImmutableIntBitSet(new IntBitSet(bits));
+        }
+        return new ImmutableIntSet(new IntHashSet(values));
     }
 
     public static IntSet wrap(IntHashSet set) {

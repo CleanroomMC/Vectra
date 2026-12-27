@@ -40,7 +40,7 @@ public final class ImmutableByte2ObjBiMap<V> implements Byte2ObjBiMap<V>, Immuta
 
     @SuppressWarnings("unchecked")
     public static <V> Byte2ObjBiMap<V> copyOf(Byte2ObjMap<V> source) {
-        if (source instanceof ImmutableByte2ObjBiMap<?> immutable) {
+        if (source instanceof Immutable && source instanceof Byte2ObjBiMap<?> immutable) {
             return (Byte2ObjBiMap<V>) immutable;
         }
         if (source.isEmpty()) {

@@ -5,16 +5,21 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2DoubleMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2DoubleCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2DoubleHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2DoubleHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2DoubleMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2DoubleMap<K> implements Obj2DoubleMap<K>, Immuta
         return new ImmutableObj2DoubleMap<>(map);
     }
 
-    public static <K> Obj2DoubleMap<K> copyOf(Obj2DoubleMap<? extends K> map) {
-        if (map instanceof ImmutableObj2DoubleMap) {
-            return (Obj2DoubleMap<K>) map;
+    public static <K> Obj2DoubleMap<K> copyOf(Obj2DoubleMap<K> map) {
+        if (map instanceof ImmutableObj2DoubleMap || map instanceof ImmutableKeyedObj2DoubleMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2DoubleMap<>(new Ref2DoubleHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2DoubleCustomHashMap<K> copy = new Obj2DoubleCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2DoubleMap<>(copy);
+        }
+        if (map instanceof Enum2DoubleMap<?> enums) {
+            return new ImmutableKeyedObj2DoubleMap<>((Obj2DoubleMap<K>) new Enum2DoubleMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2DoubleMap<>(new Obj2DoubleHashMap<>(map));
     }

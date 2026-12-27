@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.bimap.floats.Float2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2FloatBiMap;
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatPredicate;
 import com.cleanroommc.vectra.api.function.ObjFloatToFloatFunction;
@@ -18,6 +19,10 @@ import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2FloatHashBiMap;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2ObjBiMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2FloatCustomHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2FloatHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +47,17 @@ public final class ImmutableObj2FloatBiMap<K> implements Obj2FloatBiMap<K>, Immu
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2FloatBiMap<K> copyOf(Obj2FloatMap<K> source) {
-        if (source instanceof ImmutableObj2FloatBiMap<?> immutable) {
-            return (Obj2FloatBiMap<K>) immutable;
+        if (source instanceof ImmutableObj2FloatBiMap || source instanceof ImmutableKeyedObj2FloatBiMap) {
+            return (Obj2FloatBiMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2FloatBiMap<>(new Ref2FloatHashMap<>(source));
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2FloatCustomHashMap<K> lookup = new Obj2FloatCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2FloatBiMap<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

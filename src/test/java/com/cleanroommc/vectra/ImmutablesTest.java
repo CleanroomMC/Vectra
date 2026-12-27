@@ -6,8 +6,11 @@
 package com.cleanroommc.vectra;
 
 import com.cleanroommc.vectra.api.bimap.ints.Int2ObjBiMap;
+import com.cleanroommc.vectra.api.bimap.longs.Long2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2IntBiMap;
+import com.cleanroommc.vectra.api.bimap.objs.Obj2LongBiMap;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.bytes.Byte2BooleanMap;
 import com.cleanroommc.vectra.api.map.bytes.Byte2IntMap;
 import com.cleanroommc.vectra.api.map.ints.Int2IntCursor;
@@ -16,6 +19,7 @@ import com.cleanroommc.vectra.api.map.ints.Int2IntOrderedMap;
 import com.cleanroommc.vectra.api.map.longs.Long2LongSortedMap;
 import com.cleanroommc.vectra.api.map.longs.Long2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
+import com.cleanroommc.vectra.api.map.objs.Obj2LongOrderedMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjSortedMap;
@@ -27,6 +31,7 @@ import com.cleanroommc.vectra.api.set.ints.IntOrderedSet;
 import com.cleanroommc.vectra.api.set.ints.IntSet;
 import com.cleanroommc.vectra.api.set.ints.IntSortedSet;
 import com.cleanroommc.vectra.api.set.longs.LongSet;
+import com.cleanroommc.vectra.api.set.objs.ObjOrderedSet;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.api.set.objs.ObjSortedSet;
 import com.cleanroommc.vectra.api.table.objs.ObjInt2LongTable;
@@ -44,8 +49,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.DayOfWeek;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.SplittableRandom;
 
@@ -53,6 +63,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ImmutablesTest {
+
+    private static final HashStrategy<String> CASELESS = new HashStrategy<String>() {
+
+        @Override
+        public int hashCode(String key) {
+            return key.toLowerCase(Locale.ROOT).hashCode();
+        }
+
+        @Override
+        public boolean equals(String a, String b) {
+            return a.equalsIgnoreCase(b);
+        }
+
+    };
 
     private static void refuses(Runnable write) {
         assertThatThrownBy(write::run).isInstanceOf(UnsupportedOperationException.class);
@@ -255,6 +279,212 @@ class ImmutablesTest {
                         .put("b", 2, 20L)
                         .put("a", 1, 10L)
                         .build()));
+    }
+
+    @Test
+    void copiesKeepIdentity() {
+        String first = new String("key");
+        String second = new String("key");
+
+        ObjSet<String> set = ObjSet.identity();
+        set.add(first);
+        set.add(second);
+        ObjSet<String> setCopy = ObjSet.copyOf(set);
+        set.clear();
+        assertThat(setCopy.size()).isEqualTo(2);
+        assertThat(setCopy.contains("key")).isFalse();
+        assertThat(ObjSet.copyOf(setCopy)).isSameAs(setCopy);
+        refuses(() -> setCopy.add("key"));
+
+        Obj2LongMap<String> map = Obj2LongMap.identity();
+        map.put(first, 1);
+        map.put(second, 2);
+        Obj2LongMap<String> mapCopy = Obj2LongMap.copyOf(map);
+        assertThat(mapCopy.equals(map)).isTrue();
+        map.clear();
+        assertThat(mapCopy.getOrDefault(second, 0)).isEqualTo(2);
+        assertThat(mapCopy.containsKey("key")).isFalse();
+        assertThat(Obj2LongMap.copyOf(mapCopy)).isSameAs(mapCopy);
+        refuses(() -> mapCopy.put(first, 3));
+        refuses(() -> mapCopy.asMap().clear());
+    }
+
+    @Test
+    void copiesKeepCustomStrategy() {
+        Obj2LongMap<String> map = Obj2LongMap.custom(CASELESS);
+        map.put("a", 1);
+        Obj2LongMap<String> copy = Obj2LongMap.copyOf(map);
+        assertThat(copy.equals(map)).isTrue();
+        map.clear();
+        assertThat(copy.getOrDefault("A", 0)).isOne();
+        refuses(() -> copy.put("A", 2));
+    }
+
+    @Test
+    void copiesKeepEnumOrder() {
+        ObjSet<DayOfWeek> set = ObjSet.forEnum(DayOfWeek.class);
+        Obj2LongMap<DayOfWeek> map = Obj2LongMap.forEnum(DayOfWeek.class);
+        for (DayOfWeek day : List.of(DayOfWeek.SUNDAY, DayOfWeek.FRIDAY, DayOfWeek.MONDAY)) {
+            set.add(day);
+            map.put(day, day.getValue());
+        }
+        ObjSet<DayOfWeek> setCopy = ObjSet.copyOf(set);
+        Obj2LongMap<DayOfWeek> mapCopy = Obj2LongMap.copyOf(map);
+        set.clear();
+        map.clear();
+        ObjSet<Object> widened = ObjSet.copyOf(setCopy);
+        assertThat(widened.contains("Monday")).isFalse();
+        assertThat(setCopy).containsExactly(DayOfWeek.MONDAY, DayOfWeek.FRIDAY, DayOfWeek.SUNDAY);
+        assertThat(mapCopy.keyStream()).containsExactly(DayOfWeek.MONDAY, DayOfWeek.FRIDAY, DayOfWeek.SUNDAY);
+        refuses(() -> setCopy.add(DayOfWeek.TUESDAY));
+        refuses(() -> mapCopy.put(DayOfWeek.TUESDAY, 2));
+    }
+
+    @Test
+    void copiesKeepBitSets() {
+        IntSet bits = IntSet.bits();
+        bits.addAll(70, 3, 1000);
+        IntSet copy = IntSet.copyOf(bits);
+        bits.clear();
+        assertThat(copy.toIntArray()).containsExactly(3, 70, 1000);
+        assertThat(copy).isEqualTo(IntSet.of(1000, 3, 70)).hasSameHashCodeAs(IntSet.of(1000, 3, 70));
+        assertThat(IntSet.copyOf(copy)).isSameAs(copy);
+        refuses(() -> copy.add(5));
+    }
+
+    @Test
+    void orderedCopiesKeepCustomStrategy() {
+        Obj2LongMap<String> map = Obj2LongMap.custom(CASELESS);
+        map.put("a", 1);
+        map.put("b", 2);
+        Obj2LongOrderedMap<String> copy = Obj2LongOrderedMap.copyOf(map);
+        List<String> order = map.keyStream().toList();
+        assertThat(copy.equals(map)).isTrue();
+        assertThat(Obj2LongMap.copyOf(copy).containsKey("A")).isTrue();
+        map.clear();
+        assertThat(copy.getOrDefault("A", 0)).isOne();
+        assertThat(copy.keyStream()).containsExactlyElementsOf(order);
+        assertThat(copy.reversed().keyStream()).containsExactlyElementsOf(order.reversed());
+        assertThat(copy.firstKey()).isEqualTo(order.getFirst());
+        assertThat(copy.lastKey()).isEqualTo(order.getLast());
+        assertThat(Obj2LongOrderedMap.copyOf(copy)).isSameAs(copy);
+        refuses(() -> copy.put("c", 3));
+        refuses(() -> copy.asMap().clear());
+    }
+
+    @Test
+    void bimapCopiesKeepCustomStrategy() {
+        Obj2LongMap<String> map = Obj2LongMap.custom(CASELESS);
+        map.put("a", 1);
+        map.put("b", 2);
+        Obj2LongBiMap<String> copy = Obj2LongBiMap.copyOf(map);
+        assertThat(copy.equals(map)).isTrue();
+        assertThat(Obj2LongMap.copyOf(copy).containsKey("A")).isTrue();
+        map.clear();
+        assertThat(copy.getOrDefault("A", 0)).isOne();
+        assertThat(copy.inverse().get(2)).isEqualTo("b");
+        assertThat(copy.inverse().containsValue("B")).isTrue();
+        assertThat(copy.inverse().inverse()).isSameAs(copy);
+        assertThat(Obj2LongBiMap.copyOf(copy)).isSameAs(copy);
+        refuses(() -> copy.put("c", 3));
+        refuses(() -> copy.inverse().put(3, "c"));
+
+        map.put("a", 1);
+        map.put("b", 1);
+        assertThatThrownBy(() -> Obj2LongBiMap.copyOf(map)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void orderedCopiesKeepIdentity() {
+        String first = new String("key");
+        String second = new String("key");
+        Obj2LongMap<String> map = Obj2LongMap.identity();
+        map.put(first, 1);
+        map.put(second, 2);
+        Obj2LongOrderedMap<String> copy = Obj2LongOrderedMap.copyOf(map);
+        assertThat(copy.equals(map)).isTrue();
+        assertThat(Obj2LongMap.copyOf(copy).size()).isEqualTo(2);
+        map.clear();
+        assertThat(copy.getOrDefault(second, 0)).isEqualTo(2);
+        assertThat(copy.containsKey("key")).isFalse();
+    }
+
+    @Test
+    void bimapCopiesKeepIdentity() {
+        String first = new String("key");
+        String second = new String("key");
+        Obj2LongMap<String> map = Obj2LongMap.identity();
+        map.put(first, 1);
+        map.put(second, 2);
+        Obj2LongBiMap<String> copy = Obj2LongBiMap.copyOf(map);
+        assertThat(copy.equals(map)).isTrue();
+        map.clear();
+        assertThat(copy.getOrDefault(second, 0)).isEqualTo(2);
+        assertThat(copy.containsKey("key")).isFalse();
+        assertThat(copy.inverse().get(1)).isSameAs(first);
+        assertThat(copy.inverse().containsValue("key")).isFalse();
+        Long2ObjBiMap<String> inverse = copy.inverse();
+        assertThat(Long2ObjBiMap.copyOf(inverse)).isSameAs(inverse);
+    }
+
+    @Test
+    void orderedIdentityCopiesUseOneSnapshot() throws InterruptedException {
+        Obj2LongMap<String> map = Obj2LongMap.concurrentIdentity();
+        ObjSet<String> set = ObjSet.concurrentIdentity();
+        Thread writer = Thread.startVirtualThread(() -> {
+            while (!Thread.currentThread().isInterrupted()) {
+                map.put("key", 42);
+                set.add("key");
+                map.remove("key");
+                set.remove("key");
+            }
+        });
+        try {
+            for (int i = 0; i < 1000; i++) {
+                Obj2LongOrderedMap<String> entries = Obj2LongOrderedMap.copyOf(map);
+                ObjOrderedSet<String> keys = ObjOrderedSet.copyOf(set);
+                assertThat(entries.keyStream().count()).isEqualTo(entries.size());
+                assertThat(keys.stream().count()).isEqualTo(keys.size());
+                entries.forEach((_, value) -> assertThat(value).isEqualTo(42));
+            }
+        } finally {
+            writer.interrupt();
+            writer.join();
+        }
+    }
+
+    @Test
+    void orderedSetCopiesKeepIdentity() {
+        String first = new String("key");
+        String second = new String("key");
+        ObjSet<String> set = ObjSet.identity();
+        set.add(first);
+        set.add(second);
+        ObjOrderedSet<String> copy = ObjOrderedSet.copyOf(set);
+        assertThat(copy.equals(set)).isTrue();
+        assertThat(ObjSet.copyOf(copy).size()).isEqualTo(2);
+        set.clear();
+        assertThat(copy.size()).isEqualTo(2);
+        assertThat(copy.contains("key")).isFalse();
+        assertThat(copy.reversed().first()).isSameAs(copy.last());
+        assertThat(ObjOrderedSet.copyOf(copy)).isSameAs(copy);
+        refuses(() -> copy.add("key"));
+        refuses(copy::removeFirst);
+    }
+
+    @Test
+    void jdkMapCopiesKeepKeySemantics() {
+        Map<String, Integer> identity = new IdentityHashMap<>();
+        identity.put(new String("key"), 1);
+        identity.put(new String("key"), 2);
+        Obj2ObjMap<String, Integer> copy = Obj2ObjMap.copyOf(identity);
+        assertThat(copy.size()).isEqualTo(2);
+        assertThat(copy.containsKey("key")).isFalse();
+        assertThat(Obj2ObjMap.copyOf(copy.asMap()).size()).isEqualTo(2);
+
+        Obj2ObjMap<String, Integer> custom = Obj2ObjMap.custom(CASELESS);
+        custom.put("a", 1);
+        assertThat(Obj2ObjMap.copyOf(custom.asMap()).containsKey("A")).isTrue();
     }
 
 }

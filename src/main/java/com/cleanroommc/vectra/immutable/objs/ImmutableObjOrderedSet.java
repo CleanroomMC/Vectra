@@ -8,7 +8,10 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjOrderedSet;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.set.objs.ObjLinkedSet;
+import com.cleanroommc.vectra.set.refs.RefHashSet;
 
 import java.util.Collections;
 import java.util.Iterator;
@@ -34,8 +37,16 @@ public final class ImmutableObjOrderedSet<E> implements ObjOrderedSet<E>, Immuta
 
     @SuppressWarnings("unchecked")
     public static <E> ObjOrderedSet<E> copyOf(ObjCollection<? extends E> source) {
-        if (source instanceof ImmutableObjOrderedSet<?> immutable) {
-            return (ObjOrderedSet<E>) immutable;
+        if (source instanceof ImmutableObjOrderedSet || source instanceof ImmutableKeyedObjOrderedSet) {
+            return (ObjOrderedSet<E>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            Object[] order = source.stream().toArray();
+            RefHashSet<E> lookup = new RefHashSet<>(order.length);
+            for (Object element : order) {
+                lookup.add((E) element);
+            }
+            return new ImmutableKeyedObjOrderedSet<>(lookup, order);
         }
         if (source.isEmpty()) {
             return of();

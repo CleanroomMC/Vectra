@@ -5,13 +5,20 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2LongCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2LongLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2LongHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2LongOrderedMap<K> implements Obj2LongOrderedMap<
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2LongOrderedMap<K> copyOf(Obj2LongMap<K> source) {
-        if (source instanceof ImmutableObj2LongOrderedMap<?> immutable) {
-            return (Obj2LongOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2LongOrderedMap || source instanceof ImmutableKeyedObj2LongOrderedMap) {
+            return (Obj2LongOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2LongHashMap<K> lookup = new Ref2LongHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2LongOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2LongOrderedMap<>(new Ref2LongHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2LongCustomHashMap<K> lookup = new Obj2LongCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2LongOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

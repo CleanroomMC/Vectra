@@ -7,15 +7,22 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjBooleanPredicate;
 import com.cleanroommc.vectra.api.function.ObjBooleanToBooleanFunction;
 import com.cleanroommc.vectra.api.function.ToBooleanFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2BooleanCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2BooleanLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2BooleanHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2BooleanOrderedMap<K> implements Obj2BooleanOrder
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2BooleanOrderedMap<K> copyOf(Obj2BooleanMap<K> source) {
-        if (source instanceof ImmutableObj2BooleanOrderedMap<?> immutable) {
-            return (Obj2BooleanOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2BooleanOrderedMap || source instanceof ImmutableKeyedObj2BooleanOrderedMap) {
+            return (Obj2BooleanOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2BooleanHashMap<K> lookup = new Ref2BooleanHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2BooleanOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2BooleanOrderedMap<>(new Ref2BooleanHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2BooleanCustomHashMap<K> lookup = new Obj2BooleanCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2BooleanOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

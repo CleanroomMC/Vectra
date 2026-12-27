@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.bimap.longs.Long2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2LongBiMap;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
@@ -14,6 +15,10 @@ import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2LongHashBiMap;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2ObjBiMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2LongCustomHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2LongHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +47,17 @@ public final class ImmutableObj2LongBiMap<K> implements Obj2LongBiMap<K>, Immuta
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2LongBiMap<K> copyOf(Obj2LongMap<K> source) {
-        if (source instanceof ImmutableObj2LongBiMap<?> immutable) {
-            return (Obj2LongBiMap<K>) immutable;
+        if (source instanceof ImmutableObj2LongBiMap || source instanceof ImmutableKeyedObj2LongBiMap) {
+            return (Obj2LongBiMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2LongBiMap<>(new Ref2LongHashMap<>(source));
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2LongCustomHashMap<K> lookup = new Obj2LongCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2LongBiMap<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

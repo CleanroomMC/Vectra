@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatPredicate;
 import com.cleanroommc.vectra.api.function.ObjFloatToFloatFunction;
@@ -14,11 +15,15 @@ import com.cleanroommc.vectra.api.function.ToFloatFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2FloatMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2FloatCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2FloatHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2FloatHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2FloatMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2FloatMap<K> implements Obj2FloatMap<K>, Immutabl
         return new ImmutableObj2FloatMap<>(map);
     }
 
-    public static <K> Obj2FloatMap<K> copyOf(Obj2FloatMap<? extends K> map) {
-        if (map instanceof ImmutableObj2FloatMap) {
-            return (Obj2FloatMap<K>) map;
+    public static <K> Obj2FloatMap<K> copyOf(Obj2FloatMap<K> map) {
+        if (map instanceof ImmutableObj2FloatMap || map instanceof ImmutableKeyedObj2FloatMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2FloatMap<>(new Ref2FloatHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2FloatCustomHashMap<K> copy = new Obj2FloatCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2FloatMap<>(copy);
+        }
+        if (map instanceof Enum2FloatMap<?> enums) {
+            return new ImmutableKeyedObj2FloatMap<>((Obj2FloatMap<K>) new Enum2FloatMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2FloatMap<>(new Obj2FloatHashMap<>(map));
     }

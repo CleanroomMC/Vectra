@@ -44,6 +44,8 @@ public interface IntSet extends IntCollection {
      * Returns an unmodifiable set of the distinct {@code values}, as {@link Set#copyOf} does. Returns {@code values}
      * itself if it is already an unmodifiable set.
      *
+     * <p>A copy of a bit set is also a bit set.
+     *
      * @param values the elements
      * @return an unmodifiable set containing the elements of {@code values}
      */

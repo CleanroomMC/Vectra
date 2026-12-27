@@ -7,15 +7,22 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.CharBinaryOperator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.function.ObjCharPredicate;
 import com.cleanroommc.vectra.api.function.ObjCharToCharFunction;
 import com.cleanroommc.vectra.api.function.ToCharFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2CharCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2CharLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2CharHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2CharOrderedMap<K> implements Obj2CharOrderedMap<
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2CharOrderedMap<K> copyOf(Obj2CharMap<K> source) {
-        if (source instanceof ImmutableObj2CharOrderedMap<?> immutable) {
-            return (Obj2CharOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2CharOrderedMap || source instanceof ImmutableKeyedObj2CharOrderedMap) {
+            return (Obj2CharOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2CharHashMap<K> lookup = new Ref2CharHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2CharOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2CharOrderedMap<>(new Ref2CharHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2CharCustomHashMap<K> lookup = new Obj2CharCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2CharOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

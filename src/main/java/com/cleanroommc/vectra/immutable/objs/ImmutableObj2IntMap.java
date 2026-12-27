@@ -5,16 +5,21 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2IntMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2IntCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2IntHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2IntHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2IntMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2IntMap<K> implements Obj2IntMap<K>, Immutable {
         return new ImmutableObj2IntMap<>(map);
     }
 
-    public static <K> Obj2IntMap<K> copyOf(Obj2IntMap<? extends K> map) {
-        if (map instanceof ImmutableObj2IntMap) {
-            return (Obj2IntMap<K>) map;
+    public static <K> Obj2IntMap<K> copyOf(Obj2IntMap<K> map) {
+        if (map instanceof ImmutableObj2IntMap || map instanceof ImmutableKeyedObj2IntMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2IntMap<>(new Ref2IntHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2IntCustomHashMap<K> copy = new Obj2IntCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2IntMap<>(copy);
+        }
+        if (map instanceof Enum2IntMap<?> enums) {
+            return new ImmutableKeyedObj2IntMap<>((Obj2IntMap<K>) new Enum2IntMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2IntMap<>(new Obj2IntHashMap<>(map));
     }

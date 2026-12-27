@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjByteConsumer;
 import com.cleanroommc.vectra.api.function.ObjBytePredicate;
 import com.cleanroommc.vectra.api.function.ObjByteToByteFunction;
@@ -14,11 +15,15 @@ import com.cleanroommc.vectra.api.function.ToByteFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ByteMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2ByteMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2ByteCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2ByteHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2ByteHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2ByteMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2ByteMap<K> implements Obj2ByteMap<K>, Immutable 
         return new ImmutableObj2ByteMap<>(map);
     }
 
-    public static <K> Obj2ByteMap<K> copyOf(Obj2ByteMap<? extends K> map) {
-        if (map instanceof ImmutableObj2ByteMap) {
-            return (Obj2ByteMap<K>) map;
+    public static <K> Obj2ByteMap<K> copyOf(Obj2ByteMap<K> map) {
+        if (map instanceof ImmutableObj2ByteMap || map instanceof ImmutableKeyedObj2ByteMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2ByteMap<>(new Ref2ByteHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2ByteCustomHashMap<K> copy = new Obj2ByteCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2ByteMap<>(copy);
+        }
+        if (map instanceof Enum2ByteMap<?> enums) {
+            return new ImmutableKeyedObj2ByteMap<>((Obj2ByteMap<K>) new Enum2ByteMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2ByteMap<>(new Obj2ByteHashMap<>(map));
     }

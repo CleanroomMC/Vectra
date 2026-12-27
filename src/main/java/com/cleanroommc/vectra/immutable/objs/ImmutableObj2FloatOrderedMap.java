@@ -7,15 +7,22 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatPredicate;
 import com.cleanroommc.vectra.api.function.ObjFloatToFloatFunction;
 import com.cleanroommc.vectra.api.function.ToFloatFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2FloatOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2FloatCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2FloatLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2FloatHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2FloatOrderedMap<K> implements Obj2FloatOrderedMa
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2FloatOrderedMap<K> copyOf(Obj2FloatMap<K> source) {
-        if (source instanceof ImmutableObj2FloatOrderedMap<?> immutable) {
-            return (Obj2FloatOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2FloatOrderedMap || source instanceof ImmutableKeyedObj2FloatOrderedMap) {
+            return (Obj2FloatOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2FloatHashMap<K> lookup = new Ref2FloatHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2FloatOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2FloatOrderedMap<>(new Ref2FloatHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2FloatCustomHashMap<K> lookup = new Obj2FloatCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2FloatOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

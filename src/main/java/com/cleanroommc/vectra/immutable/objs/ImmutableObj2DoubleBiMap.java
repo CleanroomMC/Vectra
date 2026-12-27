@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.bimap.doubles.Double2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2DoubleBiMap;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
@@ -14,6 +15,10 @@ import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2DoubleHashBiMap;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2ObjBiMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2DoubleCustomHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2DoubleHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +47,17 @@ public final class ImmutableObj2DoubleBiMap<K> implements Obj2DoubleBiMap<K>, Im
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2DoubleBiMap<K> copyOf(Obj2DoubleMap<K> source) {
-        if (source instanceof ImmutableObj2DoubleBiMap<?> immutable) {
-            return (Obj2DoubleBiMap<K>) immutable;
+        if (source instanceof ImmutableObj2DoubleBiMap || source instanceof ImmutableKeyedObj2DoubleBiMap) {
+            return (Obj2DoubleBiMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2DoubleBiMap<>(new Ref2DoubleHashMap<>(source));
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2DoubleCustomHashMap<K> lookup = new Obj2DoubleCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2DoubleBiMap<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

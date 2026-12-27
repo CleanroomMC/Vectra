@@ -5,11 +5,18 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2ObjCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2ObjLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2ObjHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -36,8 +43,28 @@ public final class ImmutableObj2ObjOrderedMap<K, V> implements Obj2ObjOrderedMap
 
     @SuppressWarnings("unchecked")
     public static <K, V> Obj2ObjOrderedMap<K, V> copyOf(Obj2ObjMap<K, V> source) {
-        if (source instanceof ImmutableObj2ObjOrderedMap<?, ?> immutable) {
-            return (Obj2ObjOrderedMap<K, V>) immutable;
+        if (source instanceof ImmutableObj2ObjOrderedMap || source instanceof ImmutableKeyedObj2ObjOrderedMap) {
+            return (Obj2ObjOrderedMap<K, V>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2ObjHashMap<K, V> lookup = new Ref2ObjHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2ObjOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2ObjOrderedMap<>(new Ref2ObjHashMap<>(source), source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2ObjCustomHashMap<K, V> lookup = new Obj2ObjCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2ObjOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

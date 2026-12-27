@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.CharBinaryOperator;
 import com.cleanroommc.vectra.api.function.CharUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.function.ObjCharPredicate;
 import com.cleanroommc.vectra.api.function.ObjCharToCharFunction;
@@ -14,11 +15,15 @@ import com.cleanroommc.vectra.api.function.ToCharFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2CharMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2CharCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2CharHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2CharHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2CharMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2CharMap<K> implements Obj2CharMap<K>, Immutable 
         return new ImmutableObj2CharMap<>(map);
     }
 
-    public static <K> Obj2CharMap<K> copyOf(Obj2CharMap<? extends K> map) {
-        if (map instanceof ImmutableObj2CharMap) {
-            return (Obj2CharMap<K>) map;
+    public static <K> Obj2CharMap<K> copyOf(Obj2CharMap<K> map) {
+        if (map instanceof ImmutableObj2CharMap || map instanceof ImmutableKeyedObj2CharMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2CharMap<>(new Ref2CharHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2CharCustomHashMap<K> copy = new Obj2CharCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2CharMap<>(copy);
+        }
+        if (map instanceof Enum2CharMap<?> enums) {
+            return new ImmutableKeyedObj2CharMap<>((Obj2CharMap<K>) new Enum2CharMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2CharMap<>(new Obj2CharHashMap<>(map));
     }

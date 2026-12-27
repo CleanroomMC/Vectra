@@ -5,17 +5,24 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjShortConsumer;
 import com.cleanroommc.vectra.api.function.ObjShortPredicate;
 import com.cleanroommc.vectra.api.function.ObjShortToShortFunction;
 import com.cleanroommc.vectra.api.function.ShortBinaryOperator;
 import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
 import com.cleanroommc.vectra.api.function.ToShortFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2ShortOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2ShortCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2ShortLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2ShortHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2ShortOrderedMap<K> implements Obj2ShortOrderedMa
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2ShortOrderedMap<K> copyOf(Obj2ShortMap<K> source) {
-        if (source instanceof ImmutableObj2ShortOrderedMap<?> immutable) {
-            return (Obj2ShortOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2ShortOrderedMap || source instanceof ImmutableKeyedObj2ShortOrderedMap) {
+            return (Obj2ShortOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2ShortHashMap<K> lookup = new Ref2ShortHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2ShortOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2ShortOrderedMap<>(new Ref2ShortHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2ShortCustomHashMap<K> lookup = new Obj2ShortCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2ShortOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

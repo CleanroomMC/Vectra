@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.bimap.ints.Int2ObjBiMap;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2IntBiMap;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
@@ -14,6 +15,10 @@ import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
 import com.cleanroommc.vectra.bimap.objs.Obj2IntHashBiMap;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2ObjBiMap;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2IntCustomHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2IntHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +47,17 @@ public final class ImmutableObj2IntBiMap<K> implements Obj2IntBiMap<K>, Immutabl
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2IntBiMap<K> copyOf(Obj2IntMap<K> source) {
-        if (source instanceof ImmutableObj2IntBiMap<?> immutable) {
-            return (Obj2IntBiMap<K>) immutable;
+        if (source instanceof ImmutableObj2IntBiMap || source instanceof ImmutableKeyedObj2IntBiMap) {
+            return (Obj2IntBiMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2IntBiMap<>(new Ref2IntHashMap<>(source));
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2IntCustomHashMap<K> lookup = new Obj2IntCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2IntBiMap<>(lookup);
         }
         if (source.isEmpty()) {
             return of();

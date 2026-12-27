@@ -5,13 +5,20 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
+import com.cleanroommc.vectra.api.list.objs.ObjList;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.api.map.objs.Obj2IntOrderedMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
+import com.cleanroommc.vectra.map.objs.Obj2IntCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2IntLinkedMap;
+import com.cleanroommc.vectra.map.refs.Ref2IntHashMap;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,8 +47,29 @@ public final class ImmutableObj2IntOrderedMap<K> implements Obj2IntOrderedMap<K>
 
     @SuppressWarnings("unchecked")
     public static <K> Obj2IntOrderedMap<K> copyOf(Obj2IntMap<K> source) {
-        if (source instanceof ImmutableObj2IntOrderedMap<?> immutable) {
-            return (Obj2IntOrderedMap<K>) immutable;
+        if (source instanceof ImmutableObj2IntOrderedMap || source instanceof ImmutableKeyedObj2IntOrderedMap) {
+            return (Obj2IntOrderedMap<K>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            if (source instanceof Concurrent) {
+                Ref2IntHashMap<K> lookup = new Ref2IntHashMap<>(source.size());
+                ObjList<K> order = ObjList.create(source.size());
+                var cursor = source.cursor();
+                while (cursor.hasNext()) {
+                    cursor.next();
+                    lookup.put(cursor.key(), cursor.value());
+                    order.add(cursor.key());
+                }
+                return new ImmutableKeyedObj2IntOrderedMap<>(lookup, order.toArray());
+            }
+            return new ImmutableKeyedObj2IntOrderedMap<>(new Ref2IntHashMap<>(source),
+                    source.keyStream().toArray());
+        }
+        if (Contracts.keySemantics(source) instanceof HashStrategy<?> strategy) {
+            Obj2IntCustomHashMap<K> lookup = new Obj2IntCustomHashMap<>(source.size(),
+                    (HashStrategy<? super K>) strategy);
+            lookup.putAll(source);
+            return new ImmutableKeyedObj2IntOrderedMap<>(lookup, source.keyStream().toArray());
         }
         if (source.isEmpty()) {
             return of();

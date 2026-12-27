@@ -120,6 +120,8 @@ public interface Obj2ByteOrderedMap<K> extends Obj2ByteMap<K>, Reversible<Obj2By
      * Returns an unmodifiable copy of {@code map}. Returns {@code map} itself if it is already an
      * unmodifiable map.
      *
+     * <p>A copy of an identity or custom strategy map compares keys as {@code map} does.
+     *
      * @param <K> the key type
      * @param map the entries to copy
      * @return an unmodifiable map containing the entries of {@code map}

@@ -46,6 +46,8 @@ public interface ObjOrderedSet<E> extends ObjSet<E>, Reversible<ObjOrderedSet<E>
      * Returns an unmodifiable copy of {@code values}. Returns {@code values} itself if it is already an
      * unmodifiable set.
      *
+     * <p>A copy of an identity set also compares elements by identity.
+     *
      * @param <E> the element type
      * @param values the elements
      * @return an unmodifiable set containing the elements of {@code values}

@@ -127,6 +127,8 @@ public interface Obj2ObjBiMap<K, V> extends Obj2ObjMap<K, V> {
      * Returns an unmodifiable copy of {@code map}. Returns {@code map} itself if it is already an
      * unmodifiable bimap.
      *
+     * <p>A copy of an identity or custom strategy map compares keys as {@code map} does.
+     *
      * @param <K> the key type
      * @param <V> the value type
      * @param map the entries to copy

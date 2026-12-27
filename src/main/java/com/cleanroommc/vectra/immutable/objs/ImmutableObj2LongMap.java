@@ -5,16 +5,21 @@
 
 package com.cleanroommc.vectra.immutable.objs;
 
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2LongMap;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2LongCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2LongHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2LongHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2LongMapView;
 
 import java.util.Map;
@@ -64,9 +69,21 @@ public final class ImmutableObj2LongMap<K> implements Obj2LongMap<K>, Immutable 
         return new ImmutableObj2LongMap<>(map);
     }
 
-    public static <K> Obj2LongMap<K> copyOf(Obj2LongMap<? extends K> map) {
-        if (map instanceof ImmutableObj2LongMap) {
-            return (Obj2LongMap<K>) map;
+    public static <K> Obj2LongMap<K> copyOf(Obj2LongMap<K> map) {
+        if (map instanceof ImmutableObj2LongMap || map instanceof ImmutableKeyedObj2LongMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2LongMap<>(new Ref2LongHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2LongCustomHashMap<K> copy = new Obj2LongCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2LongMap<>(copy);
+        }
+        if (map instanceof Enum2LongMap<?> enums) {
+            return new ImmutableKeyedObj2LongMap<>((Obj2LongMap<K>) new Enum2LongMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2LongMap<>(new Obj2LongHashMap<>(map));
     }

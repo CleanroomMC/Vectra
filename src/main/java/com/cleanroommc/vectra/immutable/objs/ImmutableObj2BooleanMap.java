@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
+import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjBooleanPredicate;
 import com.cleanroommc.vectra.api.function.ObjBooleanToBooleanFunction;
@@ -14,12 +15,16 @@ import com.cleanroommc.vectra.api.function.ToBooleanFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.Enum2BooleanMap;
 import com.cleanroommc.vectra.internal.Bits;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
+import com.cleanroommc.vectra.map.objs.Obj2BooleanCustomHashMap;
 import com.cleanroommc.vectra.map.objs.Obj2BooleanHashMap;
+import com.cleanroommc.vectra.map.refs.Ref2BooleanHashMap;
 import com.cleanroommc.vectra.view.objs.Obj2BooleanMapView;
 
 import java.util.Map;
@@ -65,9 +70,21 @@ public final class ImmutableObj2BooleanMap<K> implements Obj2BooleanMap<K>, Immu
         return new ImmutableObj2BooleanMap<>(map);
     }
 
-    public static <K> Obj2BooleanMap<K> copyOf(Obj2BooleanMap<? extends K> map) {
-        if (map instanceof ImmutableObj2BooleanMap) {
-            return (Obj2BooleanMap<K>) map;
+    public static <K> Obj2BooleanMap<K> copyOf(Obj2BooleanMap<K> map) {
+        if (map instanceof ImmutableObj2BooleanMap || map instanceof ImmutableKeyedObj2BooleanMap) {
+            return map;
+        }
+        if (Contracts.keySemantics(map) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObj2BooleanMap<>(new Ref2BooleanHashMap<>(map));
+        }
+        if (Contracts.keySemantics(map) instanceof HashStrategy<?> strategy) {
+            Obj2BooleanCustomHashMap<K> copy = new Obj2BooleanCustomHashMap<>(map.size(),
+                    (HashStrategy<? super K>) strategy);
+            copy.putAll(map);
+            return new ImmutableKeyedObj2BooleanMap<>(copy);
+        }
+        if (map instanceof Enum2BooleanMap<?> enums) {
+            return new ImmutableKeyedObj2BooleanMap<>((Obj2BooleanMap<K>) new Enum2BooleanMap<>(enums));
         }
         return map.isEmpty() ? empty() : new ImmutableObj2BooleanMap<>(new Obj2BooleanHashMap<>(map));
     }

@@ -40,7 +40,7 @@ public final class ImmutableLong2ObjBiMap<V> implements Long2ObjBiMap<V>, Immuta
 
     @SuppressWarnings("unchecked")
     public static <V> Long2ObjBiMap<V> copyOf(Long2ObjMap<V> source) {
-        if (source instanceof ImmutableLong2ObjBiMap<?> immutable) {
+        if (source instanceof Immutable && source instanceof Long2ObjBiMap<?> immutable) {
             return (Long2ObjBiMap<V>) immutable;
         }
         if (source.isEmpty()) {

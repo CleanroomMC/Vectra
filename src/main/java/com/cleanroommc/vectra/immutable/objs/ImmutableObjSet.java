@@ -8,11 +8,14 @@ package com.cleanroommc.vectra.immutable.objs;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.enums.EnumBitSet;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Hashing;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.internal.Linear;
 import com.cleanroommc.vectra.internal.SlotSpliterator;
 import com.cleanroommc.vectra.set.objs.ObjHashSet;
+import com.cleanroommc.vectra.set.refs.RefHashSet;
 import com.cleanroommc.vectra.view.objs.ObjSetView;
 
 import java.util.Iterator;
@@ -46,8 +49,14 @@ public final class ImmutableObjSet<E> implements ObjSet<E>, Immutable {
     }
 
     public static <E> ObjSet<E> copyOf(ObjCollection<? extends E> source) {
-        if (source instanceof ImmutableObjSet<?> immutable) {
-            return (ObjSet<E>) immutable;
+        if (source instanceof ImmutableObjSet || source instanceof ImmutableKeyedObjSet) {
+            return (ObjSet<E>) source;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return new ImmutableKeyedObjSet<>(new RefHashSet<>(source));
+        }
+        if (source instanceof EnumBitSet<?> enums) {
+            return new ImmutableKeyedObjSet<>((ObjSet<E>) new EnumBitSet<>(enums));
         }
         if (source.isEmpty()) {
             return of();

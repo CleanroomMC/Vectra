@@ -40,7 +40,7 @@ public final class ImmutableInt2ObjBiMap<V> implements Int2ObjBiMap<V>, Immutabl
 
     @SuppressWarnings("unchecked")
     public static <V> Int2ObjBiMap<V> copyOf(Int2ObjMap<V> source) {
-        if (source instanceof ImmutableInt2ObjBiMap<?> immutable) {
+        if (source instanceof Immutable && source instanceof Int2ObjBiMap<?> immutable) {
             return (Int2ObjBiMap<V>) immutable;
         }
         if (source.isEmpty()) {
