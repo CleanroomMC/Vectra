@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.CharObjFunction;
 import com.cleanroommc.vectra.api.function.CharObjPredicate;
 import com.cleanroommc.vectra.api.map.chars.Char2ObjCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2ObjMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -46,7 +47,7 @@ import java.util.stream.Stream;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentChar2ObjHashMap<V> implements Char2ObjMap<V> {
+public final class ConcurrentChar2ObjHashMap<V> implements Char2ObjMap<V>, Concurrent {
 
     private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(char[].class);
     private static final VarHandle VALUES = MethodHandles.arrayElementVarHandle(Object[].class);

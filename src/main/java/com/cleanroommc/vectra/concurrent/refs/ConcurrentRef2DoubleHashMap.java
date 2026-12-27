@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -64,7 +65,7 @@ import java.util.stream.Stream;
  * @param <K> the key type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentRef2DoubleHashMap<K> implements Obj2DoubleMap<K>, KeySemantics.Identity {
+public final class ConcurrentRef2DoubleHashMap<K> implements Obj2DoubleMap<K>, KeySemantics.Identity, Concurrent {
 
     private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(Object[].class);
     private static final VarHandle SLOTS = MethodHandles.arrayElementVarHandle(long[].class);

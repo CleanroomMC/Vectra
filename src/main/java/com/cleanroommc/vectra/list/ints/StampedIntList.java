@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.list.ints;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.collection.ints.IntIterator;
 import com.cleanroommc.vectra.api.list.ints.IntList;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.SharedArrays;
 import com.cleanroommc.vectra.set.ints.IntHashSet;
@@ -41,7 +42,7 @@ import java.util.stream.IntStream;
  * call is not atomic for an argument that changes meanwhile. The {@link #reversed()} and {@link #asList()} views make
  * several separate calls for operations that span elements, such as traversal.
  */
-public final class StampedIntList implements IntList, Trimmable {
+public final class StampedIntList implements IntList, Trimmable, Concurrent {
 
     private static final int DEFAULT_CAPACITY = 10;
     private static final VarHandle VERSION;

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.concurrent.objs;
 
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Expungeable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -72,7 +73,7 @@ import java.util.stream.Stream;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V>, Expungeable {
+public final class ConcurrentWeakObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V>, Expungeable, Concurrent {
 
     private static final VarHandle ENTRIES = MethodHandles.arrayElementVarHandle(Object[].class);
     private static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(int[].class);

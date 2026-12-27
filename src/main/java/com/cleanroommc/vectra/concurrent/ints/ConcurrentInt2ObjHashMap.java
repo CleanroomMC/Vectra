@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.IntObjFunction;
 import com.cleanroommc.vectra.api.function.IntObjPredicate;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -45,7 +46,7 @@ import java.util.stream.Stream;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentInt2ObjHashMap<V> implements Int2ObjMap<V> {
+public final class ConcurrentInt2ObjHashMap<V> implements Int2ObjMap<V>, Concurrent {
 
     private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(int[].class);
     private static final VarHandle VALUES = MethodHandles.arrayElementVarHandle(Object[].class);

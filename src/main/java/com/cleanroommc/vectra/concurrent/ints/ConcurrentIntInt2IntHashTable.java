@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.concurrent.ints;
 import com.cleanroommc.vectra.api.function.IntIntIntConsumer;
 import com.cleanroommc.vectra.api.table.ints.IntInt2IntTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2IntTableCursor;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2IntHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -17,7 +18,7 @@ import java.util.function.IntBinaryOperator;
  * Each cell uses one packed long key. Single-cell operations are atomic. A mapping function runs once per call, and
  * other writes to its cell wait for it. Traversals are weakly consistent and cursors take a snapshot.
  */
-public final class ConcurrentIntInt2IntHashTable implements IntInt2IntTable {
+public final class ConcurrentIntInt2IntHashTable implements IntInt2IntTable, Concurrent {
 
     private final ConcurrentLong2IntHashMap map;
 

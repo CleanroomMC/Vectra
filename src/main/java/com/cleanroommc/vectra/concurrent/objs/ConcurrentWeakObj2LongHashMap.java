@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.ObjLongPredicate;
 import com.cleanroommc.vectra.api.function.ObjLongToLongFunction;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Expungeable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -72,7 +73,7 @@ import java.util.stream.Stream;
  * @param <K> the key type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, Expungeable {
+public final class ConcurrentWeakObj2LongHashMap<K> implements Obj2LongMap<K>, Expungeable, Concurrent {
 
     private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(Object[].class);
     private static final VarHandle HASHES = MethodHandles.arrayElementVarHandle(int[].class);

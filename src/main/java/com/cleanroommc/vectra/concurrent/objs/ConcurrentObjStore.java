@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.concurrent.objs;
 
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Spin;
 
@@ -18,7 +19,7 @@ import java.util.concurrent.atomic.LongAdder;
  * Equal hashes share a version. A writer probes past vacant slots and checks that version before committing,
  * so two racing inserts cannot claim different gaps for the same key. User functions run outside the commit.
  */
-abstract class ConcurrentObjStore {
+abstract class ConcurrentObjStore implements Concurrent {
 
     static final int MAX_CAPACITY = 1 << 30;
     private static final int SPREAD_CAPACITY = 128;

@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntBooleanConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToBooleanFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2BooleanTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2BooleanTableCursor;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2BooleanHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -16,7 +17,7 @@ import com.cleanroommc.vectra.internal.Contracts;
  * Each cell uses one packed long key. Single-cell operations are atomic. A mapping function runs once per call, and
  * other writes to its cell wait for it. Traversals are weakly consistent and cursors take a snapshot.
  */
-public final class ConcurrentIntInt2BooleanHashTable implements IntInt2BooleanTable {
+public final class ConcurrentIntInt2BooleanHashTable implements IntInt2BooleanTable, Concurrent {
 
     private final ConcurrentLong2BooleanHashMap map;
 

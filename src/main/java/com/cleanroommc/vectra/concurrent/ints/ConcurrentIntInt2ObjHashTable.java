@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntFunction;
 import com.cleanroommc.vectra.api.function.IntIntObjConsumer;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ObjTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2ObjTableCursor;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2ObjHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -18,7 +19,7 @@ import com.cleanroommc.vectra.internal.Contracts;
  *
  * @param <V> the value type
  */
-public final class ConcurrentIntInt2ObjHashTable<V> implements IntInt2ObjTable<V> {
+public final class ConcurrentIntInt2ObjHashTable<V> implements IntInt2ObjTable<V>, Concurrent {
 
     private final ConcurrentLong2ObjHashMap<V> map;
 

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.list.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.list.objs.ObjList;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -44,7 +45,7 @@ import java.util.stream.Stream;
  * @param <E> the element type
  */
 @SuppressWarnings("unchecked")
-public final class StampedObjList<E> implements ObjList<E>, Trimmable {
+public final class StampedObjList<E> implements ObjList<E>, Trimmable, Concurrent {
 
     private static final int DEFAULT_CAPACITY = 10;
     private static final VarHandle VERSION;

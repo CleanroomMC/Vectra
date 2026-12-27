@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ByteObjFunction;
 import com.cleanroommc.vectra.api.function.ByteObjPredicate;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjCursor;
 import com.cleanroommc.vectra.api.map.bytes.Byte2ObjMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -46,7 +47,7 @@ import java.util.stream.Stream;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentByte2ObjHashMap<V> implements Byte2ObjMap<V> {
+public final class ConcurrentByte2ObjHashMap<V> implements Byte2ObjMap<V>, Concurrent {
 
     private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(byte[].class);
     private static final VarHandle VALUES = MethodHandles.arrayElementVarHandle(Object[].class);

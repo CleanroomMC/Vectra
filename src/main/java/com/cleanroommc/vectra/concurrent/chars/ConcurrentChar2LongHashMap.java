@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.CharLongToLongFunction;
 import com.cleanroommc.vectra.api.function.CharToLongFunction;
 import com.cleanroommc.vectra.api.map.chars.Char2LongCursor;
 import com.cleanroommc.vectra.api.map.chars.Char2LongMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -51,7 +52,7 @@ import java.util.stream.LongStream;
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
  */
-public final class ConcurrentChar2LongHashMap implements Char2LongMap {
+public final class ConcurrentChar2LongHashMap implements Char2LongMap, Concurrent {
 
     private static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     private static final VarHandle TABLE;

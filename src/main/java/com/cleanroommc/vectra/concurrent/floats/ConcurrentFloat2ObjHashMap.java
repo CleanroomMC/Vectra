@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.FloatObjFunction;
 import com.cleanroommc.vectra.api.function.FloatObjPredicate;
 import com.cleanroommc.vectra.api.map.floats.Float2ObjCursor;
 import com.cleanroommc.vectra.api.map.floats.Float2ObjMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -46,7 +47,7 @@ import java.util.stream.Stream;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V> {
+public final class ConcurrentFloat2ObjHashMap<V> implements Float2ObjMap<V>, Concurrent {
 
     private static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(float[].class);
     private static final VarHandle VALUES = MethodHandles.arrayElementVarHandle(Object[].class);

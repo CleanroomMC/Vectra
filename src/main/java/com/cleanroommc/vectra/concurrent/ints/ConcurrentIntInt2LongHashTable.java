@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntLongConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToLongFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2LongTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2LongTableCursor;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2LongHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -16,7 +17,7 @@ import com.cleanroommc.vectra.internal.Contracts;
  * Each cell uses one packed long key. Single-cell operations are atomic. A mapping function runs once per call, and
  * other writes to its cell wait for it. Traversals are weakly consistent and cursors take a snapshot.
  */
-public final class ConcurrentIntInt2LongHashTable implements IntInt2LongTable {
+public final class ConcurrentIntInt2LongHashTable implements IntInt2LongTable, Concurrent {
 
     private final ConcurrentLong2LongHashMap map;
 

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.concurrent.objs;
 
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjCursor;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -48,7 +49,7 @@ import java.util.stream.Stream;
  * @param <V> the value type
  */
 @SuppressWarnings("unchecked")
-public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V> {
+public final class ConcurrentObj2ObjHashMap<K, V> implements Obj2ObjMap<K, V>, Concurrent {
 
     private static final VarHandle TAGS = MethodHandles.arrayElementVarHandle(byte[].class);
     private static final VarHandle SLOTS = MethodHandles.arrayElementVarHandle(Entry[].class);

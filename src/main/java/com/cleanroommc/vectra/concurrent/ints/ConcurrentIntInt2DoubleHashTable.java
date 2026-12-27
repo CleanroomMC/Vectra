@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntDoubleConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToDoubleFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2DoubleTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2DoubleTableCursor;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2DoubleHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -16,7 +17,7 @@ import com.cleanroommc.vectra.internal.Contracts;
  * Each cell uses one packed long key. Single-cell operations are atomic. A mapping function runs once per call, and
  * other writes to its cell wait for it. Traversals are weakly consistent and cursors take a snapshot.
  */
-public final class ConcurrentIntInt2DoubleHashTable implements IntInt2DoubleTable {
+public final class ConcurrentIntInt2DoubleHashTable implements IntInt2DoubleTable, Concurrent {
 
     private final ConcurrentLong2DoubleHashMap map;
 

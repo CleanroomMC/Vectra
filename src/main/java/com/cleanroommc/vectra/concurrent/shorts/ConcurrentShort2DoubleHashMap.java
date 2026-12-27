@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.function.ShortDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.function.ShortToDoubleFunction;
 import com.cleanroommc.vectra.api.map.shorts.Short2DoubleCursor;
 import com.cleanroommc.vectra.api.map.shorts.Short2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
@@ -51,7 +52,7 @@ import java.util.stream.IntStream;
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
  */
-public final class ConcurrentShort2DoubleHashMap implements Short2DoubleMap {
+public final class ConcurrentShort2DoubleHashMap implements Short2DoubleMap, Concurrent {
 
     private static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     private static final VarHandle TABLE;

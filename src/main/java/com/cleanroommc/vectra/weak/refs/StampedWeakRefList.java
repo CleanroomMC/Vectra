@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.weak.refs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.queue.objs.ObjSequence;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Expungeable;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.Contracts;
@@ -36,7 +37,7 @@ import java.util.stream.Stream;
  * @param <E> the element type
  */
 @SuppressWarnings("unchecked")
-public final class StampedWeakRefList<E> implements ObjSequence<E>, Trimmable, Expungeable {
+public final class StampedWeakRefList<E> implements ObjSequence<E>, Trimmable, Expungeable, Concurrent {
 
     private final StampedLock lock = new StampedLock();
     private final WeakRefArrayList<E> list;

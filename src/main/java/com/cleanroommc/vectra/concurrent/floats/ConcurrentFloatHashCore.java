@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.concurrent.floats;
 import com.cleanroommc.vectra.api.function.FloatIntPredicate;
 import com.cleanroommc.vectra.api.function.FloatIntToIntFunction;
 import com.cleanroommc.vectra.api.function.FloatToIntFunction;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Reservation;
@@ -22,9 +23,9 @@ import java.util.function.IntUnaryOperator;
  * Table of {@code float} keys and value words, shared by {@link ConcurrentFloat2IntHashMap} and
  * {@link ConcurrentFloatHashSet}. The set stores {@code 1} for every element.
  */
-abstract sealed class ConcurrentFloatHashCore permits ConcurrentFloat2IntHashMap, ConcurrentFloat2BooleanHashMap,
-        ConcurrentFloat2ByteHashMap, ConcurrentFloat2ShortHashMap, ConcurrentFloat2CharHashMap,
-        ConcurrentFloat2FloatHashMap, ConcurrentFloatHashSet {
+abstract sealed class ConcurrentFloatHashCore implements Concurrent permits ConcurrentFloat2IntHashMap,
+        ConcurrentFloat2BooleanHashMap, ConcurrentFloat2ByteHashMap, ConcurrentFloat2ShortHashMap,
+        ConcurrentFloat2CharHashMap, ConcurrentFloat2FloatHashMap, ConcurrentFloatHashSet {
 
     static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     static final VarHandle TABLE;

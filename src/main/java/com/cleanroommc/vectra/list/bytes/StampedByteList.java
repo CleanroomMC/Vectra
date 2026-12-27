@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
 import com.cleanroommc.vectra.api.list.bytes.ByteList;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -42,7 +43,7 @@ import java.util.stream.IntStream;
  * call is not atomic for an argument that changes meanwhile. The {@link #reversed()} and {@link #asList()} views make
  * several separate calls for operations that span elements, such as traversal.
  */
-public final class StampedByteList implements ByteList, Trimmable {
+public final class StampedByteList implements ByteList, Trimmable, Concurrent {
 
     private static final int DEFAULT_CAPACITY = 10;
     private static final VarHandle VERSION;

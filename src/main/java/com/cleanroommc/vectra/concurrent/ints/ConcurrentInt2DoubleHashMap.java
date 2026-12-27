@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.function.IntDoublePredicate;
 import com.cleanroommc.vectra.api.function.IntDoubleToDoubleFunction;
 import com.cleanroommc.vectra.api.map.ints.Int2DoubleCursor;
 import com.cleanroommc.vectra.api.map.ints.Int2DoubleMap;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Contracts;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -49,7 +50,7 @@ import java.util.stream.IntStream;
  * <p>{@code size}, {@code forEach}, {@code clear}, cursors and streams are weakly consistent. Cursors and streams
  * traverse a snapshot taken when they are created.
  */
-public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap {
+public final class ConcurrentInt2DoubleHashMap implements Int2DoubleMap, Concurrent {
 
     private static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     private static final VarHandle TABLE;

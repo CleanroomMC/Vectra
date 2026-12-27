@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.concurrent.ints;
 
 import com.cleanroommc.vectra.api.function.IntIntPredicate;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Reservation;
@@ -22,8 +23,8 @@ import java.util.function.IntUnaryOperator;
  *
  * <p>Every update is one CAS on the slot word, which carries the key, the state bits and the value together.
  */
-abstract sealed class ConcurrentIntPackedCore permits ConcurrentInt2BooleanHashMap, ConcurrentInt2ByteHashMap,
-        ConcurrentInt2ShortHashMap, ConcurrentInt2CharHashMap {
+abstract sealed class ConcurrentIntPackedCore implements Concurrent permits ConcurrentInt2BooleanHashMap,
+        ConcurrentInt2ByteHashMap, ConcurrentInt2ShortHashMap, ConcurrentInt2CharHashMap {
 
     static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     static final VarHandle TABLE;

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.concurrent.objs;
 
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Linear;
@@ -25,9 +26,9 @@ import java.util.function.ToIntFunction;
  * {@link ConcurrentObjHashSet}. The set stores {@code 1} for every element.
  */
 @SuppressWarnings("unchecked")
-abstract sealed class ConcurrentObjHashCore<K> permits ConcurrentObj2IntHashMap, ConcurrentObj2BooleanHashMap,
-        ConcurrentObj2ByteHashMap, ConcurrentObj2ShortHashMap, ConcurrentObj2CharHashMap, ConcurrentObj2FloatHashMap,
-        ConcurrentObjHashSet {
+abstract sealed class ConcurrentObjHashCore<K> implements Concurrent permits ConcurrentObj2IntHashMap,
+        ConcurrentObj2BooleanHashMap, ConcurrentObj2ByteHashMap, ConcurrentObj2ShortHashMap, ConcurrentObj2CharHashMap,
+        ConcurrentObj2FloatHashMap, ConcurrentObjHashSet {
 
     static final VarHandle HASHES = MethodHandles.arrayElementVarHandle(int[].class);
     static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(Object[].class);

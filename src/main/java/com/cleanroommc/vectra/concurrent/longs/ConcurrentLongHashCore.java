@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.concurrent.longs;
 
 import com.cleanroommc.vectra.api.function.LongIntPredicate;
 import com.cleanroommc.vectra.api.function.LongIntToIntFunction;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
 import com.cleanroommc.vectra.internal.Reservation;
@@ -22,9 +23,9 @@ import java.util.function.LongToIntFunction;
  * Table of {@code long} keys and value words, shared by {@link ConcurrentLong2IntHashMap} and
  * {@link ConcurrentLongHashSet}. The set stores {@code 1} for every element.
  */
-abstract sealed class ConcurrentLongHashCore permits ConcurrentLong2IntHashMap, ConcurrentLong2BooleanHashMap,
-        ConcurrentLong2ByteHashMap, ConcurrentLong2ShortHashMap, ConcurrentLong2CharHashMap,
-        ConcurrentLong2FloatHashMap, ConcurrentLongHashSet {
+abstract sealed class ConcurrentLongHashCore implements Concurrent permits ConcurrentLong2IntHashMap,
+        ConcurrentLong2BooleanHashMap, ConcurrentLong2ByteHashMap, ConcurrentLong2ShortHashMap,
+        ConcurrentLong2CharHashMap, ConcurrentLong2FloatHashMap, ConcurrentLongHashSet {
 
     static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     static final VarHandle TABLE;

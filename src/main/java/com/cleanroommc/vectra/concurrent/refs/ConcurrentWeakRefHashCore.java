@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.concurrent.refs;
 
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Expungeable;
 import com.cleanroommc.vectra.internal.Generation;
 import com.cleanroommc.vectra.internal.Hashing;
@@ -29,9 +30,10 @@ import java.util.function.ToIntFunction;
  * {@link ConcurrentWeakRefHashSet}. Keys are compared by identity. The set stores {@code 1} for every element.
  */
 @SuppressWarnings("unchecked")
-abstract sealed class ConcurrentWeakRefHashCore<K> implements Expungeable permits ConcurrentWeakRef2IntHashMap,
-        ConcurrentWeakRef2BooleanHashMap, ConcurrentWeakRef2ByteHashMap, ConcurrentWeakRef2ShortHashMap,
-        ConcurrentWeakRef2CharHashMap, ConcurrentWeakRef2FloatHashMap, ConcurrentWeakRefHashSet {
+abstract sealed class ConcurrentWeakRefHashCore<K> implements Expungeable, Concurrent
+        permits ConcurrentWeakRef2IntHashMap, ConcurrentWeakRef2BooleanHashMap, ConcurrentWeakRef2ByteHashMap,
+                ConcurrentWeakRef2ShortHashMap, ConcurrentWeakRef2CharHashMap, ConcurrentWeakRef2FloatHashMap,
+                ConcurrentWeakRefHashSet {
 
     static final VarHandle KEYS = MethodHandles.arrayElementVarHandle(Object[].class);
     static final VarHandle HASHES = MethodHandles.arrayElementVarHandle(int[].class);

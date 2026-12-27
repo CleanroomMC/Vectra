@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
 import com.cleanroommc.vectra.api.list.floats.FloatList;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.api.trait.Trimmable;
 import com.cleanroommc.vectra.internal.ArraySpliterators;
 import com.cleanroommc.vectra.internal.SharedArrays;
@@ -42,7 +43,7 @@ import java.util.stream.DoubleStream;
  * call is not atomic for an argument that changes meanwhile. The {@link #reversed()} and {@link #asList()} views make
  * several separate calls for operations that span elements, such as traversal.
  */
-public final class StampedFloatList implements FloatList, Trimmable {
+public final class StampedFloatList implements FloatList, Trimmable, Concurrent {
 
     private static final int DEFAULT_CAPACITY = 10;
     private static final VarHandle VERSION;

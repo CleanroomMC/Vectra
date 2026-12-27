@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.function.IntIntCharConsumer;
 import com.cleanroommc.vectra.api.function.IntIntToCharFunction;
 import com.cleanroommc.vectra.api.table.ints.IntInt2CharTable;
 import com.cleanroommc.vectra.api.table.ints.IntInt2CharTableCursor;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.concurrent.longs.ConcurrentLong2CharHashMap;
 import com.cleanroommc.vectra.internal.Contracts;
 
@@ -16,7 +17,7 @@ import com.cleanroommc.vectra.internal.Contracts;
  * Each cell uses one packed long key. Single-cell operations are atomic. A mapping function runs once per call, and
  * other writes to its cell wait for it. Traversals are weakly consistent and cursors take a snapshot.
  */
-public final class ConcurrentIntInt2CharHashTable implements IntInt2CharTable {
+public final class ConcurrentIntInt2CharHashTable implements IntInt2CharTable, Concurrent {
 
     private final ConcurrentLong2CharHashMap map;
 

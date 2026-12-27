@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.concurrent.bytes;
 import com.cleanroommc.vectra.api.function.ByteIntPredicate;
 import com.cleanroommc.vectra.api.function.ByteIntToIntFunction;
 import com.cleanroommc.vectra.api.function.ByteToIntFunction;
+import com.cleanroommc.vectra.api.trait.Concurrent;
 import com.cleanroommc.vectra.internal.Reservation;
 import com.cleanroommc.vectra.internal.SharedArrays;
 
@@ -24,9 +25,9 @@ import java.util.function.IntUnaryOperator;
  * <p>Nothing hashes, probes or resizes, and every update is one CAS on the key's word. The table is allocated by the
  * first write that inserts.
  */
-abstract sealed class ConcurrentByteHashCore permits ConcurrentByte2IntHashMap, ConcurrentByte2BooleanHashMap,
-        ConcurrentByte2ByteHashMap, ConcurrentByte2ShortHashMap, ConcurrentByte2CharHashMap,
-        ConcurrentByte2FloatHashMap, ConcurrentByteHashSet {
+abstract sealed class ConcurrentByteHashCore implements Concurrent permits ConcurrentByte2IntHashMap,
+        ConcurrentByte2BooleanHashMap, ConcurrentByte2ByteHashMap, ConcurrentByte2ShortHashMap,
+        ConcurrentByte2CharHashMap, ConcurrentByte2FloatHashMap, ConcurrentByteHashSet {
 
     static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
     static final VarHandle TABLE;
