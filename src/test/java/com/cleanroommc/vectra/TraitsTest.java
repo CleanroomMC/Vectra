@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra;
 
+import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.api.set.objs.ObjOrderedSet;
@@ -13,6 +14,7 @@ import com.cleanroommc.vectra.api.trait.CustomKeyed;
 import com.cleanroommc.vectra.api.trait.IdentityKeyed;
 import com.cleanroommc.vectra.api.trait.Reversible;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -73,11 +75,25 @@ class TraitsTest {
     void identitySetsAndTheirCopiesAreIdentityKeyed(String factory) throws Exception {
         ObjSet<?> source = (ObjSet<?>) ObjSet.class.getMethod(factory).invoke(null);
         ObjOrderedSet<?> ordered = ObjOrderedSet.copyOf(source);
-        Stream.of(source, ObjSet.copyOf(source), ordered, ordered.reversed())
+        Stream.of(source, ObjSet.copyOf(source), ordered, ordered.reversed(), ObjCollection.copyOf(source))
                 .forEach(set -> assertThat(set).isInstanceOf(IdentityKeyed.class));
+        assertThat(ObjCollection.copyOf(ordered)).isSameAs(ordered);
 
         assertThat(Obj2ObjMap.copyOf(new IdentityHashMap<>())).isInstanceOf(IdentityKeyed.class);
         assertThat(ObjSet.copyOf(ObjSet.create())).isNotInstanceOf(IdentityKeyed.class);
+    }
+
+    @Test
+    void collectionCopyOfAnIdentitySetComparesWithIdentity() {
+        ObjSet<String> source = ObjSet.identity();
+        String element = new String("a");
+        source.add(element);
+
+        ObjCollection<String> copy = ObjCollection.copyOf(source);
+        source.clear();
+
+        assertThat(copy.contains(element)).isTrue();
+        assertThat(copy.contains(new String("a"))).isFalse();
     }
 
     @ParameterizedTest

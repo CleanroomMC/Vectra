@@ -7,6 +7,8 @@ package com.cleanroommc.vectra.immutable.objs;
 
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.trait.Immutable;
+import com.cleanroommc.vectra.internal.Contracts;
+import com.cleanroommc.vectra.internal.KeySemantics;
 import com.cleanroommc.vectra.list.objs.ObjArrayList;
 
 import java.util.Iterator;
@@ -33,6 +35,9 @@ public final class ImmutableObjCollection<E> implements ObjCollection<E>, Immuta
     public static <E> ObjCollection<E> copyOf(ObjCollection<? extends E> source) {
         if (source instanceof ImmutableObjCollection<?> immutable) {
             return (ObjCollection<E>) immutable;
+        }
+        if (Contracts.keySemantics(source) == KeySemantics.Identity.class) {
+            return source instanceof Immutable ? (ObjCollection<E>) source : ImmutableObjSet.copyOf(source);
         }
         if (source.isEmpty()) {
             return of();

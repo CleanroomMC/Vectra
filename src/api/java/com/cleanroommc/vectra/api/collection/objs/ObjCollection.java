@@ -52,7 +52,8 @@ public interface ObjCollection<E> extends Iterable<E>, Vectra, Sized {
 
     /**
      * Returns an unmodifiable copy of {@code values}. Returns {@code values} itself if it is already an
-     * unmodifiable collection.
+     * unmodifiable collection. A copy of an identity set is an identity set, so it still compares elements with
+     * {@code ==}.
      *
      * @param <E> the element type
      * @param values the elements
