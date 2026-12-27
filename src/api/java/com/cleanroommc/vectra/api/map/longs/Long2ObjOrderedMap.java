@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2ObjOrderedMap;
@@ -19,6 +21,8 @@ import java.util.SequencedMap;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = SequencedMap.class,
+        keyType = long.class, valueType = Object.class)
 public interface Long2ObjOrderedMap<V> extends Long2ObjMap<V>, Reversible<Long2ObjOrderedMap<V>> {
 
     /**
@@ -210,11 +214,6 @@ public interface Long2ObjOrderedMap<V> extends Long2ObjMap<V>, Reversible<Long2O
      * @throws java.util.NoSuchElementException if this map is empty
      */
     long lastKey();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedMap.class, long.class, void.class, Object.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2IntSortedMap;
 import com.cleanroommc.vectra.map.longs.Long2IntTreeMap;
@@ -15,6 +17,8 @@ import java.util.NavigableMap;
  * A {@link Long2IntOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
+        keyType = long.class, valueType = int.class)
 public interface Long2IntSortedMap extends Long2IntOrderedMap {
 
     /**
@@ -206,11 +210,6 @@ public interface Long2IntSortedMap extends Long2IntOrderedMap {
      */
     @Override
     Long2IntSortedMap reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, long.class, void.class, int.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

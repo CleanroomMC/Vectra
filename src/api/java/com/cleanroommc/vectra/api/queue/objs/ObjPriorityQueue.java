@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.objs;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjPriorityQueue;
 import com.cleanroommc.vectra.queue.objs.ObjHeapPriorityQueue;
@@ -20,6 +21,8 @@ import java.util.PriorityQueue;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 1, jdkEquivalent = PriorityQueue.class,
+        valueType = Object.class)
 public interface ObjPriorityQueue<E> extends ObjCollection<E> {
 
     /**
@@ -115,16 +118,6 @@ public interface ObjPriorityQueue<E> extends ObjCollection<E> {
      * @return the comparator, or {@code null}
      */
     Comparator<? super E> comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, Object.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

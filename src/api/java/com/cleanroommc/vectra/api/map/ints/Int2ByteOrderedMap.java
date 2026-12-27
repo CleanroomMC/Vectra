@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2ByteOrderedMap;
@@ -17,6 +19,8 @@ import java.util.SequencedMap;
  * A {@link Int2ByteMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
+        keyType = int.class, valueType = byte.class)
 public interface Int2ByteOrderedMap extends Int2ByteMap, Reversible<Int2ByteOrderedMap> {
 
     /**
@@ -195,11 +199,6 @@ public interface Int2ByteOrderedMap extends Int2ByteMap, Reversible<Int2ByteOrde
      * @throws java.util.NoSuchElementException if this map is empty
      */
     int lastKey();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedMap.class, int.class, void.class, byte.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

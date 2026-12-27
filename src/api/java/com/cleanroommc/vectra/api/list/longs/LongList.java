@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.list.longs;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongList;
@@ -28,6 +29,8 @@ import java.util.function.LongUnaryOperator;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
+        valueType = long.class)
 public interface LongList extends LongCollection, Reversible<LongList>, RandomAccess {
 
     /**
@@ -369,16 +372,6 @@ public interface LongList extends LongCollection, Reversible<LongList>, RandomAc
     @Override
     default LongList reversed() {
         return new ReversedLongList(this);
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.LIST;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(List.class, void.class, void.class, long.class);
     }
 
     /**

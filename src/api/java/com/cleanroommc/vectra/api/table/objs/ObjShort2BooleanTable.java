@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.table.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ObjShortBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjShortToBooleanFunction;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjShort2BooleanTable;
@@ -27,6 +28,8 @@ import java.util.Map;
  *
  * @param <R> the row type
  */
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = Object.class, columnType = short.class, valueType = boolean.class)
 public interface ObjShort2BooleanTable<R> extends Vectra {
 
     /**
@@ -203,16 +206,6 @@ public interface ObjShort2BooleanTable<R> extends Vectra {
      * Removes every cell.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.TABLE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, Object.class, short.class, boolean.class);
-    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

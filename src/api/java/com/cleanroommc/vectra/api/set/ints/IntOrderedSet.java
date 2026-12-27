@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
@@ -18,6 +20,8 @@ import java.util.SequencedSet;
  * A {@link IntSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class,
+        valueType = int.class)
 public interface IntOrderedSet extends IntSet, Reversible<IntOrderedSet> {
 
     /**
@@ -141,11 +145,6 @@ public interface IntOrderedSet extends IntSet, Reversible<IntOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     int removeLastInt();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedSet.class, void.class, void.class, int.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

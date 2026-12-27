@@ -6,10 +6,13 @@
 package com.cleanroommc.vectra.api.bimap.shorts;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.bimap.bytes.Byte2ShortBiMap;
 import com.cleanroommc.vectra.api.map.shorts.Short2ByteMap;
 import com.cleanroommc.vectra.bimap.shorts.Short2ByteHashBiMap;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ByteBiMap;
+
+import java.util.Map;
 
 /**
  * Use this {@link Short2ByteMap} for one-to-one mappings that need lookups in both directions.
@@ -18,6 +21,8 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ByteBiMap;
  * <p>{@code put} and every other write throw {@link IllegalArgumentException} if the new value is already bound to
  * another key, and leave the map unchanged. {@link #forcePut} removes that other key instead.
  */
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = short.class, valueType = byte.class)
 public interface Short2ByteBiMap extends Short2ByteMap {
 
     /**
@@ -180,11 +185,6 @@ public interface Short2ByteBiMap extends Short2ByteMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     byte forcePut(short key, byte value);
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.BIMAP;
-    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

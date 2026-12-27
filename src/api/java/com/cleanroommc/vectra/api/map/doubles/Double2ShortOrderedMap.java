@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2ShortOrderedMap;
@@ -17,6 +19,8 @@ import java.util.SequencedMap;
  * A {@link Double2ShortMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
+        keyType = double.class, valueType = short.class)
 public interface Double2ShortOrderedMap extends Double2ShortMap, Reversible<Double2ShortOrderedMap> {
 
     /**
@@ -197,11 +201,6 @@ public interface Double2ShortOrderedMap extends Double2ShortMap, Reversible<Doub
      * @throws java.util.NoSuchElementException if this map is empty
      */
     double lastKey();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedMap.class, double.class, void.class, short.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

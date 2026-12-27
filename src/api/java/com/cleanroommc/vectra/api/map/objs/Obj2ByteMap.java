@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.map.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteUnaryOperator;
 import com.cleanroommc.vectra.api.function.HashStrategy;
@@ -54,6 +55,8 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = Object.class, valueType = byte.class)
 public interface Obj2ByteMap<K> extends Vectra {
 
     /**
@@ -827,16 +830,6 @@ public interface Obj2ByteMap<K> extends Vectra {
      * @return a boxing view of this map
      */
     Map<K, Byte> asMap();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, Object.class, void.class, byte.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

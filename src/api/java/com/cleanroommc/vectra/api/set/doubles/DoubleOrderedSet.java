@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
@@ -18,6 +20,8 @@ import java.util.SequencedSet;
  * A {@link DoubleSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class,
+        valueType = double.class)
 public interface DoubleOrderedSet extends DoubleSet, Reversible<DoubleOrderedSet> {
 
     /**
@@ -141,11 +145,6 @@ public interface DoubleOrderedSet extends DoubleSet, Reversible<DoubleOrderedSet
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     double removeLastDouble();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedSet.class, void.class, void.class, double.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

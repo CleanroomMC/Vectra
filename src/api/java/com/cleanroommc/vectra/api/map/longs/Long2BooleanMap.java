@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.map.longs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.LongBooleanConsumer;
@@ -37,6 +38,8 @@ import java.util.stream.LongStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = long.class, valueType = boolean.class)
 public interface Long2BooleanMap extends Vectra {
 
     /**
@@ -523,16 +526,6 @@ public interface Long2BooleanMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Long, Boolean> asMap();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, long.class, void.class, boolean.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

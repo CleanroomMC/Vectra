@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.multimap.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.ByteFloatConsumer;
 import com.cleanroommc.vectra.api.function.ByteFloatPredicate;
@@ -27,6 +28,8 @@ import java.util.stream.IntStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = byte.class, valueType = float.class)
 public interface Byte2FloatMultimap extends Vectra {
 
     /**
@@ -229,16 +232,6 @@ public interface Byte2FloatMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MULTIMAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, byte.class, void.class, float.class);
-    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

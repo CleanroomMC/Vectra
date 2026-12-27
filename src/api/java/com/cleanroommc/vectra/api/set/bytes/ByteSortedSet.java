@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteSortedSet;
@@ -17,6 +19,8 @@ import java.util.NavigableSet;
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
  * {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class,
+        valueType = byte.class)
 public interface ByteSortedSet extends ByteOrderedSet {
 
     /**
@@ -136,11 +140,6 @@ public interface ByteSortedSet extends ByteOrderedSet {
      */
     @Override
     ByteSortedSet reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableSet.class, void.class, void.class, byte.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

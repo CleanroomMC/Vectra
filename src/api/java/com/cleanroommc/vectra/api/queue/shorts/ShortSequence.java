@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.shorts;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortSequence;
 import com.cleanroommc.vectra.queue.shorts.ShortArrayDeque;
@@ -16,6 +17,8 @@ import java.util.Deque;
  * An ordered {@code short} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
  */
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class,
+        valueType = short.class)
 public interface ShortSequence extends ShortCollection {
 
     /**
@@ -132,16 +135,6 @@ public interface ShortSequence extends ShortCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     short removeLastShort();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SEQUENCE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Deque.class, void.class, void.class, short.class);
-    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

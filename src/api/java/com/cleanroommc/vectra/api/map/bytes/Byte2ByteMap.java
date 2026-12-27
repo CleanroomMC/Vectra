@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.map.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ByteBinaryOperator;
 import com.cleanroommc.vectra.api.function.ByteByteConsumer;
 import com.cleanroommc.vectra.api.function.ByteBytePredicate;
@@ -34,6 +35,8 @@ import java.util.stream.IntStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = byte.class, valueType = byte.class)
 public interface Byte2ByteMap extends Vectra {
 
     /**
@@ -509,16 +512,6 @@ public interface Byte2ByteMap extends Vectra {
      * @return a boxing view of this map
      */
     Map<Byte, Byte> asMap();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, byte.class, void.class, byte.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.set.shorts;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.concurrent.shorts.ConcurrentShortHashSet;
@@ -25,6 +26,8 @@ import java.util.Set;
  * <p>{@code equals} and {@code hashCode} follow {@link Set}, so a set and its {@link #asSet()} view hash alike.
  * Equality holds between Vectra sets only. Compare against a JDK set through {@code asSet().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
+        valueType = short.class)
 public interface ShortSet extends ShortCollection {
 
     /**
@@ -158,16 +161,6 @@ public interface ShortSet extends ShortCollection {
      * @return a boxing view of this set
      */
     Set<Short> asSet();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SET;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Set.class, void.class, void.class, short.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. {@link #build()} hands the elements over without copying, so each

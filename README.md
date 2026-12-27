@@ -57,6 +57,15 @@ in `map.ints`, both under `com.cleanroommc.vectra`. The package names put the fa
 | `Weak` | The collection holds keys or elements through weak references. |
 | `Concurrent`, `Stamped` | Concurrent maps and sets support atomic updates. Stamped lists use a `StampedLock`. |
 
+### Runtime metadata
+
+Read `@VectraMetadata` on a class and it will give you:
+- Collection kind
+- Closest corresponding JDK type
+- Generic arity
+- Types for the slots (key, column, value) - defaults to `void.class` if the slot isn't applicable to the collection
+- Note: `Prefix2ObjMap<V>` has a fixed `String` key and one generic value rather than the expected two.
+
 ### Primitive values
 
 - Numeric map lookups return zero for missing keys. Boolean maps return `false`. Use `containsKey`,

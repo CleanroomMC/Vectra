@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.text;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffix2CharMap;
@@ -17,6 +19,8 @@ import java.util.stream.Stream;
  * Map with string keys supporting substring searches. Matches follow {@link String#contains(CharSequence)}
  * and may appear in any order.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = String.class, valueType = char.class)
 public interface Suffix2CharMap extends Obj2CharMap<String> {
 
     /**
@@ -115,11 +119,6 @@ public interface Suffix2CharMap extends Obj2CharMap<String> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, (key, value) -> out.add(key));
         return out.build();
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, String.class, void.class, char.class);
     }
 
     /**

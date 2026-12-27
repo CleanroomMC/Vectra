@@ -238,6 +238,8 @@ public final class Slim {
     private void scanClass(ClassModel model, boolean allStatics) {
         model.superclass().ifPresent(this::addClass);
         model.interfaces().forEach(this::addClass);
+        model.findAttribute(Attributes.runtimeVisibleAnnotations()).ifPresent(attribute ->
+                attribute.annotations().forEach(annotation -> addDescriptor(annotation.className().stringValue())));
         model.findAttribute(Attributes.nestHost()).ifPresent(host -> addClass(host.nestHost()));
         for (FieldModel field : model.fields()) {
             addDescriptor(field.fieldType().stringValue());

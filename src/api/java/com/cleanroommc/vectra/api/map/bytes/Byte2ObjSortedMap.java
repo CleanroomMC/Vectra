@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.bytes;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2ObjSortedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2ObjTreeMap;
@@ -17,6 +19,8 @@ import java.util.NavigableMap;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class,
+        keyType = byte.class, valueType = Object.class)
 public interface Byte2ObjSortedMap<V> extends Byte2ObjOrderedMap<V> {
 
     /**
@@ -219,11 +223,6 @@ public interface Byte2ObjSortedMap<V> extends Byte2ObjOrderedMap<V> {
      */
     @Override
     Byte2ObjSortedMap<V> reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, byte.class, void.class, Object.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

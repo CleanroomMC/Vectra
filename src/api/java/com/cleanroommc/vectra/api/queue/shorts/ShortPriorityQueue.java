@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.shorts;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortPriorityQueue;
@@ -18,6 +19,8 @@ import java.util.PriorityQueue;
  * the natural order of {@code short}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
  * and {@code forEach} visit elements in no particular order.
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
+        valueType = short.class)
 public interface ShortPriorityQueue extends ShortCollection {
 
     /**
@@ -103,16 +106,6 @@ public interface ShortPriorityQueue extends ShortCollection {
      * @return the comparator, or {@code null}
      */
     ShortComparator comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, short.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

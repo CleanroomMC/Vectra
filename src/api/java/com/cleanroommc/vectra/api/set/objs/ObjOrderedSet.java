@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjOrderedSet;
@@ -20,6 +22,8 @@ import java.util.SequencedSet;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = SequencedSet.class,
+        valueType = Object.class)
 public interface ObjOrderedSet<E> extends ObjSet<E>, Reversible<ObjOrderedSet<E>> {
 
     /**
@@ -155,11 +159,6 @@ public interface ObjOrderedSet<E> extends ObjSet<E>, Reversible<ObjOrderedSet<E>
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     E removeLast();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedSet.class, void.class, void.class, Object.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

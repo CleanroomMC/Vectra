@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.multimap.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.function.ObjCharPredicate;
@@ -31,6 +32,8 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = Object.class, valueType = char.class)
 public interface Obj2CharMultimap<K> extends Vectra {
 
     /**
@@ -241,16 +244,6 @@ public interface Obj2CharMultimap<K> extends Vectra {
      * Removes every pair.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MULTIMAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, Object.class, void.class, char.class);
-    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

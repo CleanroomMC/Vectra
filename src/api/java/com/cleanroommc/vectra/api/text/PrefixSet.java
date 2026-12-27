@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.text;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefixSet;
@@ -18,6 +20,8 @@ import java.util.stream.Stream;
  * String set supporting prefix searches. Matches follow {@link String#startsWith(String)}
  * and may appear in any order.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
+        valueType = String.class)
 public interface PrefixSet extends ObjSet<String> {
 
     /**
@@ -141,11 +145,6 @@ public interface PrefixSet extends ObjSet<String> {
             }
         }
         return null;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Set.class, void.class, void.class, String.class);
     }
 
     /**

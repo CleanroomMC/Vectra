@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2FloatSortedMap;
 import com.cleanroommc.vectra.map.doubles.Double2FloatTreeMap;
@@ -15,6 +17,8 @@ import java.util.NavigableMap;
  * A {@link Double2FloatOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
+        keyType = double.class, valueType = float.class)
 public interface Double2FloatSortedMap extends Double2FloatOrderedMap {
 
     /**
@@ -208,11 +212,6 @@ public interface Double2FloatSortedMap extends Double2FloatOrderedMap {
      */
     @Override
     Double2FloatSortedMap reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, double.class, void.class, float.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

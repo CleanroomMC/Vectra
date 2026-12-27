@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.list.objs;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.queue.objs.ObjSequence;
 import com.cleanroommc.vectra.api.trait.Reversible;
@@ -31,6 +32,8 @@ import java.util.function.UnaryOperator;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 1, jdkEquivalent = List.class,
+        valueType = Object.class)
 public interface ObjList<E> extends ObjSequence<E>, Reversible<ObjList<E>>, RandomAccess {
 
     /**
@@ -273,16 +276,6 @@ public interface ObjList<E> extends ObjSequence<E>, Reversible<ObjList<E>>, Rand
     @Override
     default ObjList<E> reversed() {
         return new ReversedObjList<>(this);
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.LIST;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(List.class, void.class, void.class, Object.class);
     }
 
     /**

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.collection.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleCollection;
 import com.cleanroommc.vectra.list.doubles.DoubleArrayList;
 import com.cleanroommc.vectra.set.doubles.DoubleHashSet;
@@ -22,6 +23,8 @@ import java.util.stream.DoubleStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
+@VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 0, jdkEquivalent = Collection.class,
+        valueType = double.class)
 public interface DoubleCollection extends Vectra {
 
     /**
@@ -274,16 +277,6 @@ public interface DoubleCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     double[] toDoubleArray();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.COLLECTION;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Collection.class, void.class, void.class, double.class);
-    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

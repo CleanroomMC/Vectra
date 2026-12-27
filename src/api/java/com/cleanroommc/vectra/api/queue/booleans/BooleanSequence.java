@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.booleans;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.immutable.booleans.ImmutableBooleanSequence;
 import com.cleanroommc.vectra.queue.booleans.BooleanArrayDeque;
@@ -16,6 +17,8 @@ import java.util.Deque;
  * An ordered {@code boolean} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
  */
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class,
+        valueType = boolean.class)
 public interface BooleanSequence extends BooleanCollection {
 
     /**
@@ -132,16 +135,6 @@ public interface BooleanSequence extends BooleanCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     boolean removeLastBoolean();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SEQUENCE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Deque.class, void.class, void.class, boolean.class);
-    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

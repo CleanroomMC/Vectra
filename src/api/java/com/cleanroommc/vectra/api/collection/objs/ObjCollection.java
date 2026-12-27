@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.collection.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjCollection;
 import com.cleanroommc.vectra.list.objs.ObjArrayList;
 
@@ -27,6 +28,8 @@ import java.util.stream.Stream;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 1, jdkEquivalent = Collection.class,
+        valueType = Object.class)
 public interface ObjCollection<E> extends Iterable<E>, Vectra {
 
     /**
@@ -229,16 +232,6 @@ public interface ObjCollection<E> extends Iterable<E>, Vectra {
      */
     default Object[] toArray() {
         return stream().toArray();
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.COLLECTION;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Collection.class, void.class, void.class, Object.class);
     }
 
     /**

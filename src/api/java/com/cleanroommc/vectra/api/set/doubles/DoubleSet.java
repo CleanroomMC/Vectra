@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.set.doubles;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.concurrent.doubles.ConcurrentDoubleHashSet;
@@ -25,6 +26,8 @@ import java.util.Set;
  * <p>{@code equals} and {@code hashCode} follow {@link Set}, so a set and its {@link #asSet()} view hash alike.
  * Equality holds between Vectra sets only. Compare against a JDK set through {@code asSet().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
+        valueType = double.class)
 public interface DoubleSet extends DoubleCollection {
 
     /**
@@ -158,16 +161,6 @@ public interface DoubleSet extends DoubleCollection {
      * @return a boxing view of this set
      */
     Set<Double> asSet();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SET;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Set.class, void.class, void.class, double.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. {@link #build()} hands the elements over without copying, so each

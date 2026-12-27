@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.list.doubles;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleList;
@@ -28,6 +29,8 @@ import java.util.function.DoubleUnaryOperator;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
+        valueType = double.class)
 public interface DoubleList extends DoubleCollection, Reversible<DoubleList>, RandomAccess {
 
     /**
@@ -369,16 +372,6 @@ public interface DoubleList extends DoubleCollection, Reversible<DoubleList>, Ra
     @Override
     default DoubleList reversed() {
         return new ReversedDoubleList(this);
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.LIST;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(List.class, void.class, void.class, double.class);
     }
 
     /**

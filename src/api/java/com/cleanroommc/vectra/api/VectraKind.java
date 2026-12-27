@@ -7,7 +7,7 @@ package com.cleanroommc.vectra.api;
 
 /**
  * The sort of structure that a {@link Vectra} is. Ordered and sorted structures report {@link #SET} or {@link #MAP},
- * and {@link Vectra#jdkEquivalent()} tells them apart. A {@link #SEQUENCE} is double-ended.
+ * and {@link VectraMetadata#jdkEquivalent()} tells them apart. A {@link #SEQUENCE} is double-ended.
  */
 public enum VectraKind {
 

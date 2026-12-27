@@ -6,6 +6,11 @@
 package com.cleanroommc.vectra;
 
 import com.cleanroommc.vectra.api.Vectra;
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
+import com.cleanroommc.vectra.api.map.ints.Int2ObjSortedMap;
+import com.cleanroommc.vectra.api.table.objs.ObjInt2LongTable;
+import com.cleanroommc.vectra.api.text.Prefix2ObjMap;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,6 +48,7 @@ class FactoriesTest {
                 }
                 Class<?> type = Class.forName(rel.replace('/', '.').replace(".class", ""));
                 if (type.isInterface()
+                        && !type.isAnnotation()
                         && type != Vectra.class
                         && !type.getSimpleName().endsWith("Cursor")
                         && !type.getSimpleName().endsWith("Iterator")) {
@@ -50,6 +57,40 @@ class FactoriesTest {
             }
         }
         return out;
+    }
+
+    @Test
+    void everyInterfaceDescribesItsTypeArguments() throws Exception {
+        for (Class<?> type : collectionInterfaces()) {
+            assertThat(Vectra.class).isAssignableFrom(type);
+            VectraMetadata metadata = type.getDeclaredAnnotation(VectraMetadata.class);
+            assertThat(metadata).as(type.getName()).isNotNull();
+            assertThat(metadata.genericArity()).as(type.getName()).isEqualTo(type.getTypeParameters().length);
+            long arguments = Stream.of(metadata.keyType(), metadata.columnType(), metadata.valueType())
+                    .filter(slot -> slot == Object.class)
+                    .count();
+            assertThat(arguments).as(type.getName()).isEqualTo(metadata.genericArity());
+        }
+    }
+
+    @Test
+    void metadataDistinguishesFixedKeysAndPrimitiveSlots() {
+        VectraMetadata map = Int2ObjSortedMap.class.getAnnotation(VectraMetadata.class);
+        assertThat(map.kind()).isEqualTo(VectraKind.MAP);
+        assertThat(map.jdkEquivalent()).isEqualTo(NavigableMap.class);
+        assertThat(map.keyType()).isEqualTo(int.class);
+        assertThat(map.columnType()).isEqualTo(void.class);
+        assertThat(map.valueType()).isEqualTo(Object.class);
+
+        VectraMetadata table = ObjInt2LongTable.class.getAnnotation(VectraMetadata.class);
+        assertThat(table.kind()).isEqualTo(VectraKind.TABLE);
+        assertThat(table.keyType()).isEqualTo(Object.class);
+        assertThat(table.columnType()).isEqualTo(int.class);
+        assertThat(table.valueType()).isEqualTo(long.class);
+
+        VectraMetadata prefix = Prefix2ObjMap.class.getAnnotation(VectraMetadata.class);
+        assertThat(prefix.keyType()).isEqualTo(String.class);
+        assertThat(prefix.genericArity()).isOne();
     }
 
     @Test

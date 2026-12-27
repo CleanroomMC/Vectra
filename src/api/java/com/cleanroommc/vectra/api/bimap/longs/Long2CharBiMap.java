@@ -6,10 +6,13 @@
 package com.cleanroommc.vectra.api.bimap.longs;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.bimap.chars.Char2LongBiMap;
 import com.cleanroommc.vectra.api.map.longs.Long2CharMap;
 import com.cleanroommc.vectra.bimap.longs.Long2CharHashBiMap;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2CharBiMap;
+
+import java.util.Map;
 
 /**
  * Use this {@link Long2CharMap} for one-to-one mappings that need lookups in both directions.
@@ -18,6 +21,8 @@ import com.cleanroommc.vectra.immutable.longs.ImmutableLong2CharBiMap;
  * <p>{@code put} and every other write throw {@link IllegalArgumentException} if the new value is already bound to
  * another key, and leave the map unchanged. {@link #forcePut} removes that other key instead.
  */
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = long.class, valueType = char.class)
 public interface Long2CharBiMap extends Long2CharMap {
 
     /**
@@ -179,11 +184,6 @@ public interface Long2CharBiMap extends Long2CharMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     char forcePut(long key, char value);
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.BIMAP;
-    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

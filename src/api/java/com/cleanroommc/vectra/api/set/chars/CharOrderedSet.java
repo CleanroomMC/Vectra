@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
@@ -18,6 +20,8 @@ import java.util.SequencedSet;
  * A {@link CharSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class,
+        valueType = char.class)
 public interface CharOrderedSet extends CharSet, Reversible<CharOrderedSet> {
 
     /**
@@ -141,11 +145,6 @@ public interface CharOrderedSet extends CharSet, Reversible<CharOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     char removeLastChar();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedSet.class, void.class, void.class, char.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

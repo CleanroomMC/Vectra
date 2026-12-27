@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.table.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleDoubleDoubleConsumer;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleDouble2DoubleTable;
 import com.cleanroommc.vectra.table.doubles.DoubleDouble2DoubleHashTable;
@@ -23,6 +24,8 @@ import java.util.function.DoubleBinaryOperator;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = double.class, columnType = double.class, valueType = double.class)
 public interface DoubleDouble2DoubleTable extends Vectra {
 
     /**
@@ -188,16 +191,6 @@ public interface DoubleDouble2DoubleTable extends Vectra {
      * Removes every cell.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.TABLE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, double.class, double.class, double.class);
-    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

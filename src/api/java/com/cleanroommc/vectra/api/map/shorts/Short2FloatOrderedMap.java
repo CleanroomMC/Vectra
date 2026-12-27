@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2FloatOrderedMap;
@@ -17,6 +19,8 @@ import java.util.SequencedMap;
  * A {@link Short2FloatMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
+        keyType = short.class, valueType = float.class)
 public interface Short2FloatOrderedMap extends Short2FloatMap, Reversible<Short2FloatOrderedMap> {
 
     /**
@@ -196,11 +200,6 @@ public interface Short2FloatOrderedMap extends Short2FloatMap, Reversible<Short2
      * @throws java.util.NoSuchElementException if this map is empty
      */
     short lastKey();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedMap.class, short.class, void.class, float.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

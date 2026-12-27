@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.map.floats;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatFunction;
 import com.cleanroommc.vectra.api.function.FloatObjConsumer;
@@ -36,6 +37,8 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = float.class, valueType = Object.class)
 public interface Float2ObjMap<V> extends Vectra {
 
     /**
@@ -480,16 +483,6 @@ public interface Float2ObjMap<V> extends Vectra {
      * @return a boxing view of this map
      */
     Map<Float, V> asMap();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, float.class, void.class, Object.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

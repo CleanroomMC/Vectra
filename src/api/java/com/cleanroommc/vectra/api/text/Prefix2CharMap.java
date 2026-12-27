@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.text;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ObjCharConsumer;
 import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefix2CharMap;
@@ -17,6 +19,8 @@ import java.util.stream.Stream;
  * Map with string keys supporting prefix searches. Matches follow {@link String#startsWith(String)}
  * and may appear in any order.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = String.class, valueType = char.class)
 public interface Prefix2CharMap extends Obj2CharMap<String> {
 
     /**
@@ -131,11 +135,6 @@ public interface Prefix2CharMap extends Obj2CharMap<String> {
             }
         }
         return null;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, String.class, void.class, char.class);
     }
 
     /**

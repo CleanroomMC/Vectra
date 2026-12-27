@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.table.shorts;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ShortLongDoubleConsumer;
 import com.cleanroommc.vectra.api.function.ShortLongToDoubleFunction;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortLong2DoubleTable;
@@ -23,6 +24,8 @@ import java.util.Map;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = short.class, columnType = long.class, valueType = double.class)
 public interface ShortLong2DoubleTable extends Vectra {
 
     /**
@@ -188,16 +191,6 @@ public interface ShortLong2DoubleTable extends Vectra {
      * Removes every cell.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.TABLE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, short.class, long.class, double.class);
-    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

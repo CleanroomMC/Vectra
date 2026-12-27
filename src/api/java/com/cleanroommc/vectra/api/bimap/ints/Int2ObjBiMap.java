@@ -6,10 +6,13 @@
 package com.cleanroommc.vectra.api.bimap.ints;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2IntBiMap;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjMap;
 import com.cleanroommc.vectra.bimap.ints.Int2ObjHashBiMap;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2ObjBiMap;
+
+import java.util.Map;
 
 /**
  * Use this {@link Int2ObjMap} for one-to-one mappings that need lookups in both directions.
@@ -20,6 +23,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableInt2ObjBiMap;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = int.class, valueType = Object.class)
 public interface Int2ObjBiMap<V> extends Int2ObjMap<V> {
 
     /**
@@ -192,11 +197,6 @@ public interface Int2ObjBiMap<V> extends Int2ObjMap<V> {
      * @return the previous value of {@code key}, or {@code null} if there was none
      */
     V forcePut(int key, V value);
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.BIMAP;
-    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

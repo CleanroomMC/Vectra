@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongSortedSet;
@@ -17,6 +19,8 @@ import java.util.NavigableSet;
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
  * {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class,
+        valueType = long.class)
 public interface LongSortedSet extends LongOrderedSet {
 
     /**
@@ -136,11 +140,6 @@ public interface LongSortedSet extends LongOrderedSet {
      */
     @Override
     LongSortedSet reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableSet.class, void.class, void.class, long.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

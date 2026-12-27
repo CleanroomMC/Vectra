@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.longs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2DoubleOrderedMap;
@@ -17,6 +19,8 @@ import java.util.SequencedMap;
  * A {@link Long2DoubleMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = SequencedMap.class,
+        keyType = long.class, valueType = double.class)
 public interface Long2DoubleOrderedMap extends Long2DoubleMap, Reversible<Long2DoubleOrderedMap> {
 
     /**
@@ -196,11 +200,6 @@ public interface Long2DoubleOrderedMap extends Long2DoubleMap, Reversible<Long2D
      * @throws java.util.NoSuchElementException if this map is empty
      */
     long lastKey();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedMap.class, long.class, void.class, double.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

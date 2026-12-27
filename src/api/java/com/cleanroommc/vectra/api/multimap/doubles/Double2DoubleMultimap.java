@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.multimap.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleDoubleConsumer;
 import com.cleanroommc.vectra.api.function.DoubleDoublePredicate;
@@ -27,6 +28,8 @@ import java.util.stream.DoubleStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = double.class, valueType = double.class)
 public interface Double2DoubleMultimap extends Vectra {
 
     /**
@@ -229,16 +232,6 @@ public interface Double2DoubleMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MULTIMAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, double.class, void.class, double.class);
-    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.bytes;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteSequence;
 import com.cleanroommc.vectra.queue.bytes.ByteArrayDeque;
@@ -16,6 +17,8 @@ import java.util.Deque;
  * An ordered {@code byte} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
  */
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 0, jdkEquivalent = Deque.class,
+        valueType = byte.class)
 public interface ByteSequence extends ByteCollection {
 
     /**
@@ -132,16 +135,6 @@ public interface ByteSequence extends ByteCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     byte removeLastByte();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SEQUENCE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Deque.class, void.class, void.class, byte.class);
-    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2BooleanOrderedMap;
 import com.cleanroommc.vectra.map.objs.Obj2BooleanLinkedMap;
@@ -19,6 +21,8 @@ import java.util.SequencedMap;
  *
  * @param <K> the key type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = SequencedMap.class,
+        keyType = Object.class, valueType = boolean.class)
 public interface Obj2BooleanOrderedMap<K> extends Obj2BooleanMap<K>, Reversible<Obj2BooleanOrderedMap<K>> {
 
     /**
@@ -213,11 +217,6 @@ public interface Obj2BooleanOrderedMap<K> extends Obj2BooleanMap<K>, Reversible<
      * @throws java.util.NoSuchElementException if this map is empty
      */
     K lastKey();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedMap.class, Object.class, void.class, boolean.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.list.shorts;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortBinaryOperator;
 import com.cleanroommc.vectra.api.function.ShortUnaryOperator;
@@ -28,6 +29,8 @@ import java.util.RandomAccess;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
+        valueType = short.class)
 public interface ShortList extends ShortCollection, Reversible<ShortList>, RandomAccess {
 
     /**
@@ -369,16 +372,6 @@ public interface ShortList extends ShortCollection, Reversible<ShortList>, Rando
     @Override
     default ShortList reversed() {
         return new ReversedShortList(this);
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.LIST;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(List.class, void.class, void.class, short.class);
     }
 
     /**

@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjSortedSet;
 import com.cleanroommc.vectra.set.objs.ObjTreeSet;
@@ -19,6 +21,8 @@ import java.util.NavigableSet;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = NavigableSet.class,
+        valueType = Object.class)
 public interface ObjSortedSet<E> extends ObjOrderedSet<E> {
 
     /**
@@ -142,11 +146,6 @@ public interface ObjSortedSet<E> extends ObjOrderedSet<E> {
      */
     @Override
     ObjSortedSet<E> reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableSet.class, void.class, void.class, Object.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.map.doubles;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.function.DoubleObjConsumer;
 import com.cleanroommc.vectra.api.function.DoubleObjFunction;
@@ -36,6 +37,8 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = double.class, valueType = Object.class)
 public interface Double2ObjMap<V> extends Vectra {
 
     /**
@@ -481,16 +484,6 @@ public interface Double2ObjMap<V> extends Vectra {
      * @return a boxing view of this map
      */
     Map<Double, V> asMap();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, double.class, void.class, Object.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

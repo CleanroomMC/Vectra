@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2BooleanSortedMap;
 import com.cleanroommc.vectra.map.shorts.Short2BooleanTreeMap;
@@ -15,6 +17,8 @@ import java.util.NavigableMap;
  * A {@link Short2BooleanOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
+        keyType = short.class, valueType = boolean.class)
 public interface Short2BooleanSortedMap extends Short2BooleanOrderedMap {
 
     /**
@@ -208,11 +212,6 @@ public interface Short2BooleanSortedMap extends Short2BooleanOrderedMap {
      */
     @Override
     Short2BooleanSortedMap reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, short.class, void.class, boolean.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

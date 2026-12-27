@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.list.ints;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntList;
@@ -28,6 +29,8 @@ import java.util.function.IntUnaryOperator;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
+        valueType = int.class)
 public interface IntList extends IntCollection, Reversible<IntList>, RandomAccess {
 
     /**
@@ -369,16 +372,6 @@ public interface IntList extends IntCollection, Reversible<IntList>, RandomAcces
     @Override
     default IntList reversed() {
         return new ReversedIntList(this);
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.LIST;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(List.class, void.class, void.class, int.class);
     }
 
     /**

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.ints;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntPriorityQueue;
@@ -18,6 +19,8 @@ import java.util.PriorityQueue;
  * the natural order of {@code int}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
  * and {@code forEach} visit elements in no particular order.
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
+        valueType = int.class)
 public interface IntPriorityQueue extends IntCollection {
 
     /**
@@ -103,16 +106,6 @@ public interface IntPriorityQueue extends IntCollection {
      * @return the comparator, or {@code null}
      */
     IntComparator comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, int.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.shorts;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.api.trait.Reversible;
@@ -18,6 +20,8 @@ import java.util.SequencedSet;
  * A {@link ShortSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = SequencedSet.class,
+        valueType = short.class)
 public interface ShortOrderedSet extends ShortSet, Reversible<ShortOrderedSet> {
 
     /**
@@ -141,11 +145,6 @@ public interface ShortOrderedSet extends ShortSet, Reversible<ShortOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     short removeLastShort();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(SequencedSet.class, void.class, void.class, short.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

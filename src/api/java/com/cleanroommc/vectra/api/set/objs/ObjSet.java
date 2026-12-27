@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.set.objs;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentObjHashSet;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentWeakObjHashSet;
@@ -37,6 +38,8 @@ import java.util.Set;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 1, jdkEquivalent = Set.class,
+        valueType = Object.class)
 public interface ObjSet<E> extends ObjCollection<E> {
 
     /**
@@ -353,16 +356,6 @@ public interface ObjSet<E> extends ObjCollection<E> {
      * @return a view of this set
      */
     Set<E> asSet();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SET;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Set.class, void.class, void.class, Object.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

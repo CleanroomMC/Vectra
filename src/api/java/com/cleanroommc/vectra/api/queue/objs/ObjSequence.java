@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.objs;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjSequence;
 import com.cleanroommc.vectra.queue.objs.ObjArrayDeque;
@@ -24,6 +25,8 @@ import java.util.Deque;
  *
  * @param <E> the element type
  */
+@VectraMetadata(kind = VectraKind.SEQUENCE, genericArity = 1, jdkEquivalent = Deque.class,
+        valueType = Object.class)
 public interface ObjSequence<E> extends ObjCollection<E> {
 
     /**
@@ -238,16 +241,6 @@ public interface ObjSequence<E> extends ObjCollection<E> {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     E removeLast();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.SEQUENCE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Deque.class, void.class, void.class, Object.class);
-    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

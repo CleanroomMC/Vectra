@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.objs;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2FloatSortedMap;
 import com.cleanroommc.vectra.map.objs.Obj2FloatTreeMap;
 
@@ -17,6 +19,8 @@ import java.util.NavigableMap;
  *
  * @param <K> the key type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class,
+        keyType = Object.class, valueType = float.class)
 public interface Obj2FloatSortedMap<K> extends Obj2FloatOrderedMap<K> {
 
     /**
@@ -216,11 +220,6 @@ public interface Obj2FloatSortedMap<K> extends Obj2FloatOrderedMap<K> {
      */
     @Override
     Obj2FloatSortedMap<K> reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, Object.class, void.class, float.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

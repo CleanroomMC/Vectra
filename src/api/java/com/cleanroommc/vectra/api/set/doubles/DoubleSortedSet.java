@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.set.doubles;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleSortedSet;
@@ -17,6 +19,8 @@ import java.util.NavigableSet;
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
  * {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class,
+        valueType = double.class)
 public interface DoubleSortedSet extends DoubleOrderedSet {
 
     /**
@@ -136,11 +140,6 @@ public interface DoubleSortedSet extends DoubleOrderedSet {
      */
     @Override
     DoubleSortedSet reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableSet.class, void.class, void.class, double.class);
-    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

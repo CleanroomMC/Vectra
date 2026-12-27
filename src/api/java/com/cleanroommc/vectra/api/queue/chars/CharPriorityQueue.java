@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.chars;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharPriorityQueue;
@@ -18,6 +19,8 @@ import java.util.PriorityQueue;
  * the natural order of {@code char}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
  * and {@code forEach} visit elements in no particular order.
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
+        valueType = char.class)
 public interface CharPriorityQueue extends CharCollection {
 
     /**
@@ -103,16 +106,6 @@ public interface CharPriorityQueue extends CharCollection {
      * @return the comparator, or {@code null}
      */
     CharComparator comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, char.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

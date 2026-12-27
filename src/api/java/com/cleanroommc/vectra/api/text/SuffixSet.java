@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.text;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffixSet;
@@ -18,6 +20,8 @@ import java.util.stream.Stream;
  * String set supporting substring searches. Matches follow {@link String#contains(CharSequence)}
  * and may appear in any order.
  */
+@VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = Set.class,
+        valueType = String.class)
 public interface SuffixSet extends ObjSet<String> {
 
     /**
@@ -125,11 +129,6 @@ public interface SuffixSet extends ObjSet<String> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, out);
         return out.build();
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Set.class, void.class, void.class, String.class);
     }
 
     /**

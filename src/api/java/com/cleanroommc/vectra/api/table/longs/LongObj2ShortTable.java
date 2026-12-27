@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.table.longs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.LongObjShortConsumer;
 import com.cleanroommc.vectra.api.function.LongObjToShortFunction;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongObj2ShortTable;
@@ -27,6 +28,8 @@ import java.util.Map;
  *
  * @param <C> the column type
  */
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = long.class, columnType = Object.class, valueType = short.class)
 public interface LongObj2ShortTable<C> extends Vectra {
 
     /**
@@ -198,16 +201,6 @@ public interface LongObj2ShortTable<C> extends Vectra {
      * Removes every cell.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.TABLE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, long.class, Object.class, short.class);
-    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

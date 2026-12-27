@@ -6,10 +6,13 @@
 package com.cleanroommc.vectra.api.bimap.shorts;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.bimap.objs.Obj2ShortBiMap;
 import com.cleanroommc.vectra.api.map.shorts.Short2ObjMap;
 import com.cleanroommc.vectra.bimap.shorts.Short2ObjHashBiMap;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ObjBiMap;
+
+import java.util.Map;
 
 /**
  * Use this {@link Short2ObjMap} for one-to-one mappings that need lookups in both directions.
@@ -20,6 +23,8 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ObjBiMap;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = short.class, valueType = Object.class)
 public interface Short2ObjBiMap<V> extends Short2ObjMap<V> {
 
     /**
@@ -192,11 +197,6 @@ public interface Short2ObjBiMap<V> extends Short2ObjMap<V> {
      * @return the previous value of {@code key}, or {@code null} if there was none
      */
     V forcePut(short key, V value);
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.BIMAP;
-    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

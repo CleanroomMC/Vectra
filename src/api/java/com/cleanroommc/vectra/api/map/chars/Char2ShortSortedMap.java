@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.chars;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.immutable.chars.ImmutableChar2ShortSortedMap;
 import com.cleanroommc.vectra.map.chars.Char2ShortTreeMap;
@@ -15,6 +17,8 @@ import java.util.NavigableMap;
  * A {@link Char2ShortOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
+        keyType = char.class, valueType = short.class)
 public interface Char2ShortSortedMap extends Char2ShortOrderedMap {
 
     /**
@@ -207,11 +211,6 @@ public interface Char2ShortSortedMap extends Char2ShortOrderedMap {
      */
     @Override
     Char2ShortSortedMap reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, char.class, void.class, short.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

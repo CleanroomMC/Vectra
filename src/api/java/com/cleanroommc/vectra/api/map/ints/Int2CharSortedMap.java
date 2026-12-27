@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.map.ints;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2CharSortedMap;
 import com.cleanroommc.vectra.map.ints.Int2CharTreeMap;
@@ -15,6 +17,8 @@ import java.util.NavigableMap;
  * A {@link Int2CharOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class,
+        keyType = int.class, valueType = char.class)
 public interface Int2CharSortedMap extends Int2CharOrderedMap {
 
     /**
@@ -206,11 +210,6 @@ public interface Int2CharSortedMap extends Int2CharOrderedMap {
      */
     @Override
     Int2CharSortedMap reversed();
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(NavigableMap.class, int.class, void.class, char.class);
-    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

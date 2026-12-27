@@ -6,10 +6,13 @@
 package com.cleanroommc.vectra.api.bimap.bytes;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.bimap.doubles.Double2ByteBiMap;
 import com.cleanroommc.vectra.api.map.bytes.Byte2DoubleMap;
 import com.cleanroommc.vectra.bimap.bytes.Byte2DoubleHashBiMap;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2DoubleBiMap;
+
+import java.util.Map;
 
 /**
  * Use this {@link Byte2DoubleMap} for one-to-one mappings that need lookups in both directions.
@@ -18,6 +21,8 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2DoubleBiMap;
  * <p>{@code put} and every other write throw {@link IllegalArgumentException} if the new value is already bound to
  * another key, and leave the map unchanged. {@link #forcePut} removes that other key instead.
  */
+@VectraMetadata(kind = VectraKind.BIMAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = byte.class, valueType = double.class)
 public interface Byte2DoubleBiMap extends Byte2DoubleMap {
 
     /**
@@ -180,11 +185,6 @@ public interface Byte2DoubleBiMap extends Byte2DoubleMap {
      * @return the previous value of {@code key}, or {@code 0} if there was none
      */
     double forcePut(byte key, double value);
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.BIMAP;
-    }
 
     /**
      * Collects entries for an unmodifiable bimap. Each builder builds once.

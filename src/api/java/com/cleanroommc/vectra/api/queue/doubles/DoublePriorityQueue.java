@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.doubles;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoublePriorityQueue;
@@ -18,6 +19,8 @@ import java.util.PriorityQueue;
  * the natural order of {@code double}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
  * and {@code forEach} visit elements in no particular order.
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
+        valueType = double.class)
 public interface DoublePriorityQueue extends DoubleCollection {
 
     /**
@@ -103,16 +106,6 @@ public interface DoublePriorityQueue extends DoubleCollection {
      * @return the comparator, or {@code null}
      */
     DoubleComparator comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, double.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

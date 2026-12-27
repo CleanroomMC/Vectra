@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.bytes;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableBytePriorityQueue;
@@ -18,6 +19,8 @@ import java.util.PriorityQueue;
  * the natural order of {@code byte}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
  * and {@code forEach} visit elements in no particular order.
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
+        valueType = byte.class)
 public interface BytePriorityQueue extends ByteCollection {
 
     /**
@@ -103,16 +106,6 @@ public interface BytePriorityQueue extends ByteCollection {
      * @return the comparator, or {@code null}
      */
     ByteComparator comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, byte.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.queue.floats;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatPriorityQueue;
@@ -18,6 +19,8 @@ import java.util.PriorityQueue;
  * the natural order of {@code float}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
  * and {@code forEach} visit elements in no particular order.
  */
+@VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
+        valueType = float.class)
 public interface FloatPriorityQueue extends FloatCollection {
 
     /**
@@ -103,16 +106,6 @@ public interface FloatPriorityQueue extends FloatCollection {
      * @return the comparator, or {@code null}
      */
     FloatComparator comparator();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.PRIORITY_QUEUE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(PriorityQueue.class, void.class, void.class, float.class);
-    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

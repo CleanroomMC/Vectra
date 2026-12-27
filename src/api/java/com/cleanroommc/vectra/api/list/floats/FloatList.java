@@ -6,6 +6,7 @@
 package com.cleanroommc.vectra.api.list.floats;
 
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatUnaryOperator;
@@ -28,6 +29,8 @@ import java.util.RandomAccess;
  * <p>{@code equals} and {@code hashCode} follow {@link List}, so a list and its {@link #asList()} view hash alike.
  * Equality holds between Vectra lists only. Compare against a JDK list through {@code asList().equals(other)}.
  */
+@VectraMetadata(kind = VectraKind.LIST, genericArity = 0, jdkEquivalent = List.class,
+        valueType = float.class)
 public interface FloatList extends FloatCollection, Reversible<FloatList>, RandomAccess {
 
     /**
@@ -369,16 +372,6 @@ public interface FloatList extends FloatCollection, Reversible<FloatList>, Rando
     @Override
     default FloatList reversed() {
         return new ReversedFloatList(this);
-    }
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.LIST;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(List.class, void.class, void.class, float.class);
     }
 
     /**

@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.table.objs;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ObjCharFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjCharToFloatFunction;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjChar2FloatTable;
@@ -27,6 +28,8 @@ import java.util.Map;
  *
  * @param <R> the row type
  */
+@VectraMetadata(kind = VectraKind.TABLE, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = Object.class, columnType = char.class, valueType = float.class)
 public interface ObjChar2FloatTable<R> extends Vectra {
 
     /**
@@ -198,16 +201,6 @@ public interface ObjChar2FloatTable<R> extends Vectra {
      * Removes every cell.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.TABLE;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, Object.class, char.class, float.class);
-    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

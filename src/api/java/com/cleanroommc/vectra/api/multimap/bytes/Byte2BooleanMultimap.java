@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.multimap.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.ByteBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ByteBooleanPredicate;
@@ -23,6 +24,8 @@ import java.util.stream.IntStream;
  * <p>Use {@link #list()} to preserve duplicates and insertion order within each group. Two multimaps are
  * equal when they map the same keys to equal lists.
  */
+@VectraMetadata(kind = VectraKind.MULTIMAP, genericArity = 0, jdkEquivalent = Map.class,
+        keyType = byte.class, valueType = boolean.class)
 public interface Byte2BooleanMultimap extends Vectra {
 
     /**
@@ -204,16 +207,6 @@ public interface Byte2BooleanMultimap extends Vectra {
      * Removes every pair.
      */
     void clear();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.MULTIMAP;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, byte.class, void.class, boolean.class);
-    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

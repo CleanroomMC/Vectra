@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.collection.bytes;
 
 import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteCollection;
@@ -22,6 +23,8 @@ import java.util.stream.IntStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
+@VectraMetadata(kind = VectraKind.COLLECTION, genericArity = 0, jdkEquivalent = Collection.class,
+        valueType = byte.class)
 public interface ByteCollection extends Vectra {
 
     /**
@@ -274,16 +277,6 @@ public interface ByteCollection extends Vectra {
      * @return a new array containing the elements of this collection
      */
     byte[] toByteArray();
-
-    @Override
-    default VectraKind kind() {
-        return VectraKind.COLLECTION;
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Collection.class, void.class, void.class, byte.class);
-    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

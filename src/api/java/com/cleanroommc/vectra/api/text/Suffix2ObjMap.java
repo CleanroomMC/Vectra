@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra.api.text;
 
+import com.cleanroommc.vectra.api.VectraKind;
+import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.map.objs.Obj2ObjMap;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffix2ObjMap;
 import com.cleanroommc.vectra.text.Suffix2ObjGramMap;
@@ -19,6 +21,8 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
+@VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = Map.class,
+        keyType = String.class, valueType = Object.class)
 public interface Suffix2ObjMap<V> extends Obj2ObjMap<String, V> {
 
     /**
@@ -123,11 +127,6 @@ public interface Suffix2ObjMap<V> extends Obj2ObjMap<String, V> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, (key, value) -> out.add(key));
         return out.build();
-    }
-
-    @Override
-    default Type jdkEquivalent() {
-        return new Type(Map.class, String.class, void.class, Object.class);
     }
 
     /**
