@@ -5,12 +5,14 @@
 
 package com.cleanroommc.vectra.api.collection.shorts;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ShortConsumer;
 import com.cleanroommc.vectra.api.function.ShortPredicate;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortCollection;
 import com.cleanroommc.vectra.list.shorts.ShortArrayList;
 import com.cleanroommc.vectra.set.shorts.ShortHashSet;
 
+import java.util.Collection;
 import java.util.stream.IntStream;
 
 /**
@@ -19,7 +21,7 @@ import java.util.stream.IntStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
-public interface ShortCollection {
+public interface ShortCollection extends Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -271,6 +273,11 @@ public interface ShortCollection {
      * @return a new array containing the elements of this collection
      */
     short[] toShortArray();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, short.class);
+    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

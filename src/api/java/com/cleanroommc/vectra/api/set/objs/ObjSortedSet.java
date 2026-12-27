@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.immutable.objs.ImmutableObjSortedSet;
 import com.cleanroommc.vectra.set.objs.ObjTreeSet;
 
 import java.util.Comparator;
+import java.util.NavigableSet;
 
 /**
  * A {@link ObjOrderedSet} whose encounter order is the ascending order of its elements, like
@@ -141,6 +142,11 @@ public interface ObjSortedSet<E> extends ObjOrderedSet<E> {
      */
     @Override
     ObjSortedSet<E> reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableSet.class, void.class, void.class, Object.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

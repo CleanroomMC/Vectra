@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2CharOrderedMap;
 import com.cleanroommc.vectra.map.doubles.Double2CharLinkedMap;
 import com.cleanroommc.vectra.map.doubles.Double2CharTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Double2CharMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Double2CharOrderedMap extends Double2CharMap, Reversible<Double
      * @throws java.util.NoSuchElementException if this map is empty
      */
     double lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, double.class, void.class, char.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

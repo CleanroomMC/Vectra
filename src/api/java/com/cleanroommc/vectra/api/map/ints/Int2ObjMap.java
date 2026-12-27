@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.api.function.IntObjConsumer;
 import com.cleanroommc.vectra.api.function.IntObjFunction;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
-public interface Int2ObjMap<V> {
+public interface Int2ObjMap<V> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -478,6 +479,11 @@ public interface Int2ObjMap<V> {
      * @return a boxing view of this map
      */
     Map<Integer, V> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, int.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

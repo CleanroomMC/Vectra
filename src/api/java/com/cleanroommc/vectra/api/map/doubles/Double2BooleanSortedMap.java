@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2BooleanSortedMap;
 import com.cleanroommc.vectra.map.doubles.Double2BooleanTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Double2BooleanOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -206,6 +208,11 @@ public interface Double2BooleanSortedMap extends Double2BooleanOrderedMap {
      */
     @Override
     Double2BooleanSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, double.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

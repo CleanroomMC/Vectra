@@ -5,11 +5,13 @@
 
 package com.cleanroommc.vectra.api.collection.booleans;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.BooleanConsumer;
 import com.cleanroommc.vectra.api.function.BooleanPredicate;
 import com.cleanroommc.vectra.immutable.booleans.ImmutableBooleanCollection;
 import com.cleanroommc.vectra.list.booleans.BooleanArrayList;
 
+import java.util.Collection;
 import java.util.stream.IntStream;
 
 /**
@@ -18,7 +20,7 @@ import java.util.stream.IntStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
-public interface BooleanCollection {
+public interface BooleanCollection extends Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -274,6 +276,11 @@ public interface BooleanCollection {
      * @return a new array containing the elements of this collection
      */
     boolean[] toBooleanArray();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, boolean.class);
+    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

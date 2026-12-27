@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.immutable.chars.ImmutableChar2LongSortedMap;
 import com.cleanroommc.vectra.map.chars.Char2LongTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Char2LongOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -205,6 +207,11 @@ public interface Char2LongSortedMap extends Char2LongOrderedMap {
      */
     @Override
     Char2LongSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, char.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

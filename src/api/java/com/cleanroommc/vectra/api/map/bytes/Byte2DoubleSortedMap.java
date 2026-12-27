@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2DoubleSortedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2DoubleTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Byte2DoubleOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -205,6 +207,11 @@ public interface Byte2DoubleSortedMap extends Byte2DoubleOrderedMap {
      */
     @Override
     Byte2DoubleSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, byte.class, void.class, double.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

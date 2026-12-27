@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2FloatMap;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefix2FloatMap;
 import com.cleanroommc.vectra.text.Prefix2FloatArrayMap;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -130,6 +131,11 @@ public interface Prefix2FloatMap extends Obj2FloatMap<String> {
             }
         }
         return null;
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, float.class);
     }
 
     /**

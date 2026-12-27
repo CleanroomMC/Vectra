@@ -5,12 +5,14 @@
 
 package com.cleanroommc.vectra.api.collection.chars;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.CharConsumer;
 import com.cleanroommc.vectra.api.function.CharPredicate;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharCollection;
 import com.cleanroommc.vectra.list.chars.CharArrayList;
 import com.cleanroommc.vectra.set.chars.CharHashSet;
 
+import java.util.Collection;
 import java.util.stream.IntStream;
 
 /**
@@ -19,7 +21,7 @@ import java.util.stream.IntStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
-public interface CharCollection {
+public interface CharCollection extends Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -271,6 +273,11 @@ public interface CharCollection {
      * @return a new array containing the elements of this collection
      */
     char[] toCharArray();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, char.class);
+    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

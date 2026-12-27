@@ -369,6 +369,11 @@ public interface LongList extends LongCollection, Reversible<LongList> {
         return new ReversedLongList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, long.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

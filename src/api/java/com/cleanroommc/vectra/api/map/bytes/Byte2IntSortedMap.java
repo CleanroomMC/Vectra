@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2IntSortedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2IntTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Byte2IntOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -204,6 +206,11 @@ public interface Byte2IntSortedMap extends Byte2IntOrderedMap {
      */
     @Override
     Byte2IntSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, byte.class, void.class, int.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.chars;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.CharObjIntConsumer;
 import com.cleanroommc.vectra.api.function.CharObjToIntFunction;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharObj2IntTable;
 import com.cleanroommc.vectra.table.chars.CharObj2IntHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -23,7 +26,7 @@ import com.cleanroommc.vectra.table.chars.CharObj2IntHashTable;
  *
  * @param <C> the column type
  */
-public interface CharObj2IntTable<C> {
+public interface CharObj2IntTable<C> extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -194,6 +197,11 @@ public interface CharObj2IntTable<C> {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, char.class, Object.class, int.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

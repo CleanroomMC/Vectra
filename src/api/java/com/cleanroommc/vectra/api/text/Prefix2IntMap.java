@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2IntMap;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefix2IntMap;
 import com.cleanroommc.vectra.text.Prefix2IntArrayMap;
 
+import java.util.Map;
 import java.util.function.ObjIntConsumer;
 import java.util.stream.Stream;
 
@@ -130,6 +131,11 @@ public interface Prefix2IntMap extends Obj2IntMap<String> {
             }
         }
         return null;
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, int.class);
     }
 
     /**

@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.IntFloatCharConsumer;
 import com.cleanroommc.vectra.api.function.IntFloatToCharFunction;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntFloat2CharTable;
 import com.cleanroommc.vectra.table.ints.IntFloat2CharHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -19,7 +22,7 @@ import com.cleanroommc.vectra.table.ints.IntFloat2CharHashTable;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
-public interface IntFloat2CharTable {
+public interface IntFloat2CharTable extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -184,6 +187,11 @@ public interface IntFloat2CharTable {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, int.class, float.class, char.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

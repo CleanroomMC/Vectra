@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.immutable.booleans.ImmutableBooleanSequence;
 import com.cleanroommc.vectra.queue.booleans.BooleanArrayDeque;
 
+import java.util.Deque;
+
 /**
  * An ordered {@code boolean} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
@@ -129,6 +131,11 @@ public interface BooleanSequence extends BooleanCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     boolean removeLastBoolean();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, boolean.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

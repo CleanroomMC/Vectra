@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongSequence;
 import com.cleanroommc.vectra.queue.longs.LongArrayDeque;
 
+import java.util.Deque;
+
 /**
  * An ordered {@code long} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
@@ -129,6 +131,11 @@ public interface LongSequence extends LongCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     long removeLastLong();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, long.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

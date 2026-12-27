@@ -13,6 +13,8 @@ import com.cleanroommc.vectra.weak.objs.WeakObjArrayList;
 import com.cleanroommc.vectra.weak.refs.StampedWeakRefList;
 import com.cleanroommc.vectra.weak.refs.WeakRefArrayList;
 
+import java.util.Deque;
+
 /**
  * {@link ObjCollection} with an encounter order and both ends exposed, but no index access. Duplicates are allowed.
  *
@@ -235,6 +237,11 @@ public interface ObjSequence<E> extends ObjCollection<E> {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     E removeLast();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, Object.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

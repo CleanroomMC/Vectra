@@ -158,6 +158,11 @@ public interface FloatSet extends FloatCollection {
      */
     Set<Float> asSet();
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, float.class);
+    }
+
     /**
      * Collects elements for an unmodifiable set. {@link #build()} hands the elements over without copying, so each
      * builder builds once.

@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharSortedSet;
 import com.cleanroommc.vectra.set.chars.CharTreeSet;
 
+import java.util.NavigableSet;
+
 /**
  * A {@link CharOrderedSet} whose encounter order is the ascending order of its elements, like
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
@@ -134,6 +136,11 @@ public interface CharSortedSet extends CharOrderedSet {
      */
     @Override
     CharSortedSet reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableSet.class, void.class, void.class, char.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableIntOrderedSet;
 import com.cleanroommc.vectra.set.ints.IntLinkedSet;
 import com.cleanroommc.vectra.set.ints.IntTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link IntSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface IntOrderedSet extends IntSet, Reversible<IntOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     int removeLastInt();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, int.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2BooleanMap;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefix2BooleanMap;
 import com.cleanroommc.vectra.text.Prefix2BooleanArrayMap;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -130,6 +131,11 @@ public interface Prefix2BooleanMap extends Obj2BooleanMap<String> {
             }
         }
         return null;
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, boolean.class);
     }
 
     /**

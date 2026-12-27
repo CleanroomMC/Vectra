@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2BooleanOrderedMa
 import com.cleanroommc.vectra.map.doubles.Double2BooleanLinkedMap;
 import com.cleanroommc.vectra.map.doubles.Double2BooleanTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Double2BooleanMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -195,6 +197,11 @@ public interface Double2BooleanOrderedMap extends Double2BooleanMap, Reversible<
      * @throws java.util.NoSuchElementException if this map is empty
      */
     double lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, double.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

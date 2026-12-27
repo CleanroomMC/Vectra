@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.chars;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharIntConsumer;
 import com.cleanroommc.vectra.api.function.CharIntPredicate;
@@ -34,7 +35,7 @@ import java.util.stream.IntStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
-public interface Char2IntMap {
+public interface Char2IntMap extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -588,6 +589,11 @@ public interface Char2IntMap {
      * @return a boxing view of this map
      */
     Map<Character, Integer> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, char.class, void.class, int.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

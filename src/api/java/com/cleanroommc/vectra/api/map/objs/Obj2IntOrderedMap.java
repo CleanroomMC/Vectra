@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.map.objs.Obj2IntLinkedMap;
 import com.cleanroommc.vectra.map.objs.Obj2IntTreeMap;
 
 import java.util.Comparator;
+import java.util.SequencedMap;
 
 /**
  * A {@link Obj2IntMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
@@ -209,6 +210,11 @@ public interface Obj2IntOrderedMap<K> extends Obj2IntMap<K>, Reversible<Obj2IntO
      * @throws java.util.NoSuchElementException if this map is empty
      */
     K lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, Object.class, void.class, int.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

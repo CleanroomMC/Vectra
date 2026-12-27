@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortPriorityQueue;
 import com.cleanroommc.vectra.queue.shorts.ShortHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code short} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code short}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface ShortPriorityQueue extends ShortCollection {
      * @return the comparator, or {@code null}
      */
     ShortComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, short.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

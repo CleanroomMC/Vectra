@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntPriorityQueue;
 import com.cleanroommc.vectra.queue.ints.IntHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code int} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code int}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface IntPriorityQueue extends IntCollection {
      * @return the comparator, or {@code null}
      */
     IntComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, int.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

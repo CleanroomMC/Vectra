@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.IntByteFunction;
 import com.cleanroommc.vectra.api.function.IntByteObjConsumer;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntByte2ObjTable;
 import com.cleanroommc.vectra.table.ints.IntByte2ObjHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -23,7 +26,7 @@ import com.cleanroommc.vectra.table.ints.IntByte2ObjHashTable;
  *
  * @param <V> the value type
  */
-public interface IntByte2ObjTable<V> {
+public interface IntByte2ObjTable<V> extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -185,6 +188,11 @@ public interface IntByte2ObjTable<V> {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, int.class, byte.class, Object.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2DoubleOrderedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2DoubleLinkedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2DoubleTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Byte2DoubleMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Byte2DoubleOrderedMap extends Byte2DoubleMap, Reversible<Byte2D
      * @throws java.util.NoSuchElementException if this map is empty
      */
     byte lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, byte.class, void.class, double.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

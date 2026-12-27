@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.map.objs.Obj2DoubleLinkedMap;
 import com.cleanroommc.vectra.map.objs.Obj2DoubleTreeMap;
 
 import java.util.Comparator;
+import java.util.SequencedMap;
 
 /**
  * A {@link Obj2DoubleMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
@@ -210,6 +211,11 @@ public interface Obj2DoubleOrderedMap<K> extends Obj2DoubleMap<K>, Reversible<Ob
      * @throws java.util.NoSuchElementException if this map is empty
      */
     K lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, Object.class, void.class, double.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

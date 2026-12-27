@@ -369,6 +369,11 @@ public interface CharList extends CharCollection, Reversible<CharList> {
         return new ReversedCharList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, char.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

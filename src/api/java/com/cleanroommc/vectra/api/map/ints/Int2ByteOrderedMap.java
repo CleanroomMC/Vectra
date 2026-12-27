@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableInt2ByteOrderedMap;
 import com.cleanroommc.vectra.map.ints.Int2ByteLinkedMap;
 import com.cleanroommc.vectra.map.ints.Int2ByteTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Int2ByteMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -193,6 +195,11 @@ public interface Int2ByteOrderedMap extends Int2ByteMap, Reversible<Int2ByteOrde
      * @throws java.util.NoSuchElementException if this map is empty
      */
     int lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, int.class, void.class, byte.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

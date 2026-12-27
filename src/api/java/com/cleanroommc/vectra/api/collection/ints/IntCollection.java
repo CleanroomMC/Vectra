@@ -5,10 +5,12 @@
 
 package com.cleanroommc.vectra.api.collection.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntCollection;
 import com.cleanroommc.vectra.list.ints.IntArrayList;
 import com.cleanroommc.vectra.set.ints.IntHashSet;
 
+import java.util.Collection;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
@@ -19,7 +21,7 @@ import java.util.stream.IntStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
-public interface IntCollection {
+public interface IntCollection extends Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -271,6 +273,11 @@ public interface IntCollection {
      * @return a new array containing the elements of this collection
      */
     int[] toIntArray();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, int.class);
+    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

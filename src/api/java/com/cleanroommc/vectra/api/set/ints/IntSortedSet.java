@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntSortedSet;
 import com.cleanroommc.vectra.set.ints.IntTreeSet;
 
+import java.util.NavigableSet;
+
 /**
  * A {@link IntOrderedSet} whose encounter order is the ascending order of its elements, like
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
@@ -134,6 +136,11 @@ public interface IntSortedSet extends IntOrderedSet {
      */
     @Override
     IntSortedSet reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableSet.class, void.class, void.class, int.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

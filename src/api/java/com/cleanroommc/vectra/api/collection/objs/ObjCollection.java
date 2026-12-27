@@ -5,9 +5,11 @@
 
 package com.cleanroommc.vectra.api.collection.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjCollection;
 import com.cleanroommc.vectra.list.objs.ObjArrayList;
 
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -24,7 +26,7 @@ import java.util.stream.Stream;
  *
  * @param <E> the element type
  */
-public interface ObjCollection<E> extends Iterable<E> {
+public interface ObjCollection<E> extends Iterable<E>, Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -226,6 +228,11 @@ public interface ObjCollection<E> extends Iterable<E> {
      */
     default Object[] toArray() {
         return stream().toArray();
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, Object.class);
     }
 
     /**

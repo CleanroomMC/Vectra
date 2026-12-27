@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefix2DoubleMap;
 import com.cleanroommc.vectra.text.Prefix2DoubleArrayMap;
 
+import java.util.Map;
 import java.util.function.ObjDoubleConsumer;
 import java.util.stream.Stream;
 
@@ -130,6 +131,11 @@ public interface Prefix2DoubleMap extends Obj2DoubleMap<String> {
             }
         }
         return null;
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, double.class);
     }
 
     /**

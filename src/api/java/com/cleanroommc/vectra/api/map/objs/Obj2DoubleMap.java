@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjDoublePredicate;
 import com.cleanroommc.vectra.api.function.ObjDoubleToDoubleFunction;
@@ -52,7 +53,7 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-public interface Obj2DoubleMap<K> {
+public interface Obj2DoubleMap<K> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -823,6 +824,11 @@ public interface Obj2DoubleMap<K> {
      * @return a boxing view of this map
      */
     Map<K, Double> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, double.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

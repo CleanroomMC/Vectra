@@ -60,6 +60,7 @@
 module com.cleanroommc.vectra {
 
     exports com.cleanroommc.vectra;
+    exports com.cleanroommc.vectra.api;
     exports com.cleanroommc.vectra.api.bimap.bytes;
     exports com.cleanroommc.vectra.api.bimap.chars;
     exports com.cleanroommc.vectra.api.bimap.doubles;

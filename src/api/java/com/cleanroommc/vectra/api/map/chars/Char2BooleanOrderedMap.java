@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.chars.ImmutableChar2BooleanOrderedMap;
 import com.cleanroommc.vectra.map.chars.Char2BooleanLinkedMap;
 import com.cleanroommc.vectra.map.chars.Char2BooleanTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Char2BooleanMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -195,6 +197,11 @@ public interface Char2BooleanOrderedMap extends Char2BooleanMap, Reversible<Char
      * @throws java.util.NoSuchElementException if this map is empty
      */
     char lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, char.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

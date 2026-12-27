@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.map.objs.Obj2LongLinkedMap;
 import com.cleanroommc.vectra.map.objs.Obj2LongTreeMap;
 
 import java.util.Comparator;
+import java.util.SequencedMap;
 
 /**
  * A {@link Obj2LongMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
@@ -209,6 +210,11 @@ public interface Obj2LongOrderedMap<K> extends Obj2LongMap<K>, Reversible<Obj2Lo
      * @throws java.util.NoSuchElementException if this map is empty
      */
     K lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, Object.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

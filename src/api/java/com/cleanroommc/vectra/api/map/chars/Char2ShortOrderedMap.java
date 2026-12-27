@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.chars.ImmutableChar2ShortOrderedMap;
 import com.cleanroommc.vectra.map.chars.Char2ShortLinkedMap;
 import com.cleanroommc.vectra.map.chars.Char2ShortTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Char2ShortMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Char2ShortOrderedMap extends Char2ShortMap, Reversible<Char2Sho
      * @throws java.util.NoSuchElementException if this map is empty
      */
     char lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, char.class, void.class, short.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

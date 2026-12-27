@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.chars.ImmutableChar2FloatOrderedMap;
 import com.cleanroommc.vectra.map.chars.Char2FloatLinkedMap;
 import com.cleanroommc.vectra.map.chars.Char2FloatTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Char2FloatMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Char2FloatOrderedMap extends Char2FloatMap, Reversible<Char2Flo
      * @throws java.util.NoSuchElementException if this map is empty
      */
     char lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, char.class, void.class, float.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

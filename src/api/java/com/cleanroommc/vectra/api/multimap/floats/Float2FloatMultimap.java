@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.multimap.floats;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatFloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatFloatPredicate;
@@ -12,6 +13,7 @@ import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2FloatMultimap;
 import com.cleanroommc.vectra.multimap.floats.Float2FloatListMultimap;
 import com.cleanroommc.vectra.multimap.floats.Float2FloatSetMultimap;
 
+import java.util.Map;
 import java.util.stream.DoubleStream;
 
 /**
@@ -24,7 +26,7 @@ import java.util.stream.DoubleStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
-public interface Float2FloatMultimap {
+public interface Float2FloatMultimap extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -226,6 +228,11 @@ public interface Float2FloatMultimap {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, float.class, void.class, float.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

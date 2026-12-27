@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.multimap.shorts;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.ShortCharConsumer;
 import com.cleanroommc.vectra.api.function.ShortCharPredicate;
@@ -12,6 +13,7 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2CharMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2CharListMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2CharSetMultimap;
 
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
@@ -24,7 +26,7 @@ import java.util.stream.IntStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
-public interface Short2CharMultimap {
+public interface Short2CharMultimap extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -226,6 +228,11 @@ public interface Short2CharMultimap {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, short.class, void.class, char.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

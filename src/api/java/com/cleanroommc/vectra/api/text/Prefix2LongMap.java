@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefix2LongMap;
 import com.cleanroommc.vectra.text.Prefix2LongArrayMap;
 
+import java.util.Map;
 import java.util.function.ObjLongConsumer;
 import java.util.stream.Stream;
 
@@ -130,6 +131,11 @@ public interface Prefix2LongMap extends Obj2LongMap<String> {
             }
         }
         return null;
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, long.class);
     }
 
     /**

@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.chars.ImmutableCharOrderedSet;
 import com.cleanroommc.vectra.set.chars.CharLinkedSet;
 import com.cleanroommc.vectra.set.chars.CharTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link CharSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface CharOrderedSet extends CharSet, Reversible<CharOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     char removeLastChar();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, char.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

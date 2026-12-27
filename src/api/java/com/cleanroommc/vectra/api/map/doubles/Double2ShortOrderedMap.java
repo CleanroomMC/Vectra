@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2ShortOrderedMap;
 import com.cleanroommc.vectra.map.doubles.Double2ShortLinkedMap;
 import com.cleanroommc.vectra.map.doubles.Double2ShortTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Double2ShortMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -195,6 +197,11 @@ public interface Double2ShortOrderedMap extends Double2ShortMap, Reversible<Doub
      * @throws java.util.NoSuchElementException if this map is empty
      */
     double lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, double.class, void.class, short.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

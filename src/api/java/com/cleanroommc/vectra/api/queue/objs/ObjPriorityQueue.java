@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.immutable.objs.ImmutableObjPriorityQueue;
 import com.cleanroommc.vectra.queue.objs.ObjHeapPriorityQueue;
 
 import java.util.Comparator;
+import java.util.PriorityQueue;
 
 /**
  * A queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is the natural
@@ -113,6 +114,11 @@ public interface ObjPriorityQueue<E> extends ObjCollection<E> {
      * @return the comparator, or {@code null}
      */
     Comparator<? super E> comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, Object.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.bytes;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.api.function.ByteFunction;
 import com.cleanroommc.vectra.api.function.ByteObjConsumer;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
-public interface Byte2ObjMap<V> {
+public interface Byte2ObjMap<V> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -478,6 +479,11 @@ public interface Byte2ObjMap<V> {
      * @return a boxing view of this map
      */
     Map<Byte, V> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, byte.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.shorts;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ShortBinaryOperator;
 import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.api.function.ShortShortConsumer;
@@ -32,7 +33,7 @@ import java.util.stream.IntStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
-public interface Short2ShortMap {
+public interface Short2ShortMap extends Vectra {
 
     /**
      * Returns an unmodifiable map of alternating keys and values, as {@link Map#of} does.
@@ -507,6 +508,11 @@ public interface Short2ShortMap {
      * @return a boxing view of this map
      */
     Map<Short, Short> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, short.class, void.class, short.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

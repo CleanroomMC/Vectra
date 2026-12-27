@@ -5,12 +5,14 @@
 
 package com.cleanroommc.vectra.api.collection.bytes;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ByteConsumer;
 import com.cleanroommc.vectra.api.function.BytePredicate;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteCollection;
 import com.cleanroommc.vectra.list.bytes.ByteArrayList;
 import com.cleanroommc.vectra.set.bytes.ByteHashSet;
 
+import java.util.Collection;
 import java.util.stream.IntStream;
 
 /**
@@ -19,7 +21,7 @@ import java.util.stream.IntStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
-public interface ByteCollection {
+public interface ByteCollection extends Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -271,6 +273,11 @@ public interface ByteCollection {
      * @return a new array containing the elements of this collection
      */
     byte[] toByteArray();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, byte.class);
+    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

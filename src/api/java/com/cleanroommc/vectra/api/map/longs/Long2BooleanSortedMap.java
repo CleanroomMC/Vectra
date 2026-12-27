@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2BooleanSortedMap;
 import com.cleanroommc.vectra.map.longs.Long2BooleanTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Long2BooleanOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -206,6 +208,11 @@ public interface Long2BooleanSortedMap extends Long2BooleanOrderedMap {
      */
     @Override
     Long2BooleanSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, long.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

@@ -273,6 +273,11 @@ public interface ObjList<E> extends ObjSequence<E>, Reversible<ObjList<E>> {
         return new ReversedObjList<>(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, Object.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      *

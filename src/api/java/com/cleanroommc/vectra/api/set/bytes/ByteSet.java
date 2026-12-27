@@ -158,6 +158,11 @@ public interface ByteSet extends ByteCollection {
      */
     Set<Byte> asSet();
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, byte.class);
+    }
+
     /**
      * Collects elements for an unmodifiable set. {@link #build()} hands the elements over without copying, so each
      * builder builds once.

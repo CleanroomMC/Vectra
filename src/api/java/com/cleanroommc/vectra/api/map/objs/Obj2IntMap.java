@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.api.function.ObjIntPredicate;
 import com.cleanroommc.vectra.api.function.ObjIntToIntFunction;
@@ -52,7 +53,7 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-public interface Obj2IntMap<K> {
+public interface Obj2IntMap<K> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -822,6 +823,11 @@ public interface Obj2IntMap<K> {
      * @return a boxing view of this map
      */
     Map<K, Integer> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, int.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

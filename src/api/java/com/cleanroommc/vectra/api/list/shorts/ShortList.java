@@ -369,6 +369,11 @@ public interface ShortList extends ShortCollection, Reversible<ShortList> {
         return new ReversedShortList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, short.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

@@ -369,6 +369,11 @@ public interface DoubleList extends DoubleCollection, Reversible<DoubleList> {
         return new ReversedDoubleList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, double.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

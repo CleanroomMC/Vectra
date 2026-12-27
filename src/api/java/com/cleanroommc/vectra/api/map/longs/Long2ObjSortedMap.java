@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2ObjSortedMap;
 import com.cleanroommc.vectra.map.longs.Long2ObjTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Long2ObjOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -217,6 +219,11 @@ public interface Long2ObjSortedMap<V> extends Long2ObjOrderedMap<V> {
      */
     @Override
     Long2ObjSortedMap<V> reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, long.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

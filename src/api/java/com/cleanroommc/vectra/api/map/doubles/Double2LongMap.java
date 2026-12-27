@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.doubles;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.api.function.DoubleLongConsumer;
 import com.cleanroommc.vectra.api.function.DoubleLongPredicate;
@@ -35,7 +36,7 @@ import java.util.stream.LongStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
-public interface Double2LongMap {
+public interface Double2LongMap extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -590,6 +591,11 @@ public interface Double2LongMap {
      * @return a boxing view of this map
      */
     Map<Double, Long> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, double.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

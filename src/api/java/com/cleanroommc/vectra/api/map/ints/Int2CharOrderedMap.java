@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableInt2CharOrderedMap;
 import com.cleanroommc.vectra.map.ints.Int2CharLinkedMap;
 import com.cleanroommc.vectra.map.ints.Int2CharTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Int2CharMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -193,6 +195,11 @@ public interface Int2CharOrderedMap extends Int2CharMap, Reversible<Int2CharOrde
      * @throws java.util.NoSuchElementException if this map is empty
      */
     int lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, int.class, void.class, char.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

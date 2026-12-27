@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.immutable.objs.ImmutableObj2ObjSortedMap;
 import com.cleanroommc.vectra.map.objs.Obj2ObjTreeMap;
 
 import java.util.Comparator;
+import java.util.NavigableMap;
 
 /**
  * A {@link Obj2ObjOrderedMap} whose encounter order is the ascending order of its keys, like
@@ -226,6 +227,11 @@ public interface Obj2ObjSortedMap<K, V> extends Obj2ObjOrderedMap<K, V> {
      */
     @Override
     Obj2ObjSortedMap<K, V> reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, Object.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

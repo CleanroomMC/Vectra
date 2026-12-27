@@ -5,12 +5,14 @@
 
 package com.cleanroommc.vectra.api.collection.floats;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.FloatConsumer;
 import com.cleanroommc.vectra.api.function.FloatPredicate;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatCollection;
 import com.cleanroommc.vectra.list.floats.FloatArrayList;
 import com.cleanroommc.vectra.set.floats.FloatHashSet;
 
+import java.util.Collection;
 import java.util.stream.DoubleStream;
 
 /**
@@ -19,7 +21,7 @@ import java.util.stream.DoubleStream;
  * <p>Deliberately unrelated to {@link java.util.Collection} so that no call boxes. Use the {@code asList()} or
  * {@code asSet()} bridges of the subtypes to hand one to JDK APIs.
  */
-public interface FloatCollection {
+public interface FloatCollection extends Vectra {
 
     /**
      * Returns an unmodifiable collection of {@code values}.
@@ -271,6 +273,11 @@ public interface FloatCollection {
      * @return a new array containing the elements of this collection
      */
     float[] toFloatArray();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Collection.class, void.class, void.class, float.class);
+    }
 
     /**
      * Collects elements for an unmodifiable collection. Each builder builds once.

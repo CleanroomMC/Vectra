@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2LongMap;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffix2LongMap;
 import com.cleanroommc.vectra.text.Suffix2LongGramMap;
 
+import java.util.Map;
 import java.util.function.ObjLongConsumer;
 import java.util.stream.Stream;
 
@@ -114,6 +115,11 @@ public interface Suffix2LongMap extends Obj2LongMap<String> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, (key, value) -> out.add(key));
         return out.build();
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, long.class);
     }
 
     /**

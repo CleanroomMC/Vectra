@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.HashStrategy;
@@ -52,7 +53,7 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-public interface Obj2BooleanMap<K> {
+public interface Obj2BooleanMap<K> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -748,6 +749,11 @@ public interface Obj2BooleanMap<K> {
      * @return a boxing view of this map
      */
     Map<K, Boolean> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

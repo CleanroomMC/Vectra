@@ -369,6 +369,11 @@ public interface IntList extends IntCollection, Reversible<IntList> {
         return new ReversedIntList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, int.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

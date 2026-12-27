@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2DoubleOrderedMap;
 import com.cleanroommc.vectra.map.floats.Float2DoubleLinkedMap;
 import com.cleanroommc.vectra.map.floats.Float2DoubleTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Float2DoubleMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -195,6 +197,11 @@ public interface Float2DoubleOrderedMap extends Float2DoubleMap, Reversible<Floa
      * @throws java.util.NoSuchElementException if this map is empty
      */
     float lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, float.class, void.class, double.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

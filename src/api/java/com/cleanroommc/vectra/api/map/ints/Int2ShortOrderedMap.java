@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableInt2ShortOrderedMap;
 import com.cleanroommc.vectra.map.ints.Int2ShortLinkedMap;
 import com.cleanroommc.vectra.map.ints.Int2ShortTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Int2ShortMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Int2ShortOrderedMap extends Int2ShortMap, Reversible<Int2ShortO
      * @throws java.util.NoSuchElementException if this map is empty
      */
     int lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, int.class, void.class, short.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

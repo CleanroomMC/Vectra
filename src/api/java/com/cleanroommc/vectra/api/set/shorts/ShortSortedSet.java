@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortSortedSet;
 import com.cleanroommc.vectra.set.shorts.ShortTreeSet;
 
+import java.util.NavigableSet;
+
 /**
  * A {@link ShortOrderedSet} whose encounter order is the ascending order of its elements, like
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
@@ -134,6 +136,11 @@ public interface ShortSortedSet extends ShortOrderedSet {
      */
     @Override
     ShortSortedSet reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableSet.class, void.class, void.class, short.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

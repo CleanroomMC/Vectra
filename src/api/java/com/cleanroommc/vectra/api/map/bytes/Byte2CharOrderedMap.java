@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2CharOrderedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2CharLinkedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2CharTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Byte2CharMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Byte2CharOrderedMap extends Byte2CharMap, Reversible<Byte2CharO
      * @throws java.util.NoSuchElementException if this map is empty
      */
     byte lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, byte.class, void.class, char.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

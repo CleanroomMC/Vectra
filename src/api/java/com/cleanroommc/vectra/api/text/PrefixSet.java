@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.immutable.text.ImmutablePrefixSet;
 import com.cleanroommc.vectra.text.PrefixArraySet;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -140,6 +141,11 @@ public interface PrefixSet extends ObjSet<String> {
             }
         }
         return null;
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, String.class);
     }
 
     /**

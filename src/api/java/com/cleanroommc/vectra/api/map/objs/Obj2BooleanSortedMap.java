@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.immutable.objs.ImmutableObj2BooleanSortedMap;
 import com.cleanroommc.vectra.map.objs.Obj2BooleanTreeMap;
 
 import java.util.Comparator;
+import java.util.NavigableMap;
 
 /**
  * A {@link Obj2BooleanOrderedMap} whose encounter order is the ascending order of its keys, like
@@ -215,6 +216,11 @@ public interface Obj2BooleanSortedMap<K> extends Obj2BooleanOrderedMap<K> {
      */
     @Override
     Obj2BooleanSortedMap<K> reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, Object.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

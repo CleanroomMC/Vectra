@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2BooleanOrderedMap;
 import com.cleanroommc.vectra.map.shorts.Short2BooleanLinkedMap;
 import com.cleanroommc.vectra.map.shorts.Short2BooleanTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Short2BooleanMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -195,6 +197,11 @@ public interface Short2BooleanOrderedMap extends Short2BooleanMap, Reversible<Sh
      * @throws java.util.NoSuchElementException if this map is empty
      */
     short lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, short.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

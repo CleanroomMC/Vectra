@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.floats.ImmutableFloatOrderedSet;
 import com.cleanroommc.vectra.set.floats.FloatLinkedSet;
 import com.cleanroommc.vectra.set.floats.FloatTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link FloatSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface FloatOrderedSet extends FloatSet, Reversible<FloatOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     float removeLastFloat();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, float.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

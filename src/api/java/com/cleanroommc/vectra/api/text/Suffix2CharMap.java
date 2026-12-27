@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2CharMap;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffix2CharMap;
 import com.cleanroommc.vectra.text.Suffix2CharGramMap;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -114,6 +115,11 @@ public interface Suffix2CharMap extends Obj2CharMap<String> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, (key, value) -> out.add(key));
         return out.build();
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, char.class);
     }
 
     /**

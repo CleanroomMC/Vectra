@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntSequence;
 import com.cleanroommc.vectra.queue.ints.IntArrayDeque;
 
+import java.util.Deque;
+
 /**
  * An ordered {@code int} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
@@ -129,6 +131,11 @@ public interface IntSequence extends IntCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     int removeLastInt();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, int.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

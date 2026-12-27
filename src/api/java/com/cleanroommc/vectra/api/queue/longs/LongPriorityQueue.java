@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.LongComparator;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongPriorityQueue;
 import com.cleanroommc.vectra.queue.longs.LongHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code long} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code long}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface LongPriorityQueue extends LongCollection {
      * @return the comparator, or {@code null}
      */
     LongComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, long.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

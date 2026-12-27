@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableBytePriorityQueue;
 import com.cleanroommc.vectra.queue.bytes.ByteHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code byte} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code byte}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface BytePriorityQueue extends ByteCollection {
      * @return the comparator, or {@code null}
      */
     ByteComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, byte.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

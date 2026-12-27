@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharSeq;
 import com.cleanroommc.vectra.queue.chars.CharArrayDeque;
 
+import java.util.Deque;
+
 /**
  * An ordered {@code char} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
@@ -129,6 +131,11 @@ public interface CharSeq extends CharCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     char removeLastChar();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, char.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

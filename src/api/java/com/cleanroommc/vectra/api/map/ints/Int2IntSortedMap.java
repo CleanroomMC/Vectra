@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2IntSortedMap;
 import com.cleanroommc.vectra.map.ints.Int2IntTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Int2IntOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -133,6 +135,11 @@ public interface Int2IntSortedMap extends Int2IntOrderedMap {
      */
     @Override
     Int2IntSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, int.class, void.class, int.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

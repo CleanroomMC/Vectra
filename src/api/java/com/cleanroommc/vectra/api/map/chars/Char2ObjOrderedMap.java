@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.chars.ImmutableChar2ObjOrderedMap;
 import com.cleanroommc.vectra.map.chars.Char2ObjLinkedMap;
 import com.cleanroommc.vectra.map.chars.Char2ObjTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Char2ObjMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -208,6 +210,11 @@ public interface Char2ObjOrderedMap<V> extends Char2ObjMap<V>, Reversible<Char2O
      * @throws java.util.NoSuchElementException if this map is empty
      */
     char lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, char.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

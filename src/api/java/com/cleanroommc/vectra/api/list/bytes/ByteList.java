@@ -369,6 +369,11 @@ public interface ByteList extends ByteCollection, Reversible<ByteList> {
         return new ReversedByteList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, byte.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

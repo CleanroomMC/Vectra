@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.map.objs.Obj2DoubleMap;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffix2DoubleMap;
 import com.cleanroommc.vectra.text.Suffix2DoubleGramMap;
 
+import java.util.Map;
 import java.util.function.ObjDoubleConsumer;
 import java.util.stream.Stream;
 
@@ -114,6 +115,11 @@ public interface Suffix2DoubleMap extends Obj2DoubleMap<String> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, (key, value) -> out.add(key));
         return out.build();
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, String.class, void.class, double.class);
     }
 
     /**

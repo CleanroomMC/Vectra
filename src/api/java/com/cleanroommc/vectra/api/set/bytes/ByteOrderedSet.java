@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByteOrderedSet;
 import com.cleanroommc.vectra.set.bytes.ByteLinkedSet;
 import com.cleanroommc.vectra.set.bytes.ByteTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link ByteSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface ByteOrderedSet extends ByteSet, Reversible<ByteOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     byte removeLastByte();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, byte.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

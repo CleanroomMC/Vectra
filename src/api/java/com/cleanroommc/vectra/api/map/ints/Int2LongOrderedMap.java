@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableInt2LongOrderedMap;
 import com.cleanroommc.vectra.map.ints.Int2LongLinkedMap;
 import com.cleanroommc.vectra.map.ints.Int2LongTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Int2LongMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -193,6 +195,11 @@ public interface Int2LongOrderedMap extends Int2LongMap, Reversible<Int2LongOrde
      * @throws java.util.NoSuchElementException if this map is empty
      */
     int lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, int.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.HashStrategy;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentObj2ObjHashMap;
 import com.cleanroommc.vectra.concurrent.objs.ConcurrentWeakObj2ObjHashMap;
@@ -48,7 +49,7 @@ import java.util.stream.Stream;
  * @param <K> the key type
  * @param <V> the value type
  */
-public interface Obj2ObjMap<K, V> {
+public interface Obj2ObjMap<K, V> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -730,6 +731,11 @@ public interface Obj2ObjMap<K, V> {
      * @return a boxing view of this map
      */
     Map<K, V> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

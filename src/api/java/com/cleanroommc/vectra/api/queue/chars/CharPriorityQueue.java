@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharPriorityQueue;
 import com.cleanroommc.vectra.queue.chars.CharHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code char} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code char}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface CharPriorityQueue extends CharCollection {
      * @return the comparator, or {@code null}
      */
     CharComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, char.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

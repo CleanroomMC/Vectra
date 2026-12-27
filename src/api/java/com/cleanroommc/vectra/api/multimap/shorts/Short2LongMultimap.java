@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.multimap.shorts;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.ShortLongConsumer;
 import com.cleanroommc.vectra.api.function.ShortLongPredicate;
@@ -12,6 +13,7 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2LongMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2LongListMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2LongSetMultimap;
 
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
@@ -24,7 +26,7 @@ import java.util.stream.IntStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
-public interface Short2LongMultimap {
+public interface Short2LongMultimap extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -226,6 +228,11 @@ public interface Short2LongMultimap {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, short.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

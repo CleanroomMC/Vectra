@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.immutable.objs.ImmutableObj2ByteSortedMap;
 import com.cleanroommc.vectra.map.objs.Obj2ByteTreeMap;
 
 import java.util.Comparator;
+import java.util.NavigableMap;
 
 /**
  * A {@link Obj2ByteOrderedMap} whose encounter order is the ascending order of its keys, like
@@ -214,6 +215,11 @@ public interface Obj2ByteSortedMap<K> extends Obj2ByteOrderedMap<K> {
      */
     @Override
     Obj2ByteSortedMap<K> reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, Object.class, void.class, byte.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

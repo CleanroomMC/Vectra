@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleOrderedSet;
 import com.cleanroommc.vectra.set.doubles.DoubleLinkedSet;
 import com.cleanroommc.vectra.set.doubles.DoubleTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link DoubleSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface DoubleOrderedSet extends DoubleSet, Reversible<DoubleOrderedSet
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     double removeLastDouble();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, double.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

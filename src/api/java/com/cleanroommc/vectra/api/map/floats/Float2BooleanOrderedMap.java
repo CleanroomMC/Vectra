@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2BooleanOrderedMap;
 import com.cleanroommc.vectra.map.floats.Float2BooleanLinkedMap;
 import com.cleanroommc.vectra.map.floats.Float2BooleanTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Float2BooleanMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -195,6 +197,11 @@ public interface Float2BooleanOrderedMap extends Float2BooleanMap, Reversible<Fl
      * @throws java.util.NoSuchElementException if this map is empty
      */
     float lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, float.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

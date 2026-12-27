@@ -369,6 +369,11 @@ public interface FloatList extends FloatCollection, Reversible<FloatList> {
         return new ReversedFloatList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, float.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

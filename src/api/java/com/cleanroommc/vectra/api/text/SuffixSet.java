@@ -10,6 +10,7 @@ import com.cleanroommc.vectra.api.set.objs.ObjSet;
 import com.cleanroommc.vectra.immutable.text.ImmutableSuffixSet;
 import com.cleanroommc.vectra.text.SuffixGramSet;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -124,6 +125,11 @@ public interface SuffixSet extends ObjSet<String> {
         Stream.Builder<String> out = Stream.builder();
         forEachContaining(part, out);
         return out.build();
+    }
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, String.class);
     }
 
     /**

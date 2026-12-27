@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.longs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.LongByteDoubleConsumer;
 import com.cleanroommc.vectra.api.function.LongByteToDoubleFunction;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongByte2DoubleTable;
 import com.cleanroommc.vectra.table.longs.LongByte2DoubleHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -19,7 +22,7 @@ import com.cleanroommc.vectra.table.longs.LongByte2DoubleHashTable;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
-public interface LongByte2DoubleTable {
+public interface LongByte2DoubleTable extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -184,6 +187,11 @@ public interface LongByte2DoubleTable {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, long.class, byte.class, double.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

@@ -5,12 +5,14 @@
 
 package com.cleanroommc.vectra.api.multimap.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.IntBooleanConsumer;
 import com.cleanroommc.vectra.api.function.IntBooleanPredicate;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2BooleanMultimap;
 import com.cleanroommc.vectra.multimap.ints.Int2BooleanListMultimap;
 
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
@@ -20,7 +22,7 @@ import java.util.stream.IntStream;
  * <p>Use {@link #list()} to preserve duplicates and insertion order within each group. Two multimaps are
  * equal when they map the same keys to equal lists.
  */
-public interface Int2BooleanMultimap {
+public interface Int2BooleanMultimap extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -201,6 +203,11 @@ public interface Int2BooleanMultimap {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, int.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

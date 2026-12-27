@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.longs.ImmutableLongOrderedSet;
 import com.cleanroommc.vectra.set.longs.LongLinkedSet;
 import com.cleanroommc.vectra.set.longs.LongTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link LongSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface LongOrderedSet extends LongSet, Reversible<LongOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     long removeLastLong();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, long.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

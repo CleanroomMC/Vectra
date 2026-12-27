@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.BooleanBinaryOperator;
 import com.cleanroommc.vectra.api.function.BooleanUnaryOperator;
 import com.cleanroommc.vectra.api.function.IntBooleanConsumer;
@@ -34,7 +35,7 @@ import java.util.stream.IntStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
-public interface Int2BooleanMap {
+public interface Int2BooleanMap extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -520,6 +521,11 @@ public interface Int2BooleanMap {
      * @return a boxing view of this map
      */
     Map<Integer, Boolean> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, int.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

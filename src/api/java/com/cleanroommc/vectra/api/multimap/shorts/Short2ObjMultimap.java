@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.multimap.shorts;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.api.function.ShortObjConsumer;
 import com.cleanroommc.vectra.api.function.ShortObjPredicate;
@@ -12,6 +13,7 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ObjMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2ObjListMultimap;
 import com.cleanroommc.vectra.multimap.shorts.Short2ObjSetMultimap;
 
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
@@ -28,7 +30,7 @@ import java.util.stream.IntStream;
  *
  * @param <V> the value type
  */
-public interface Short2ObjMultimap<V> {
+public interface Short2ObjMultimap<V> extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -238,6 +240,11 @@ public interface Short2ObjMultimap<V> {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, short.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

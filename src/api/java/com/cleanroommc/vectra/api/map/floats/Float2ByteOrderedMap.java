@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2ByteOrderedMap;
 import com.cleanroommc.vectra.map.floats.Float2ByteLinkedMap;
 import com.cleanroommc.vectra.map.floats.Float2ByteTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Float2ByteMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Float2ByteOrderedMap extends Float2ByteMap, Reversible<Float2By
      * @throws java.util.NoSuchElementException if this map is empty
      */
     float lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, float.class, void.class, byte.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

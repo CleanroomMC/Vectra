@@ -5,6 +5,8 @@
 
 package com.cleanroommc.vectra;
 
+import com.cleanroommc.vectra.api.Vectra;
+
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -40,6 +42,7 @@ class FactoriesTest {
                 }
                 Class<?> type = Class.forName(rel.replace('/', '.').replace(".class", ""));
                 if (type.isInterface()
+                        && type != Vectra.class
                         && !type.getSimpleName().endsWith("Cursor")
                         && !type.getSimpleName().endsWith("Iterator")) {
                     out.add(type);

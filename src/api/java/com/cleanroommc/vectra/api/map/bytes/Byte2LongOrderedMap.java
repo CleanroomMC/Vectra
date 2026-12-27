@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2LongOrderedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2LongLinkedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2LongTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Byte2LongMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Byte2LongOrderedMap extends Byte2LongMap, Reversible<Byte2LongO
      * @throws java.util.NoSuchElementException if this map is empty
      */
     byte lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, byte.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

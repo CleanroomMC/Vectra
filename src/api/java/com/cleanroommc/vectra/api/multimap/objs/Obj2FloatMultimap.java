@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.multimap.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.ObjFloatConsumer;
 import com.cleanroommc.vectra.api.function.ObjFloatPredicate;
@@ -12,6 +13,7 @@ import com.cleanroommc.vectra.immutable.objs.ImmutableObj2FloatMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2FloatListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2FloatSetMultimap;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -28,7 +30,7 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-public interface Obj2FloatMultimap<K> {
+public interface Obj2FloatMultimap<K> extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -238,6 +240,11 @@ public interface Obj2FloatMultimap<K> {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, float.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

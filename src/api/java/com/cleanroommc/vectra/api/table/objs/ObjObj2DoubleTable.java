@@ -5,10 +5,12 @@
 
 package com.cleanroommc.vectra.api.table.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ObjObjDoubleConsumer;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjObj2DoubleTable;
 import com.cleanroommc.vectra.table.objs.ObjObj2DoubleHashTable;
 
+import java.util.Map;
 import java.util.function.ToDoubleBiFunction;
 
 /**
@@ -25,7 +27,7 @@ import java.util.function.ToDoubleBiFunction;
  * @param <R> the row type
  * @param <C> the column type
  */
-public interface ObjObj2DoubleTable<R, C> {
+public interface ObjObj2DoubleTable<R, C> extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -202,6 +204,11 @@ public interface ObjObj2DoubleTable<R, C> {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, Object.class, double.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

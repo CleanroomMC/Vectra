@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.ByteComparator;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteSortedSet;
 import com.cleanroommc.vectra.set.bytes.ByteTreeSet;
 
+import java.util.NavigableSet;
+
 /**
  * A {@link ByteOrderedSet} whose encounter order is the ascending order of its elements, like
  * {@link java.util.NavigableSet}. The order is the natural order of the elements, or the order of
@@ -134,6 +136,11 @@ public interface ByteSortedSet extends ByteOrderedSet {
      */
     @Override
     ByteSortedSet reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableSet.class, void.class, void.class, byte.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

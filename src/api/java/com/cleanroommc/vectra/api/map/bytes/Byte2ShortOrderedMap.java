@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2ShortOrderedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2ShortLinkedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2ShortTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Byte2ShortMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Byte2ShortOrderedMap extends Byte2ShortMap, Reversible<Byte2Sho
      * @throws java.util.NoSuchElementException if this map is empty
      */
     byte lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, byte.class, void.class, short.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

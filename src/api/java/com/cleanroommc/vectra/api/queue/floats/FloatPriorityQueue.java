@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatPriorityQueue;
 import com.cleanroommc.vectra.queue.floats.FloatHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code float} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code float}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface FloatPriorityQueue extends FloatCollection {
      * @return the comparator, or {@code null}
      */
     FloatComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, float.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

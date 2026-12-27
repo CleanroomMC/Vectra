@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.chars;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.CharComparator;
 import com.cleanroommc.vectra.api.function.CharFunction;
 import com.cleanroommc.vectra.api.function.CharObjConsumer;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
  *
  * @param <V> the value type
  */
-public interface Char2ObjMap<V> {
+public interface Char2ObjMap<V> extends Vectra {
 
     /**
      * Returns an unmodifiable empty map, as {@link Map#of()} does.
@@ -478,6 +479,11 @@ public interface Char2ObjMap<V> {
      * @return a boxing view of this map
      */
     Map<Character, V> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, char.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleSequence;
 import com.cleanroommc.vectra.queue.doubles.DoubleArrayDeque;
 
+import java.util.Deque;
+
 /**
  * An ordered {@code double} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
@@ -129,6 +131,11 @@ public interface DoubleSequence extends DoubleCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     double removeLastDouble();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, double.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

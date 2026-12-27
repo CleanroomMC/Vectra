@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ObjDoubleLongConsumer;
 import com.cleanroommc.vectra.api.function.ObjDoubleToLongFunction;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjDouble2LongTable;
 import com.cleanroommc.vectra.table.objs.ObjDouble2LongHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -23,7 +26,7 @@ import com.cleanroommc.vectra.table.objs.ObjDouble2LongHashTable;
  *
  * @param <R> the row type
  */
-public interface ObjDouble2LongTable<R> {
+public interface ObjDouble2LongTable<R> extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -194,6 +197,11 @@ public interface ObjDouble2LongTable<R> {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, double.class, long.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

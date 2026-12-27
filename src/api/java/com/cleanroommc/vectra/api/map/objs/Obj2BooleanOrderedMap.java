@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.map.objs.Obj2BooleanLinkedMap;
 import com.cleanroommc.vectra.map.objs.Obj2BooleanTreeMap;
 
 import java.util.Comparator;
+import java.util.SequencedMap;
 
 /**
  * A {@link Obj2BooleanMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
@@ -210,6 +211,11 @@ public interface Obj2BooleanOrderedMap<K> extends Obj2BooleanMap<K>, Reversible<
      * @throws java.util.NoSuchElementException if this map is empty
      */
     K lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, Object.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

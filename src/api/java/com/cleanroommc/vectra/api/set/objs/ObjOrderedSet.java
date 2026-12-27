@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.set.objs.ObjLinkedSet;
 import com.cleanroommc.vectra.set.objs.ObjTreeSet;
 
 import java.util.Comparator;
+import java.util.SequencedSet;
 
 /**
  * A {@link ObjSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
@@ -152,6 +153,11 @@ public interface ObjOrderedSet<E> extends ObjSet<E>, Reversible<ObjOrderedSet<E>
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     E removeLast();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, Object.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

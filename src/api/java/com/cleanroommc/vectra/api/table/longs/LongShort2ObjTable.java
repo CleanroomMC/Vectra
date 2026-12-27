@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.longs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.LongShortFunction;
 import com.cleanroommc.vectra.api.function.LongShortObjConsumer;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongShort2ObjTable;
 import com.cleanroommc.vectra.table.longs.LongShort2ObjHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -23,7 +26,7 @@ import com.cleanroommc.vectra.table.longs.LongShort2ObjHashTable;
  *
  * @param <V> the value type
  */
-public interface LongShort2ObjTable<V> {
+public interface LongShort2ObjTable<V> extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -185,6 +188,11 @@ public interface LongShort2ObjTable<V> {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, long.class, short.class, Object.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

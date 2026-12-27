@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloat2LongSortedMap;
 import com.cleanroommc.vectra.map.floats.Float2LongTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Float2LongOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -205,6 +207,11 @@ public interface Float2LongSortedMap extends Float2LongOrderedMap {
      */
     @Override
     Float2LongSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, float.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

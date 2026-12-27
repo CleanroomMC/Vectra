@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.IntComparator;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2BooleanSortedMap;
 import com.cleanroommc.vectra.map.ints.Int2BooleanTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Int2BooleanOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -205,6 +207,11 @@ public interface Int2BooleanSortedMap extends Int2BooleanOrderedMap {
      */
     @Override
     Int2BooleanSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, int.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

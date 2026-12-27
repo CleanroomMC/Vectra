@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.multimap.bytes;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.ByteLongConsumer;
 import com.cleanroommc.vectra.api.function.ByteLongPredicate;
@@ -12,6 +13,7 @@ import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2LongMultimap;
 import com.cleanroommc.vectra.multimap.bytes.Byte2LongListMultimap;
 import com.cleanroommc.vectra.multimap.bytes.Byte2LongSetMultimap;
 
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
@@ -24,7 +26,7 @@ import java.util.stream.IntStream;
  *
  * <p>Two multimaps are equal when they are the same kind, list or set, and map the same keys to equal groups.
  */
-public interface Byte2LongMultimap {
+public interface Byte2LongMultimap extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -226,6 +228,11 @@ public interface Byte2LongMultimap {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, byte.class, void.class, long.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatSequence;
 import com.cleanroommc.vectra.queue.floats.FloatArrayDeque;
 
+import java.util.Deque;
+
 /**
  * An ordered {@code float} collection with both ends exposed but no index access, like
  * {@link com.cleanroommc.vectra.api.queue.objs.ObjSequence}. {@link #add} appends to the end.
@@ -129,6 +131,11 @@ public interface FloatSequence extends FloatCollection {
      * @throws UnsupportedOperationException if this sequence is unmodifiable
      */
     float removeLastFloat();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Deque.class, void.class, void.class, float.class);
+    }
 
     /**
      * Collects elements for an unmodifiable sequence. Each builder builds once.

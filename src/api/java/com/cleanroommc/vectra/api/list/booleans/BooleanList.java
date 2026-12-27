@@ -293,6 +293,11 @@ public interface BooleanList extends BooleanCollection, Reversible<BooleanList> 
         return new ReversedBooleanList(this);
     }
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(List.class, void.class, void.class, boolean.class);
+    }
+
     /**
      * Collects elements for an unmodifiable list. Each builder builds once.
      */

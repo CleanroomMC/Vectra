@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.longs.ImmutableLong2CharOrderedMap;
 import com.cleanroommc.vectra.map.longs.Long2CharLinkedMap;
 import com.cleanroommc.vectra.map.longs.Long2CharTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Long2CharMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Long2CharOrderedMap extends Long2CharMap, Reversible<Long2CharO
      * @throws java.util.NoSuchElementException if this map is empty
      */
     long lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, long.class, void.class, char.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

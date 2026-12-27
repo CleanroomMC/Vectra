@@ -350,6 +350,11 @@ public interface ObjSet<E> extends ObjCollection<E> {
      */
     Set<E> asSet();
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, Object.class);
+    }
+
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.
      *

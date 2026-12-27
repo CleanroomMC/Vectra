@@ -180,6 +180,11 @@ public interface IntSet extends IntCollection {
      */
     Set<Integer> asSet();
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, int.class);
+    }
+
     /**
      * Collects elements for an unmodifiable set. {@link #build()} hands the elements over without copying, so each
      * builder builds once.

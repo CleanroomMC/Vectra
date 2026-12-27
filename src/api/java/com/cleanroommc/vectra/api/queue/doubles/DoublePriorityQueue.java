@@ -10,6 +10,8 @@ import com.cleanroommc.vectra.api.function.DoubleComparator;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoublePriorityQueue;
 import com.cleanroommc.vectra.queue.doubles.DoubleHeapPriorityQueue;
 
+import java.util.PriorityQueue;
+
 /**
  * A {@code double} queue that hands out its smallest element first, like {@link java.util.PriorityQueue}. The order is
  * the natural order of {@code double}, or the order of {@link #comparator()}. {@link #add} enqueues. Iteration, streams
@@ -100,6 +102,11 @@ public interface DoublePriorityQueue extends DoubleCollection {
      * @return the comparator, or {@code null}
      */
     DoubleComparator comparator();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(PriorityQueue.class, void.class, void.class, double.class);
+    }
 
     /**
      * Collects elements for an unmodifiable queue. Each builder builds once.

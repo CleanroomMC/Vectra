@@ -11,6 +11,8 @@ import com.cleanroommc.vectra.immutable.ints.ImmutableInt2FloatOrderedMap;
 import com.cleanroommc.vectra.map.ints.Int2FloatLinkedMap;
 import com.cleanroommc.vectra.map.ints.Int2FloatTreeMap;
 
+import java.util.SequencedMap;
+
 /**
  * A {@link Int2FloatMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
  * {@code forEach} run in that order.
@@ -194,6 +196,11 @@ public interface Int2FloatOrderedMap extends Int2FloatMap, Reversible<Int2FloatO
      * @throws java.util.NoSuchElementException if this map is empty
      */
     int lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, int.class, void.class, float.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

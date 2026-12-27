@@ -5,11 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.ints;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.IntIntIntConsumer;
 import com.cleanroommc.vectra.concurrent.ints.ConcurrentIntInt2IntHashTable;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntInt2IntTable;
 import com.cleanroommc.vectra.table.ints.IntInt2IntHashTable;
 
+import java.util.Map;
 import java.util.function.IntBinaryOperator;
 
 /**
@@ -21,7 +23,7 @@ import java.util.function.IntBinaryOperator;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
-public interface IntInt2IntTable {
+public interface IntInt2IntTable extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -207,6 +209,11 @@ public interface IntInt2IntTable {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, int.class, int.class, int.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.

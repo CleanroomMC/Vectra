@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.map.objs.Obj2ByteLinkedMap;
 import com.cleanroommc.vectra.map.objs.Obj2ByteTreeMap;
 
 import java.util.Comparator;
+import java.util.SequencedMap;
 
 /**
  * A {@link Obj2ByteMap} with a defined encounter order, like {@link java.util.SequencedMap}. Cursors, streams and
@@ -209,6 +210,11 @@ public interface Obj2ByteOrderedMap<K> extends Obj2ByteMap<K>, Reversible<Obj2By
      * @throws java.util.NoSuchElementException if this map is empty
      */
     K lastKey();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedMap.class, Object.class, void.class, byte.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

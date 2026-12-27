@@ -158,6 +158,11 @@ public interface DoubleSet extends DoubleCollection {
      */
     Set<Double> asSet();
 
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Set.class, void.class, void.class, double.class);
+    }
+
     /**
      * Collects elements for an unmodifiable set. {@link #build()} hands the elements over without copying, so each
      * builder builds once.

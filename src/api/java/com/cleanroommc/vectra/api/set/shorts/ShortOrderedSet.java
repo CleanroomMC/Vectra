@@ -12,6 +12,8 @@ import com.cleanroommc.vectra.immutable.shorts.ImmutableShortOrderedSet;
 import com.cleanroommc.vectra.set.shorts.ShortLinkedSet;
 import com.cleanroommc.vectra.set.shorts.ShortTreeSet;
 
+import java.util.SequencedSet;
+
 /**
  * A {@link ShortSet} with a defined encounter order, like {@link java.util.SequencedSet}. Iteration, streams and
  * {@code forEach} run in that order.
@@ -139,6 +141,11 @@ public interface ShortOrderedSet extends ShortSet, Reversible<ShortOrderedSet> {
      * @throws UnsupportedOperationException if this set is unmodifiable
      */
     short removeLastShort();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(SequencedSet.class, void.class, void.class, short.class);
+    }
 
     /**
      * Collects elements for an unmodifiable set. Each builder builds once.

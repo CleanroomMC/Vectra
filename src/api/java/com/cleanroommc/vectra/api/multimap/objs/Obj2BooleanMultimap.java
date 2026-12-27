@@ -5,12 +5,14 @@
 
 package com.cleanroommc.vectra.api.multimap.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.booleans.BooleanCollection;
 import com.cleanroommc.vectra.api.function.ObjBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ObjBooleanPredicate;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2BooleanMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2BooleanListMultimap;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -24,7 +26,7 @@ import java.util.stream.Stream;
  *
  * @param <K> the key type
  */
-public interface Obj2BooleanMultimap<K> {
+public interface Obj2BooleanMultimap<K> extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -211,6 +213,11 @@ public interface Obj2BooleanMultimap<K> {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, boolean.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

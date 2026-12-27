@@ -5,11 +5,13 @@
 
 package com.cleanroommc.vectra.api.multimap.objs;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2ObjMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2ObjListMultimap;
 import com.cleanroommc.vectra.multimap.objs.Obj2ObjSetMultimap;
 
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.stream.Stream;
@@ -29,7 +31,7 @@ import java.util.stream.Stream;
  * @param <K> the key type
  * @param <V> the value type
  */
-public interface Obj2ObjMultimap<K, V> {
+public interface Obj2ObjMultimap<K, V> extends Vectra {
 
     /**
      * Returns an empty unmodifiable multimap.
@@ -247,6 +249,11 @@ public interface Obj2ObjMultimap<K, V> {
      * Removes every pair.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, Object.class, void.class, Object.class);
+    }
 
     /**
      * Collects entries for an unmodifiable multimap. Each builder builds once.

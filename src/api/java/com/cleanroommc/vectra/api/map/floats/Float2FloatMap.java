@@ -5,6 +5,7 @@
 
 package com.cleanroommc.vectra.api.map.floats;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.FloatBinaryOperator;
 import com.cleanroommc.vectra.api.function.FloatComparator;
 import com.cleanroommc.vectra.api.function.FloatFloatConsumer;
@@ -32,7 +33,7 @@ import java.util.stream.DoubleStream;
  * <p>{@code equals} and {@code hashCode} follow {@link Map}, so a map and its {@link #asMap()} view hash alike.
  * Equality holds between Vectra maps only. Compare against a JDK map through {@code asMap().equals(other)}.
  */
-public interface Float2FloatMap {
+public interface Float2FloatMap extends Vectra {
 
     /**
      * Returns an unmodifiable map of alternating keys and values, as {@link Map#of} does.
@@ -507,6 +508,11 @@ public interface Float2FloatMap {
      * @return a boxing view of this map
      */
     Map<Float, Float> asMap();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, float.class, void.class, float.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. {@link #build()} hands the entries over without copying, so each

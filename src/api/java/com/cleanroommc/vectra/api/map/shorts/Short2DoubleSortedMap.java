@@ -9,6 +9,8 @@ import com.cleanroommc.vectra.api.function.ShortComparator;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2DoubleSortedMap;
 import com.cleanroommc.vectra.map.shorts.Short2DoubleTreeMap;
 
+import java.util.NavigableMap;
+
 /**
  * A {@link Short2DoubleOrderedMap} whose encounter order is the ascending order of its keys, like
  * {@link java.util.NavigableMap}. The order is the natural order of the keys, or the order of {@link #comparator()}.
@@ -206,6 +208,11 @@ public interface Short2DoubleSortedMap extends Short2DoubleOrderedMap {
      */
     @Override
     Short2DoubleSortedMap reversed();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(NavigableMap.class, short.class, void.class, double.class);
+    }
 
     /**
      * Collects entries for an unmodifiable map. Each builder builds once.

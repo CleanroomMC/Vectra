@@ -5,10 +5,13 @@
 
 package com.cleanroommc.vectra.api.table.bytes;
 
+import com.cleanroommc.vectra.api.Vectra;
 import com.cleanroommc.vectra.api.function.ByteDoubleBooleanConsumer;
 import com.cleanroommc.vectra.api.function.ByteDoubleToBooleanFunction;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteDouble2BooleanTable;
 import com.cleanroommc.vectra.table.bytes.ByteDouble2BooleanHashTable;
+
+import java.util.Map;
 
 /**
  * Map from a pair of keys, a row and a column, to a value. Each row and column pair holds at most one value, called a
@@ -19,7 +22,7 @@ import com.cleanroommc.vectra.table.bytes.ByteDouble2BooleanHashTable;
  * <p>Two tables of this type are equal when they hold the same cells. {@code hashCode} is the sum over all cells of
  * {@code (31 * hash(row) + hash(column)) ^ hash(value)}, with each part hashed as its boxed form would be.
  */
-public interface ByteDouble2BooleanTable {
+public interface ByteDouble2BooleanTable extends Vectra {
 
     /**
      * Returns an empty unmodifiable table.
@@ -189,6 +192,11 @@ public interface ByteDouble2BooleanTable {
      * Removes every cell.
      */
     void clear();
+
+    @Override
+    default Type jdkEquivalent() {
+        return new Type(Map.class, byte.class, double.class, boolean.class);
+    }
 
     /**
      * Collects cells for an unmodifiable table. Each builder builds once.
