@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.doubles;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2BooleanSortedMap;
 import com.cleanroommc.vectra.map.doubles.Double2BooleanTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = double.class,
         valueType = boolean.class)
-public interface Double2BooleanSortedMap extends Double2BooleanOrderedMap {
+public interface Double2BooleanSortedMap extends Double2BooleanOrderedMap, ComparatorOrdered<DoubleComparator> {
 
     /**
      * Returns an empty unmodifiable map.
@@ -202,6 +203,7 @@ public interface Double2BooleanSortedMap extends Double2BooleanOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     DoubleComparator comparator();
 
     /**

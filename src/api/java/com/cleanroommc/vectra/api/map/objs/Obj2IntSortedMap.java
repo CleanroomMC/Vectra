@@ -7,6 +7,7 @@ package com.cleanroommc.vectra.api.map.objs;
 
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObj2IntSortedMap;
 import com.cleanroommc.vectra.map.objs.Obj2IntTreeMap;
 
@@ -21,7 +22,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 1, jdkEquivalent = NavigableMap.class, keyType = Object.class,
         valueType = int.class)
-public interface Obj2IntSortedMap<K> extends Obj2IntOrderedMap<K> {
+public interface Obj2IntSortedMap<K> extends Obj2IntOrderedMap<K>, ComparatorOrdered<Comparator<? super K>> {
 
     /**
      * Returns an empty unmodifiable map.
@@ -209,6 +210,7 @@ public interface Obj2IntSortedMap<K> extends Obj2IntOrderedMap<K> {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     Comparator<? super K> comparator();
 
     /**

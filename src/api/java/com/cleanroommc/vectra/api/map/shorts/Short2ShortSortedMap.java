@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.shorts;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ShortComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShort2ShortSortedMap;
 import com.cleanroommc.vectra.map.shorts.Short2ShortTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = short.class,
         valueType = short.class)
-public interface Short2ShortSortedMap extends Short2ShortOrderedMap {
+public interface Short2ShortSortedMap extends Short2ShortOrderedMap, ComparatorOrdered<ShortComparator> {
 
     /**
      * Returns an unmodifiable map of alternating keys and values.
@@ -129,6 +130,7 @@ public interface Short2ShortSortedMap extends Short2ShortOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     ShortComparator comparator();
 
     /**

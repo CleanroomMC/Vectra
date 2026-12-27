@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableBytePriorityQueue;
 import com.cleanroommc.vectra.queue.bytes.ByteHeapPriorityQueue;
 
@@ -21,7 +22,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
         valueType = byte.class)
-public interface BytePriorityQueue extends ByteCollection {
+public interface BytePriorityQueue extends ByteCollection, ComparatorOrdered<ByteComparator> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -105,6 +106,7 @@ public interface BytePriorityQueue extends ByteCollection {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     ByteComparator comparator();
 
     /**

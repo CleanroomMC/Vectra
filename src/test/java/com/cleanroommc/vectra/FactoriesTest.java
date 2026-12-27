@@ -11,6 +11,7 @@ import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.map.ints.Int2ObjSortedMap;
 import com.cleanroommc.vectra.api.table.objs.ObjInt2LongTable;
 import com.cleanroommc.vectra.api.text.Prefix2ObjMap;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.api.trait.Sized;
 
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NavigableMap;
+import java.util.NavigableSet;
+import java.util.PriorityQueue;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,6 +71,9 @@ class FactoriesTest {
             VectraMetadata metadata = type.getDeclaredAnnotation(VectraMetadata.class);
             assertThat(metadata).as(type.getName()).isNotNull();
             assertThat(metadata.genericArity()).as(type.getName()).isEqualTo(type.getTypeParameters().length);
+            boolean sorted = List.of(NavigableSet.class, NavigableMap.class, PriorityQueue.class)
+                    .contains(metadata.jdkEquivalent());
+            assertThat(ComparatorOrdered.class.isAssignableFrom(type)).as(type.getName()).isEqualTo(sorted);
             long arguments = Stream.of(metadata.keyType(), metadata.columnType(), metadata.valueType())
                     .filter(slot -> slot == Object.class)
                     .count();

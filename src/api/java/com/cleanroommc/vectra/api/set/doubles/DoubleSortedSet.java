@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoubleSortedSet;
 import com.cleanroommc.vectra.set.doubles.DoubleTreeSet;
 
@@ -20,7 +21,7 @@ import java.util.NavigableSet;
  * {@link #comparator()}.
  */
 @VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = double.class)
-public interface DoubleSortedSet extends DoubleOrderedSet {
+public interface DoubleSortedSet extends DoubleOrderedSet, ComparatorOrdered<DoubleComparator> {
 
     /**
      * Returns an unmodifiable set of {@code values} in natural order.
@@ -129,6 +130,7 @@ public interface DoubleSortedSet extends DoubleOrderedSet {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     DoubleComparator comparator();
 
     /**

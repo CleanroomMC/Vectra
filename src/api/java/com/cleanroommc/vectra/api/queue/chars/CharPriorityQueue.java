@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharPriorityQueue;
 import com.cleanroommc.vectra.queue.chars.CharHeapPriorityQueue;
 
@@ -21,7 +22,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
         valueType = char.class)
-public interface CharPriorityQueue extends CharCollection {
+public interface CharPriorityQueue extends CharCollection, ComparatorOrdered<CharComparator> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -105,6 +106,7 @@ public interface CharPriorityQueue extends CharCollection {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     CharComparator comparator();
 
     /**

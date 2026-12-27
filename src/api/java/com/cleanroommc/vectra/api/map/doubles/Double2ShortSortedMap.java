@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.doubles;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDouble2ShortSortedMap;
 import com.cleanroommc.vectra.map.doubles.Double2ShortTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = double.class,
         valueType = short.class)
-public interface Double2ShortSortedMap extends Double2ShortOrderedMap {
+public interface Double2ShortSortedMap extends Double2ShortOrderedMap, ComparatorOrdered<DoubleComparator> {
 
     /**
      * Returns an empty unmodifiable map.
@@ -202,6 +203,7 @@ public interface Double2ShortSortedMap extends Double2ShortOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     DoubleComparator comparator();
 
     /**

@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.chars.CharCollection;
 import com.cleanroommc.vectra.api.function.CharComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.chars.ImmutableCharSortedSet;
 import com.cleanroommc.vectra.set.chars.CharTreeSet;
 
@@ -20,7 +21,7 @@ import java.util.NavigableSet;
  * {@link #comparator()}.
  */
 @VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = char.class)
-public interface CharSortedSet extends CharOrderedSet {
+public interface CharSortedSet extends CharOrderedSet, ComparatorOrdered<CharComparator> {
 
     /**
      * Returns an unmodifiable set of {@code values} in natural order.
@@ -129,6 +130,7 @@ public interface CharSortedSet extends CharOrderedSet {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     CharComparator comparator();
 
     /**

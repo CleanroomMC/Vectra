@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.doubles.DoubleCollection;
 import com.cleanroommc.vectra.api.function.DoubleComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.doubles.ImmutableDoublePriorityQueue;
 import com.cleanroommc.vectra.queue.doubles.DoubleHeapPriorityQueue;
 
@@ -21,7 +22,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
         valueType = double.class)
-public interface DoublePriorityQueue extends DoubleCollection {
+public interface DoublePriorityQueue extends DoubleCollection, ComparatorOrdered<DoubleComparator> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -105,6 +106,7 @@ public interface DoublePriorityQueue extends DoubleCollection {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     DoubleComparator comparator();
 
     /**

@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.ints.IntCollection;
 import com.cleanroommc.vectra.api.function.IntComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.ints.ImmutableIntSortedSet;
 import com.cleanroommc.vectra.set.ints.IntTreeSet;
 
@@ -20,7 +21,7 @@ import java.util.NavigableSet;
  * {@link #comparator()}.
  */
 @VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = int.class)
-public interface IntSortedSet extends IntOrderedSet {
+public interface IntSortedSet extends IntOrderedSet, ComparatorOrdered<IntComparator> {
 
     /**
      * Returns an unmodifiable set of {@code values} in natural order.
@@ -129,6 +130,7 @@ public interface IntSortedSet extends IntOrderedSet {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     IntComparator comparator();
 
     /**

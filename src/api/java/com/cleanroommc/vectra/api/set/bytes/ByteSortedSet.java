@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.bytes.ByteCollection;
 import com.cleanroommc.vectra.api.function.ByteComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByteSortedSet;
 import com.cleanroommc.vectra.set.bytes.ByteTreeSet;
 
@@ -20,7 +21,7 @@ import java.util.NavigableSet;
  * {@link #comparator()}.
  */
 @VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = byte.class)
-public interface ByteSortedSet extends ByteOrderedSet {
+public interface ByteSortedSet extends ByteOrderedSet, ComparatorOrdered<ByteComparator> {
 
     /**
      * Returns an unmodifiable set of {@code values} in natural order.
@@ -129,6 +130,7 @@ public interface ByteSortedSet extends ByteOrderedSet {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     ByteComparator comparator();
 
     /**

@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.chars;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.CharComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.chars.ImmutableChar2CharSortedMap;
 import com.cleanroommc.vectra.map.chars.Char2CharTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = char.class,
         valueType = char.class)
-public interface Char2CharSortedMap extends Char2CharOrderedMap {
+public interface Char2CharSortedMap extends Char2CharOrderedMap, ComparatorOrdered<CharComparator> {
 
     /**
      * Returns an unmodifiable map of alternating keys and values.
@@ -129,6 +130,7 @@ public interface Char2CharSortedMap extends Char2CharOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     CharComparator comparator();
 
     /**

@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.ints;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.IntComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.ints.ImmutableInt2BooleanSortedMap;
 import com.cleanroommc.vectra.map.ints.Int2BooleanTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = int.class,
         valueType = boolean.class)
-public interface Int2BooleanSortedMap extends Int2BooleanOrderedMap {
+public interface Int2BooleanSortedMap extends Int2BooleanOrderedMap, ComparatorOrdered<IntComparator> {
 
     /**
      * Returns an empty unmodifiable map.
@@ -201,6 +202,7 @@ public interface Int2BooleanSortedMap extends Int2BooleanOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     IntComparator comparator();
 
     /**

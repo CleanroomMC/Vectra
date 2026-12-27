@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatSortedSet;
 import com.cleanroommc.vectra.set.floats.FloatTreeSet;
 
@@ -20,7 +21,7 @@ import java.util.NavigableSet;
  * {@link #comparator()}.
  */
 @VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = float.class)
-public interface FloatSortedSet extends FloatOrderedSet {
+public interface FloatSortedSet extends FloatOrderedSet, ComparatorOrdered<FloatComparator> {
 
     /**
      * Returns an unmodifiable set of {@code values} in natural order.
@@ -129,6 +130,7 @@ public interface FloatSortedSet extends FloatOrderedSet {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     FloatComparator comparator();
 
     /**

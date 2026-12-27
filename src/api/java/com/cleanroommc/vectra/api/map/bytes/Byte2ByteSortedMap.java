@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.bytes;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.ByteComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.bytes.ImmutableByte2ByteSortedMap;
 import com.cleanroommc.vectra.map.bytes.Byte2ByteTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = byte.class,
         valueType = byte.class)
-public interface Byte2ByteSortedMap extends Byte2ByteOrderedMap {
+public interface Byte2ByteSortedMap extends Byte2ByteOrderedMap, ComparatorOrdered<ByteComparator> {
 
     /**
      * Returns an unmodifiable map of alternating keys and values.
@@ -129,6 +130,7 @@ public interface Byte2ByteSortedMap extends Byte2ByteOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     ByteComparator comparator();
 
     /**

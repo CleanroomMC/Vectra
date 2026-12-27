@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortSortedSet;
 import com.cleanroommc.vectra.set.shorts.ShortTreeSet;
 
@@ -20,7 +21,7 @@ import java.util.NavigableSet;
  * {@link #comparator()}.
  */
 @VectraMetadata(kind = VectraKind.SET, genericArity = 0, jdkEquivalent = NavigableSet.class, valueType = short.class)
-public interface ShortSortedSet extends ShortOrderedSet {
+public interface ShortSortedSet extends ShortOrderedSet, ComparatorOrdered<ShortComparator> {
 
     /**
      * Returns an unmodifiable set of {@code values} in natural order.
@@ -129,6 +130,7 @@ public interface ShortSortedSet extends ShortOrderedSet {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     ShortComparator comparator();
 
     /**

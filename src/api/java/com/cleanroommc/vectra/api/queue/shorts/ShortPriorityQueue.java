@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.shorts.ShortCollection;
 import com.cleanroommc.vectra.api.function.ShortComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.shorts.ImmutableShortPriorityQueue;
 import com.cleanroommc.vectra.queue.shorts.ShortHeapPriorityQueue;
 
@@ -21,7 +22,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
         valueType = short.class)
-public interface ShortPriorityQueue extends ShortCollection {
+public interface ShortPriorityQueue extends ShortCollection, ComparatorOrdered<ShortComparator> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -105,6 +106,7 @@ public interface ShortPriorityQueue extends ShortCollection {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     ShortComparator comparator();
 
     /**

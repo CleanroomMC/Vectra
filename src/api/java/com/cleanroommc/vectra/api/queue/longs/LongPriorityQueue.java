@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.longs.LongCollection;
 import com.cleanroommc.vectra.api.function.LongComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLongPriorityQueue;
 import com.cleanroommc.vectra.queue.longs.LongHeapPriorityQueue;
 
@@ -21,7 +22,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
         valueType = long.class)
-public interface LongPriorityQueue extends LongCollection {
+public interface LongPriorityQueue extends LongCollection, ComparatorOrdered<LongComparator> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -105,6 +106,7 @@ public interface LongPriorityQueue extends LongCollection {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     LongComparator comparator();
 
     /**

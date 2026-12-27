@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.map.longs;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.function.LongComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.longs.ImmutableLong2LongSortedMap;
 import com.cleanroommc.vectra.map.longs.Long2LongTreeMap;
 
@@ -19,7 +20,7 @@ import java.util.NavigableMap;
  */
 @VectraMetadata(kind = VectraKind.MAP, genericArity = 0, jdkEquivalent = NavigableMap.class, keyType = long.class,
         valueType = long.class)
-public interface Long2LongSortedMap extends Long2LongOrderedMap {
+public interface Long2LongSortedMap extends Long2LongOrderedMap, ComparatorOrdered<LongComparator> {
 
     /**
      * Returns an unmodifiable map of alternating keys and values.
@@ -129,6 +130,7 @@ public interface Long2LongSortedMap extends Long2LongOrderedMap {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     LongComparator comparator();
 
     /**

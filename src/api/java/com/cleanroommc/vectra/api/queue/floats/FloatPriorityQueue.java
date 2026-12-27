@@ -9,6 +9,7 @@ import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.floats.FloatCollection;
 import com.cleanroommc.vectra.api.function.FloatComparator;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.floats.ImmutableFloatPriorityQueue;
 import com.cleanroommc.vectra.queue.floats.FloatHeapPriorityQueue;
 
@@ -21,7 +22,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 0, jdkEquivalent = PriorityQueue.class,
         valueType = float.class)
-public interface FloatPriorityQueue extends FloatCollection {
+public interface FloatPriorityQueue extends FloatCollection, ComparatorOrdered<FloatComparator> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -105,6 +106,7 @@ public interface FloatPriorityQueue extends FloatCollection {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     FloatComparator comparator();
 
     /**

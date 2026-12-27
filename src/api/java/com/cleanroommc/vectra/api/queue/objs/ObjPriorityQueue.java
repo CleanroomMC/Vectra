@@ -8,6 +8,7 @@ package com.cleanroommc.vectra.api.queue.objs;
 import com.cleanroommc.vectra.api.VectraKind;
 import com.cleanroommc.vectra.api.VectraMetadata;
 import com.cleanroommc.vectra.api.collection.objs.ObjCollection;
+import com.cleanroommc.vectra.api.trait.ComparatorOrdered;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjPriorityQueue;
 import com.cleanroommc.vectra.queue.objs.ObjHeapPriorityQueue;
 
@@ -23,7 +24,7 @@ import java.util.PriorityQueue;
  */
 @VectraMetadata(kind = VectraKind.PRIORITY_QUEUE, genericArity = 1, jdkEquivalent = PriorityQueue.class,
         valueType = Object.class)
-public interface ObjPriorityQueue<E> extends ObjCollection<E> {
+public interface ObjPriorityQueue<E> extends ObjCollection<E>, ComparatorOrdered<Comparator<? super E>> {
 
     /**
      * Returns an unmodifiable queue of {@code values} in natural order.
@@ -117,6 +118,7 @@ public interface ObjPriorityQueue<E> extends ObjCollection<E> {
      *
      * @return the comparator, or {@code null}
      */
+    @Override
     Comparator<? super E> comparator();
 
     /**
