@@ -91,7 +91,7 @@ into a single `long` and apply the concurrent map guarantees to each cell.
 
 ### Object lifetimes
 
-Use `identity()` when equal instances must stay distinct. With `weak()` or `weakIdentity()`, the garbage collector
+Use `identity()` when equal instances must stay distinct. `ObjOrderedSet.identity()` also keeps insertion order. With `weak()` or `weakIdentity()`, the garbage collector
 can clear the stored key even if an equal instance remains reachable.
 Values are strong references, so a value that refers back to its key keeps the key alive.
 

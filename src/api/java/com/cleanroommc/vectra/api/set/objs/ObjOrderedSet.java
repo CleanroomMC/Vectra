@@ -12,6 +12,7 @@ import com.cleanroommc.vectra.api.trait.Reversible;
 import com.cleanroommc.vectra.immutable.objs.ImmutableObjOrderedSet;
 import com.cleanroommc.vectra.set.objs.ObjLinkedSet;
 import com.cleanroommc.vectra.set.objs.ObjTreeSet;
+import com.cleanroommc.vectra.set.refs.RefLinkedSet;
 
 import java.util.Comparator;
 import java.util.SequencedSet;
@@ -102,6 +103,29 @@ public interface ObjOrderedSet<E> extends ObjSet<E>, Reversible<ObjOrderedSet<E>
      */
     static <E> ObjOrderedSet<E> create(int expectedSize) {
         return new ObjLinkedSet<>(expectedSize);
+    }
+
+    /**
+     * Returns a new, empty {@link RefLinkedSet}, which keeps insertion order and compares elements by identity.
+     *
+     * @param <E> the element type
+     * @return a new set
+     */
+    static <E> ObjOrderedSet<E> identity() {
+        return new RefLinkedSet<>();
+    }
+
+    /**
+     * Returns a new, empty {@link RefLinkedSet} that holds {@code expectedSize} elements before it resizes.
+     *
+     * @param <E> the element type
+     * @param expectedSize the number of elements to expect
+     * @return a new set
+     * @throws IllegalArgumentException if {@code expectedSize} is negative, or so large that the table would exceed
+     * 2<sup>30</sup> slots
+     */
+    static <E> ObjOrderedSet<E> identity(int expectedSize) {
+        return new RefLinkedSet<>(expectedSize);
     }
 
     /**

@@ -30,8 +30,9 @@ import java.util.Set;
  * <p>Use {@link #create()} for unordered membership tests, {@link #linked()} for insertion order,
  * {@link #tree()} for sorted scans and neighbor searches, or {@link #concurrent()} for shared updates.
  *
- * <p>Use {@link #identity()} to distinguish equal instances. Choose {@link #weak()} or {@link #weakIdentity()}
- * when the set should let unused elements be collected.
+ * <p>Use {@link #identity()} to distinguish equal instances, or {@link ObjOrderedSet#identity()} to also keep
+ * insertion order. Choose {@link #weak()} or {@link #weakIdentity()} when the set should let unused elements be
+ * collected.
  *
  * <p>{@code equals} and {@code hashCode} follow {@link Set}, so a set and its {@link #asSet()} view hash alike.
  * Equality holds between Vectra sets only. Compare against a JDK set through {@code asSet().equals(other)}.
