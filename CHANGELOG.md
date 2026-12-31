@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.2 - 2026-12-31
+
+### Feature
+
+- RefLinkedSet *[commit by [@Rongmario](https://github.com/Rongmario) in [9322d6e](https://github.com/CleanroomMC/Vectra/commit/9322d6ef8545231908efdb40d43f60e591e53e8c)]*
+- Identity set factories in ObjOrderedSet *[commit by [@Rongmario](https://github.com/Rongmario) in [44e979b](https://github.com/CleanroomMC/Vectra/commit/44e979bfb1f8987d55d91d8f13248610712c5009)]*
+
+**Full Changelog**: https://github.com/CleanroomMC/Vectra/compare/1.3.1...1.3.2
+
 ## 1.3.1 - 2026-12-27
 
 ### Feature
